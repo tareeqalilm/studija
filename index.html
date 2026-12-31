@@ -1371,6 +1371,10 @@
         <label class="switch"><input type="checkbox" id="wakeLockToggle" /><span class="slider"></span></label>
       </div>
       <div class="field">
+        <label for="lockscreenToggle">Tajmer na Lockscreenu (Pozadina)</label>
+        <label class="switch"><input type="checkbox" id="lockscreenToggle" /><span class="slider"></span></label>
+      </div>
+      <div class="field">
         <label for="amoledToggle">AMOLED (čisto crna)</label>
         <label class="switch"><input type="checkbox" id="amoledToggle" /><span class="slider"></span></label>
       </div>
@@ -1423,6 +1427,7 @@
       screenMode: "standalone",
       showSeconds: true,
       keepAwake: false,
+      lockscreenTimer: true,
       showCalWeeks: false,
       pomoFocus: 25,
       pomoBreak: 5,
@@ -1963,6 +1968,99 @@
       return (t.elapsedBefore || 0) + (t.running && t.startedAt ? Math.max(0, Math.floor((Date.now() - t.startedAt) / 1000)) : 0);
     }
 
+    // Tihi 1-sekundni WAV (0 amplitude) za održavanje u pozadini + Lockscreen Media kartica
+    let bgAudioEl = null, bgLastNotifKey = "";
+    function getSilentAudio() {
+      if (bgAudioEl) return bgAudioEl;
+      const buf = new ArrayBuffer(44 + 8000);
+      const v = new DataView(buf);
+      const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      wr(0, "RIFF"); v.setUint32(4, 36 + 8000, true); wr(8, "WAVE");
+      wr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+      wr(36, "data"); v.setUint32(40, 8000, true);
+      for (let i = 44; i < 44 + 8000; i++) v.setUint8(i, 128);
+      bgAudioEl = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      bgAudioEl.loop = true;
+      bgAudioEl.volume = 1.0;
+      return bgAudioEl;
+    }
+
+    function syncBackgroundTimer(userGesture) {
+      const t = data.timer;
+      const sub = getSubById(t.subjectId) || getSemSubjects()[0];
+      const elapsed = getTimerElapsed();
+      const spec = getPomoSpec(t.mode);
+      const isPomo = t.mode !== "stopwatch";
+      const targetSec = isPomo ? (t.phase === "break" ? spec.brk : spec.focus) : 0;
+
+      // 1. MediaSession Lockscreen kartica
+      if (cfg.lockscreenTimer && "mediaSession" in navigator) {
+        try {
+          const aud = getSilentAudio();
+          if (t.running) {
+            if (userGesture || aud.paused) aud.play().catch(() => {});
+            navigator.mediaSession.playbackState = "playing";
+          } else if (elapsed > 0) {
+            aud.pause();
+            navigator.mediaSession.playbackState = "paused";
+          } else {
+            aud.pause();
+            navigator.mediaSession.playbackState = "none";
+          }
+
+          if (t.running || elapsed > 0) {
+            const title = (isPomo && t.phase === "break")
+              ? `Pauza (${Math.round(spec.brk / 60)} min)`
+              : `${sub ? sub.name : "Fokus"} • ${spec.label}`;
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title,
+              artist: "Studija • Fokus OS",
+              album: t.running ? "U toku" : "Pauzirano",
+              artwork: [{ src: "studija-icon.svg", sizes: "512x512", type: "image/svg+xml" }]
+            });
+            if ("setPositionState" in navigator.mediaSession) {
+              const dur = isPomo ? Math.max(1, targetSec) : Math.max(3600, Math.ceil((elapsed + 1) / 3600) * 3600);
+              const pos = Math.min(dur, Math.max(0, elapsed));
+              navigator.mediaSession.setPositionState({ duration: dur, playbackRate: t.running ? 1 : 0, position: pos });
+            }
+            navigator.mediaSession.setActionHandler("play", () => {
+              if (!data.timer.running) document.getElementById("btnPlayPause").click();
+            });
+            navigator.mediaSession.setActionHandler("pause", () => {
+              if (data.timer.running) document.getElementById("btnPlayPause").click();
+            });
+          }
+        } catch (e) {}
+      } else if (bgAudioEl) {
+        bgAudioEl.pause();
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
+      }
+
+      // 2. Tiha notifikacija u Status bar dok tajmer radi
+      if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
+        const key = t.running ? `${t.mode}_${t.phase}_${sub?.id || ""}` : "";
+        if (key !== bgLastNotifKey) {
+          bgLastNotifKey = key;
+          navigator.serviceWorker.ready.then(reg => {
+            if (t.running) {
+              const lbl = (isPomo && t.phase === "break") ? "Pauza u toku" : `Učenje: ${sub ? sub.name : "Fokus"}`;
+              reg.showNotification("Studija • Fokus OS", {
+                body: `${lbl} (${spec.label})`,
+                tag: "studija-active",
+                icon: "studija-icon.svg",
+                silent: true,
+                renotify: false,
+                timestamp: t.startedAt ? (t.startedAt - (t.elapsedBefore || 0) * 1000) : Date.now()
+              }).catch(() => {});
+            } else {
+              reg.getNotifications({ tag: "studija-active" }).then(list => list.forEach(n => n.close())).catch(() => {});
+            }
+          }).catch(() => {});
+        }
+      }
+    }
+
     function updateTimerUI() {
       const pLbl = document.getElementById("tabPomoLbl");
       const dLbl = document.getElementById("tabDeepLbl");
@@ -2049,18 +2147,18 @@
         const lim = t.mode !== "stopwatch" ? (t.phase === "break" ? spec.brk : spec.focus) : 0;
         if (lim > 0 && getTimerElapsed() >= lim) t.elapsedBefore = 0;
         t.startedAt = Date.now(); t.running = true;
-        if (t.mode !== "stopwatch" && "Notification" in window && Notification.permission === "default") {
+        if ("Notification" in window && Notification.permission === "default") {
           Notification.requestPermission().catch(() => {});
         }
       }
-      saveData(); updateTimerUI(); syncWakeLock();
+      saveData(); updateTimerUI(); syncWakeLock(); syncBackgroundTimer(true);
     });
 
     document.getElementById("btnResetTimer").addEventListener("click", () => {
       if (getTimerElapsed() > 120 && data.timer.phase !== "break" && !confirm("Poništiti trenutni tajmer bez čuvanja?")) return;
       tapVib();
       data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus";
-      saveData(); updateTimerUI(); syncWakeLock();
+      saveData(); updateTimerUI(); syncWakeLock(); syncBackgroundTimer(false);
     });
 
     document.getElementById("heroSubBadge").addEventListener("click", () => {
@@ -2124,7 +2222,7 @@
         data.timer.phase = "focus";
       }
       saveData(); closeModal(document.getElementById("saveSessionModal"));
-      syncWakeLock();
+      syncWakeLock(); syncBackgroundTimer(pendingSwitchToBreak);
       tapVib(20); showNurCelebrate("✓ Sesija sačuvana!", document.getElementById("heroCard"));
       renderFocus();
     });
@@ -3233,6 +3331,7 @@
       document.getElementById("screenMode").value = cfg.screenMode || "standalone";
       document.getElementById("showSecToggle").checked = cfg.showSeconds !== false;
       document.getElementById("wakeLockToggle").checked = !!cfg.keepAwake;
+      document.getElementById("lockscreenToggle").checked = cfg.lockscreenTimer !== false;
       document.getElementById("amoledToggle").checked = !!cfg.amoled;
       document.getElementById("pomoFocusIn").value = cfg.pomoFocus || 25;
       document.getElementById("pomoBreakIn").value = cfg.pomoBreak || 5;
@@ -3282,6 +3381,7 @@
     document.getElementById("screenMode").addEventListener("change", e => { cfg.screenMode = e.target.value; saveCfg(); applyScreenMode(); });
     document.getElementById("showSecToggle").addEventListener("change", e => { cfg.showSeconds = e.target.checked; saveCfg(); updateTimerUI(); });
     document.getElementById("wakeLockToggle").addEventListener("change", e => { cfg.keepAwake = e.target.checked; saveCfg(); syncWakeLock(); });
+    document.getElementById("lockscreenToggle").addEventListener("change", e => { cfg.lockscreenTimer = e.target.checked; saveCfg(); syncBackgroundTimer(false); });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         updateTimerUI();
