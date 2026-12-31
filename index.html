@@ -130,6 +130,8 @@
       position: relative;
       z-index: 1;
       max-width: 460px;
+      min-height: 100dvh;
+      touch-action: pan-y;
       margin: 0 auto;
       padding: calc(10px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
     }
@@ -645,7 +647,7 @@
 
     .k-cats {
       display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 10px; padding-right: 22px;
-      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      overflow-x: auto; touch-action: pan-x; scrollbar-width: none; -webkit-overflow-scrolling: touch;
       -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
       mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
     }
@@ -2051,22 +2053,44 @@
       return go;
     }
 
+    const SWIPE_REGISTRY = {};
     function enableSwipe(viewId, orderArr, getCur, goFn) {
-      const el = document.getElementById(viewId);
-      let sx = 0, sy = 0, st = 0, blk = false;
-      el.addEventListener("touchstart", e => {
-        if (e.touches.length !== 1 || document.querySelector(".modal-backdrop.open") || e.target.closest("input,select,textarea,.k-cats")) { blk = true; return; }
-        blk = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
-      }, { passive: true });
-      el.addEventListener("touchend", e => {
-        if (blk || !e.changedTouches.length) return;
-        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy, dt = Date.now() - st;
-        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.25 && (dt < 650 || Math.abs(dx) > 65)) {
-          const i = orderArr.indexOf(getCur()), ni = dx < 0 ? i + 1 : i - 1;
-          if (ni >= 0 && ni < orderArr.length) goFn(orderArr[ni]);
-        }
-      }, { passive: true });
+      SWIPE_REGISTRY[viewId.replace(/View$/, "")] = { orderArr, getCur, goFn };
     }
+    (function initGlobalSwipe() {
+      const appEl = document.querySelector(".app");
+      let sx = 0, sy = 0, lx = 0, ly = 0, st = 0, blk = true;
+      appEl.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1 || !SWIPE_REGISTRY[activeTab] || document.querySelector(".modal-backdrop.open") || e.target.closest("input,select,textarea,.k-cats,.topbar")) {
+          blk = true; return;
+        }
+        blk = false;
+        sx = lx = e.touches[0].clientX;
+        sy = ly = e.touches[0].clientY;
+        st = Date.now();
+      }, { passive: true });
+      appEl.addEventListener("touchmove", e => {
+        if (blk || e.touches.length !== 1) return;
+        lx = e.touches[0].clientX;
+        ly = e.touches[0].clientY;
+      }, { passive: true });
+      const endSwipe = e => {
+        if (blk) return;
+        blk = true;
+        const reg = SWIPE_REGISTRY[activeTab];
+        if (!reg) return;
+        const ex = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : lx;
+        const ey = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientY : ly;
+        const dx = ex - sx, dy = ey - sy, dt = Date.now() - st;
+        if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.15 && (dt < 750 || Math.abs(dx) > 60)) {
+          const i = reg.orderArr.indexOf(reg.getCur());
+          const ni = dx < 0 ? i + 1 : i - 1;
+          if (ni >= 0 && ni < reg.orderArr.length) reg.goFn(reg.orderArr[ni]);
+        }
+      };
+      appEl.addEventListener("touchend", endSwipe, { passive: true });
+      appEl.addEventListener("touchcancel", endSwipe, { passive: true });
+    })();
 
     // === MODALI (OPEN, CLOSE, BACK, ESCAPE, SWIPE-TO-DISMISS) ===
     function openModal(el) {
@@ -2230,17 +2254,16 @@
               if (isPomo) {
                 const rem = Math.max(0, targetSec - elapsed);
                 const rc = fmtClock(rem);
+                const remShort = rem < 3600 ? `${rc.hm.slice(3)}${rc.sec}` : `${rc.hm}${rc.sec}`;
                 const pct = targetSec > 0 ? Math.min(100, Math.round((elapsed / targetSec) * 100)) : 0;
                 const etaStr = t.running ? new Date(Date.now() + rem * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-                nTitle = (t.phase === "break")
-                  ? `${iconSt} Pauza • Još ${rc.hm}${rc.sec}`
-                  : `${iconSt} ${subName} • Još ${rc.hm}${rc.sec}`;
-                nBody = `${spec.label} • ${pct}%${etaStr ? ` • Kraj u ${etaStr}` : " • Pauzirano"}`;
+                nTitle = `${iconSt} ${remShort} • ${t.phase === "break" ? "Pauza" : subName}`;
+                nBody = etaStr ? `Kraj u ${etaStr} (${pct}%)` : `Pauzirano (${pct}%)`;
               } else {
                 const fc = fmtClock(elapsed);
                 const startMs = t.startedAt ? (t.startedAt - (t.elapsedBefore || 0) * 1000) : Date.now();
-                nTitle = `${iconSt} ${subName} • ${fc.hm}${fc.sec}`;
-                nBody = `Štoperica • ${t.running ? "Počelo u " + new Date(startMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Pauzirano"}`;
+                nTitle = `${iconSt} ${fc.hm}${fc.sec} • ${subName}`;
+                nBody = t.running ? `Od ${new Date(startMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Pauzirano";
               }
               reg.showNotification(nTitle, {
                 body: nBody,
