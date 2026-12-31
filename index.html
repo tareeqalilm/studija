@@ -120,8 +120,11 @@
     html.ui-light .st-col.right,
     html.ui-light .night-dur-row { border-color: var(--line); }
     html.ui-light .cal-cell.exam-day { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.28); }
-    html.ui-light .hero-top-pill.gold { color: #b45309; background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.32); }
+    html.ui-light .hero.on-break .hero-sub-act { color: #b45309; background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.32); }
     html.ui-light .cw-div { color: #b45309; background: rgba(217, 119, 6, 0.10); border-color: rgba(217, 119, 6, 0.32); }
+    html.ui-light .t-act-btn.primary,
+    html.ui-light .gps-btn { color: #ffffff; }
+    html.ui-light .cal-cell.has-sess { background: hsla(var(--h), 60%, 45%, 0.12); border-color: hsla(var(--h), 60%, 40%, 0.24); }
 
     .app {
       position: relative;
@@ -259,6 +262,7 @@
     .dock-btn:active svg { transform: scale(0.84); }
     @keyframes dockPop { 0% { transform: scale(0.84); } 55% { transform: scale(1.20); } 100% { transform: scale(1.10); } }
 
+    .hidden { display: none !important; }
     .view { animation: viewIn 0.2s var(--ease); }
     .view.hidden { display: none; }
     @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
@@ -306,13 +310,15 @@
       background: none;
       border: none;
       color: var(--muted);
-      font-size: 12.2px;
+      font-size: 11.6px;
       font-weight: 600;
       padding: 0 4px;
       border-radius: 999px;
       cursor: pointer;
       transition: color 0.2s ease, transform 0.16s var(--ease);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .sub-tab:active { transform: scale(0.94); }
     .sub-tab.active { color: var(--accent-light); }
@@ -327,7 +333,7 @@
     .hero {
       position: relative;
       border-radius: 22px;
-      padding: 22px 16px 15px;
+      padding: 12px 16px 15px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -345,21 +351,42 @@
                   linear-gradient(180deg, var(--accent-soft) 0%, var(--glass) 84%);
       border-color: rgba(251, 191, 36, 0.34);
     }
-    .hero-top-pill {
-      display: inline-flex;
+    .hero-head {
+      width: 100%;
+      display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--surface-sub);
-      border: 1px solid var(--border);
-      color: var(--accent-light);
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
       cursor: pointer;
     }
-    .hero-top-pill.gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.10); }
+    .hero-head:active { opacity: 0.78; }
+    .hero-sub-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+    .hero-sub-left span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-sub-act {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-sub);
+      border: 1px solid var(--line);
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .hero.on-break .hero-sub-act { color: var(--gold); border-color: rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.10); }
     .clock {
       display: block;
       font-family: "Barlow Condensed", system-ui, sans-serif;
@@ -515,47 +542,50 @@
     .nav-sep { width: 1px; height: 14px; background: var(--border); }
 
     /* Kalendar Mreža */
-    .cal-card { border-radius: 22px; padding: 13px 10px 12px; }
+    .cal-card { border-radius: 22px; padding: 12px 10px 10px; }
     .cal-grid {
       display: grid;
-      grid-template-columns: 32px repeat(7, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 5px;
       align-items: stretch;
     }
+    .cal-grid.with-weeks { grid-template-columns: 32px repeat(7, 1fr); }
     .cal-head {
       text-align: center;
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       color: var(--muted);
-      padding-bottom: 5px;
+      padding-bottom: 4px;
     }
+    .cal-head.wk-trig { cursor: pointer; color: var(--accent-light); }
     .cal-wk {
-      height: 54px;
+      height: 44px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
       font-family: "Barlow Condensed", system-ui, sans-serif;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--muted);
-      opacity: 0.68;
+      opacity: 0.72;
       border-radius: 10px;
       line-height: 1;
+      cursor: pointer;
     }
     .cal-wk small { font-family: system-ui, sans-serif; font-size: 8px; font-weight: 700; opacity: 0.85; font-variant-numeric: tabular-nums; }
     .cal-wk.cur { color: var(--accent-light); opacity: 1; background: var(--accent-soft); }
     .cal-wk.exam { color: var(--danger); opacity: 1; background: rgba(248, 113, 113, 0.14); }
     .cal-cell {
       position: relative;
-      height: 54px;
+      height: 44px;
       overflow: hidden;
-      border-radius: 12px;
+      border-radius: 11px;
       background: var(--surface-sub);
       border: 1px solid transparent;
-      padding: 5px 2px;
+      padding: 4px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -565,6 +595,7 @@
     }
     .cal-cell:active { transform: scale(0.93); }
     .cal-cell.empty { background: transparent; pointer-events: none; }
+    .cal-cell.has-sess { background: hsla(var(--h), 65%, 52%, 0.10); border-color: hsla(var(--h), 65%, 58%, 0.18); }
     .cal-cell.exam-day { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.24); }
     .cal-cell.today { background: var(--accent-soft); border-color: var(--accent-border); }
     .cal-cell.has-dl::after {
@@ -578,6 +609,7 @@
       background: var(--danger);
     }
     .cal-num { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1; }
+    .cal-cell.has-sess .cal-num { color: var(--text); }
     .cal-cell.today .cal-num { color: var(--accent-light); }
     .cal-dots {
       display: flex;
@@ -589,8 +621,13 @@
       max-width: 100%;
       overflow: hidden;
     }
-    .cal-dots i { width: 4.5px; height: 4.5px; border-radius: 50%; display: block; flex-shrink: 0; }
-    .cal-dur { font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); opacity: 0.9; line-height: 1; }
+    .cal-dots i { width: 4px; height: 4px; border-radius: 50%; display: block; flex-shrink: 0; }
+    .cal-dur { font-size: 8.8px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-light); line-height: 1; }
+    .wk-pill-btn {
+      background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700;
+      padding: 0 7px; height: 24px; border-radius: 8px; cursor: pointer;
+    }
+    .wk-pill-btn.active { background: var(--accent-soft); color: var(--accent-light); }
     .cal-legend {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px;
       padding: 8px 10px 4px; font-size: 10.5px; color: var(--muted); font-weight: 600;
@@ -940,12 +977,15 @@
           <div class="sub-pill" id="focusSubPill"></div>
           <button type="button" class="sub-tab active" data-fmode="stopwatch">Štoperica</button>
           <button type="button" class="sub-tab" data-fmode="pomodoro" id="tabPomoLbl">Pomodoro 25/5</button>
-          <button type="button" class="sub-tab" data-fmode="deep" id="tabDeepLbl">Prilagođeno 50/10</button>
+          <button type="button" class="sub-tab" data-fmode="deep" id="tabDeepLbl">Duboki 50/10</button>
         </div>
       </div>
 
       <div class="glass hero" id="heroCard">
-        <button type="button" class="hero-top-pill" id="heroSubBadge">📚 Izaberi predmet</button>
+        <div class="hero-head" id="heroSubBadge" role="button" tabindex="0">
+          <span class="hero-sub-left" id="heroSubLeft"><span>Izaberi predmet</span></span>
+          <span class="hero-sub-act" id="heroSubAct">Promijeni &#8964;</span>
+        </div>
         <div class="clock" id="timerClock">00:00:00</div>
         <div class="pomo-track" id="pomoTrack"><div class="pomo-fill" id="pomoFill"></div></div>
         <div class="hero-split">
@@ -992,6 +1032,8 @@
           <div class="m-sub" id="calWeekSub">Akademski kalendar</div>
         </div>
         <div class="nav-stepper">
+          <button type="button" class="wk-pill-btn" id="calToggleWeeksBtn" title="Prikaži/sakrij sedmice">S#</button>
+          <span class="nav-sep"></span>
           <button type="button" class="nav-arrow" id="calPrevBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
           <span class="nav-sep"></span>
           <button type="button" class="nav-arrow" id="calNextBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -1014,12 +1056,14 @@
         <div class="night-dur-row" id="calSummaryRow">Aktivnih dana: 0 • Dodirni dan za detalje i unos</div>
       </div>
 
-      <div class="sec-head" style="margin-top:14px;"><span>Učenje i rokovi u mjesecu</span><span class="sec-meta" id="calMonthSubCount">Pregled</span></div>
-      <div class="glass list-card" id="calMonthExtras"></div>
+      <div id="calExtrasWrap" class="hidden">
+        <div class="sec-head" style="margin-top:14px;"><span>Učenje i rokovi u mjesecu</span><span class="sec-meta" id="calMonthSubCount">Pregled</span></div>
+        <div class="glass list-card" id="calMonthExtras"></div>
+      </div>
       <div class="cal-legend">
         <span class="cal-leg-item"><i class="cal-leg-dot" style="background:var(--accent);"></i>Predmeti</span>
         <span class="cal-leg-item"><i class="cal-leg-dot" style="background:var(--danger);"></i>Rok / Ispit</span>
-        <span class="cal-leg-item"><i class="cal-leg-dot" style="background:rgba(248,113,113,0.45);border:1px solid var(--danger);"></i>Parcijala</span>
+        <span class="cal-leg-item"><i class="cal-leg-dot" style="width:9px;height:9px;border-radius:3px;background:rgba(248,113,113,0.16);border:1.5px solid var(--danger);"></i>Parcijala</span>
       </div>
     </div>
 
@@ -1337,7 +1381,7 @@
         <span style="display:flex;gap:6px;"><input type="number" id="pomoFocusIn" min="5" max="180" style="width:58px;text-align:center;" /><input type="number" id="pomoBreakIn" min="1" max="60" style="width:58px;text-align:center;" /></span>
       </div>
       <div class="field">
-        <label>Prilagođeno (Fokus / Pauza)</label>
+        <label>Duboki (Fokus / Pauza)</label>
         <span style="display:flex;gap:6px;"><input type="number" id="deepFocusIn" min="5" max="240" style="width:58px;text-align:center;" /><input type="number" id="deepBreakIn" min="1" max="60" style="width:58px;text-align:center;" /></span>
       </div>
 
@@ -1346,6 +1390,7 @@
       <div class="s-step" id="setSubBox"></div>
 
       <div class="sec-title">Podaci i Performanse</div>
+      <div class="sheet-note" id="setStorageStatus"></div>
       <div class="field">
         <label for="devHudToggle">Dev monitor (FPS / Mem / Bat)</label>
         <label class="switch"><input type="checkbox" id="devHudToggle" /><span class="slider"></span></label>
@@ -1378,6 +1423,7 @@
       screenMode: "standalone",
       showSeconds: true,
       keepAwake: false,
+      showCalWeeks: false,
       pomoFocus: 25,
       pomoBreak: 5,
       deepFocus: 50,
@@ -1695,7 +1741,12 @@
       const today = new Date(); today.setHours(0,0,0,0);
       const diffDays = Math.round((today.getTime() - startMondayMs) / 86400000);
       const week = Math.floor(diffDays / 7) + 1;
-      const totalWeeks = sem.endDate ? Math.max(1, Math.floor(Math.round((new Date(sem.endDate).getTime() - startMondayMs) / 86400000) / 7) + 1) : 16;
+      let totalWeeks = 16;
+      if (sem.endDate) {
+        const [ey, em, ed] = sem.endDate.split("-").map(Number);
+        const endMs = new Date(ey, em - 1, ed, 0, 0, 0, 0).getTime();
+        totalWeeks = Math.max(1, Math.floor(Math.round((endMs - startMondayMs) / 86400000) / 7) + 1);
+      }
       return { sem, startMs: startDt.getTime(), startMondayMs, week, totalWeeks, exam1: Number(sem.exam1Week) || 8, exam2: Number(sem.exam2Week) || 15 };
     }
 
@@ -1903,7 +1954,7 @@
     // === 1. FOKUS TAJMER ===
     function getPomoSpec(mode) {
       if (mode === "pomodoro") return { focus: (Number(cfg.pomoFocus)||25)*60, brk: (Number(cfg.pomoBreak)||5)*60, label: `Pomodoro ${cfg.pomoFocus}/${cfg.pomoBreak}` };
-      if (mode === "deep") return { focus: (Number(cfg.deepFocus)||50)*60, brk: (Number(cfg.deepBreak)||10)*60, label: `Prilagođeno ${cfg.deepFocus}/${cfg.deepBreak}` };
+      if (mode === "deep") return { focus: (Number(cfg.deepFocus)||50)*60, brk: (Number(cfg.deepBreak)||10)*60, label: `Duboki ${cfg.deepFocus}/${cfg.deepBreak}` };
       return { focus: 0, brk: 0, label: "Štoperica" };
     }
 
@@ -1916,7 +1967,7 @@
       const pLbl = document.getElementById("tabPomoLbl");
       const dLbl = document.getElementById("tabDeepLbl");
       if (pLbl) pLbl.textContent = `Pomodoro ${cfg.pomoFocus}/${cfg.pomoBreak}`;
-      if (dLbl) dLbl.textContent = `Prilagođeno ${cfg.deepFocus}/${cfg.deepBreak}`;
+      if (dLbl) dLbl.textContent = `Duboki ${cfg.deepFocus}/${cfg.deepBreak}`;
 
       const t = data.timer;
       const elapsed = getTimerElapsed();
@@ -1956,14 +2007,17 @@
       const sub = getSubById(t.subjectId) || subs[0];
       if (sub && t.subjectId !== sub.id) t.subjectId = sub.id;
 
-      const pill = document.getElementById("heroSubBadge");
-      pill.classList.toggle("gold", isPomo && t.phase === "break");
+      const subLeft = document.getElementById("heroSubLeft");
+      const subAct = document.getElementById("heroSubAct");
       if (isPomo && t.phase === "break") {
-        pill.innerHTML = `☕ Pauza (${Math.round(spec.brk / 60)} min)`;
+        subLeft.innerHTML = `<span>☕ Pauza (${Math.round(spec.brk / 60)} min)</span>`;
+        subAct.textContent = t.running ? "U toku" : "Pauza";
       } else if (!data.semesters.length || !subs.length) {
-        pill.innerHTML = `+ Dodaj semestar i predmet`;
+        subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
+        subAct.textContent = "Postavi ›";
       } else {
-        pill.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${sub.color};"></span> ${escapeHtml(sub.name)}`;
+        subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};"></span><span>${escapeHtml(sub.name)}</span>`;
+        subAct.innerHTML = t.running ? "Fokus ●" : "Promijeni &#8964;";
       }
 
       document.getElementById("btnPlayPause").innerHTML = t.running ? "⏸ Pauza" : (getTimerElapsed() > 0 ? "▶ Nastavi" : "▶ Pokreni");
@@ -1991,6 +2045,9 @@
       const t = data.timer;
       if (t.running) { t.elapsedBefore = getTimerElapsed(); t.running = false; t.startedAt = null; }
       else {
+        const spec = getPomoSpec(t.mode);
+        const lim = t.mode !== "stopwatch" ? (t.phase === "break" ? spec.brk : spec.focus) : 0;
+        if (lim > 0 && getTimerElapsed() >= lim) t.elapsedBefore = 0;
         t.startedAt = Date.now(); t.running = true;
         if (t.mode !== "stopwatch" && "Notification" in window && Notification.permission === "default") {
           Notification.requestPermission().catch(() => {});
@@ -2000,6 +2057,7 @@
     });
 
     document.getElementById("btnResetTimer").addEventListener("click", () => {
+      if (getTimerElapsed() > 120 && data.timer.phase !== "break" && !confirm("Poništiti trenutni tajmer bez čuvanja?")) return;
       tapVib();
       data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus";
       saveData(); updateTimerUI(); syncWakeLock();
@@ -2066,6 +2124,7 @@
         data.timer.phase = "focus";
       }
       saveData(); closeModal(document.getElementById("saveSessionModal"));
+      syncWakeLock();
       tapVib(20); showNurCelebrate("✓ Sesija sačuvana!", document.getElementById("heroCard"));
       renderFocus();
     });
@@ -2172,7 +2231,7 @@
         listEl.innerHTML = `<div class="empty-msg">Nemaš još dodanih predmeta.<br><button type="button" class="gps-btn" id="emptySetupBtn" style="margin-top:10px;">+ Kreiraj semestar i prvi predmet</button></div>`;
         document.getElementById("emptySetupBtn")?.addEventListener("click", promptFirstSetup);
       } else if (!todayList.length) {
-        listEl.innerHTML = `<div class="empty-msg">Još nema sesija danas. Pokreni tajmer ili dodaj ručno na <strong>+</strong>.</div>`;
+        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili unesi na <strong>+</strong>.</div>`;
       } else {
         listEl.innerHTML = todayList.map(s => {
           const sub = getSubById(s.subjectId);
@@ -2218,28 +2277,33 @@
         ? `${wkInfo.sem.name} • Sedmica ${wkInfo.week}`
         : (wkInfo ? wkInfo.sem.name : "Mjesečni pregled učenja");
 
+      const showWks = !!cfg.showCalWeeks;
+      document.getElementById("calToggleWeeksBtn").classList.toggle("active", showWks);
+
       const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
       const daysInM = new Date(y, m + 1, 0).getDate();
       const dNames = ["P","U","S","Č","P","S","N"];
-      let html = `<div class="cal-head">#</div>` + dNames.map(d => `<div class="cal-head">${d}</div>`).join("");
+      let html = (showWks ? `<div class="cal-head wk-trig" id="calWkHead" title="Sakrij sedmice">S#</div>` : "") +
+        dNames.map(d => `<div class="cal-head">${d}</div>`).join("");
 
       const subs = getSemSubjects();
       const subSet = new Set(subs.map(s => s.id));
 
       const wkLabel = rowIdx => {
+        if (!showWks) return "";
         const rowMonMs = new Date(y, m, rowIdx * 7 + 1 - firstDow, 0, 0, 0).getTime();
         const rowEndMs = rowMonMs + 7 * 86400000;
         const wkSec = data.sessions
-          .filter(s => s.timestamp >= rowMonMs && s.timestamp < rowEndMs && (!subSet.size || subSet.has(s.subjectId)))
+          .filter(s => s.timestamp >= rowMonMs && s.timestamp < rowEndMs && (!data.activeSemId || subSet.has(s.subjectId)))
           .reduce((sum, s) => sum + s.durationSec, 0);
         const wkHrs = wkSec >= 3600 ? `${(wkSec/3600).toFixed(1)}h` : (wkSec >= 60 ? `${Math.round(wkSec/60)}m` : "");
 
-        if (!wkInfo) return `<div class="cal-wk"><span>•</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
+        if (!wkInfo) return `<div class="cal-wk" data-wktog><span>·</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
         const wk = Math.floor(Math.round((rowMonMs - wkInfo.startMondayMs) / 86400000) / 7) + 1;
-        if (wk < 1 || wk > wkInfo.totalWeeks) return `<div class="cal-wk"><span>-</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
+        if (wk < 1 || wk > wkInfo.totalWeeks) return `<div class="cal-wk" data-wktog><span>·</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
         const isEx = wk === wkInfo.exam1 || wk === wkInfo.exam2;
         const isCur = wk === wkInfo.week;
-        return `<div class="cal-wk ${isEx ? "exam" : ""} ${isCur ? "cur" : ""}"><span>S${String(wk).padStart(2,"0")}</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
+        return `<div class="cal-wk ${isEx ? "exam" : ""} ${isCur ? "cur" : ""}" data-wktog><span>S${String(wk).padStart(2,"0")}</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
       };
 
       html += wkLabel(0);
@@ -2253,7 +2317,7 @@
       for (let d = 1; d <= daysInM; d++) {
         const dt = new Date(y, m, d);
         const startMs = new Date(y, m, d, 0, 0, 0).getTime(), endMs = startMs + 86400000;
-        const daySess = data.sessions.filter(s => s.timestamp >= startMs && s.timestamp < endMs);
+        const daySess = data.sessions.filter(s => s.timestamp >= startMs && s.timestamp < endMs && (!data.activeSemId || subSet.has(s.subjectId)));
         const daySec = daySess.reduce((sum, s) => sum + s.durationSec, 0);
         daySess.forEach(s => { monthSubSec[s.subjectId] = (monthSubSec[s.subjectId] || 0) + s.durationSec; });
         monthTot += daySec;
@@ -2261,16 +2325,16 @@
         if (daySec > bestDay.sec) bestDay = { d, sec: daySec };
 
         const cols = [...new Set(daySess.map(s => getSubById(s.subjectId)?.color).filter(Boolean))].slice(0, 4);
-        const hasDl = data.deadlines.some(dl => !dl.completed && dl.date >= startMs && dl.date < endMs);
+        const hasDl = data.deadlines.some(dl => !dl.completed && dl.date >= startMs && dl.date < endMs && (!data.activeSemId || subSet.has(dl.subjectId)));
         let isExamDay = false;
         if (wkInfo) {
           const wk = Math.floor(Math.round((startMs - wkInfo.startMondayMs) / 86400000) / 7) + 1;
           if (wk === wkInfo.exam1 || wk === wkInfo.exam2) isExamDay = true;
         }
         const isToday = toDateKey(dt) === todayK;
-        const durShort = daySec >= 3600 ? `${(daySec/3600).toFixed(1)}h` : (daySec >= 60 ? `${Math.round(daySec/60)}m` : "");
+        const durShort = daySec >= 3600 ? `${(daySec/3600).toFixed(1)}h` : (daySec >= 60 ? `${Math.round(daySec/60)}m` : (daySec >= 5 ? "<1m" : ""));
 
-        html += `<div class="cal-cell ${isToday?"today":""} ${hasDl?"has-dl":""} ${isExamDay?"exam-day":""}" data-calday="${y}-${m}-${d}">
+        html += `<div class="cal-cell ${daySec>0?"has-sess":""} ${isToday?"today":""} ${hasDl?"has-dl":""} ${isExamDay?"exam-day":""}" data-calday="${y}-${m}-${d}">
           <span class="cal-num">${d}</span>
           <span class="cal-dots">${cols.map(c => `<i style="background:${c}"></i>`).join("")}</span>
           <span class="cal-dur">${durShort}</span>
@@ -2282,20 +2346,23 @@
       while (cellIdx % 7 !== 0) { html += `<div class="cal-cell empty"></div>`; cellIdx++; }
 
       const grid = document.getElementById("calGrid");
+      grid.classList.toggle("with-weeks", showWks);
       grid.innerHTML = html;
       grid.querySelectorAll("[data-calday]").forEach(el => el.addEventListener("click", () => {
         const [yy, mm, dd] = el.dataset.calday.split("-").map(Number);
         openDayModal(yy, mm, dd);
+      }));
+      grid.querySelectorAll("[data-wktog], #calWkHead").forEach(el => el.addEventListener("click", () => {
+        tapVib(); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg(); renderCalendar();
       }));
 
       document.getElementById("calMonthTotal").textContent = fmtHM(monthTot);
       document.getElementById("calBestDay").textContent = bestDay.sec > 0 ? `${bestDay.d}.${String(m+1).padStart(2,"0")}. (${fmtHM(bestDay.sec)})` : "--";
       document.getElementById("calSummaryRow").innerHTML = `Aktivnih dana: <strong>${activeDays}</strong> • Dodirni dan za detalje i unos`;
 
-      // Pregled predmeta i rokova za prikazani mjesec
       const mStart = new Date(y, m, 1, 0, 0, 0).getTime();
       const mEnd = new Date(y, m + 1, 1, 0, 0, 0).getTime();
-      const mDls = data.deadlines.filter(dl => dl.date >= mStart && dl.date < mEnd).sort((a,b) => a.date - b.date);
+      const mDls = data.deadlines.filter(dl => dl.date >= mStart && dl.date < mEnd && (!data.activeSemId || subSet.has(dl.subjectId))).sort((a,b) => a.date - b.date);
       const subRows = Object.entries(monthSubSec).sort((a,b) => b[1] - a[1]).map(([sid, sec]) => {
         const sub = getSubById(sid);
         const pct = monthTot > 0 ? Math.round((sec / monthTot) * 100) : 0;
@@ -2312,27 +2379,33 @@
         </div>`;
       }).join("");
 
-      document.getElementById("calMonthSubCount").textContent = mDls.length ? `${mDls.length} rok(a)` : "Pregled";
-      const exBox = document.getElementById("calMonthExtras");
-      exBox.innerHTML = (subRows || dlRows)
-        ? dlRows + subRows
-        : `<div class="empty-msg">Dodirni današnji dan (<strong>${now.getDate()}.</strong>) u kalendaru iznad da uneseš prvu sesiju ili pokreni tajmer.</div>`;
-      exBox.querySelectorAll("[data-caldljump]").forEach(r => r.addEventListener("click", () => {
-        switchTab("subjects"); goSubjectsSub("deadlines");
-      }));
+      const hasExtras = !!(subRows || dlRows);
+      document.getElementById("calExtrasWrap").classList.toggle("hidden", !hasExtras);
+      if (hasExtras) {
+        document.getElementById("calMonthSubCount").textContent = mDls.length ? `${mDls.length} rok(a)` : `${Object.keys(monthSubSec).length} pred.`;
+        const exBox = document.getElementById("calMonthExtras");
+        exBox.innerHTML = dlRows + subRows;
+        exBox.querySelectorAll("[data-caldljump]").forEach(r => r.addEventListener("click", () => {
+          switchTab("subjects"); goSubjectsSub("deadlines");
+        }));
+      }
     }
 
     document.getElementById("calPrevBtn").addEventListener("click", () => { tapVib(); calOffset--; renderCalendar(); });
     document.getElementById("calNextBtn").addEventListener("click", () => { tapVib(); calOffset++; renderCalendar(); });
     document.getElementById("calTitleWrap").addEventListener("click", () => { tapVib(); calOffset = 0; renderCalendar(); });
+    document.getElementById("calToggleWeeksBtn").addEventListener("click", () => {
+      tapVib(); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg(); renderCalendar();
+    });
 
     function openDayModal(y, m, d) {
       const subs = getSemSubjects();
       if (!subs.length) return promptFirstSetup();
       const dt = new Date(y, m, d);
+      const subSet = new Set(subs.map(s => s.id));
       const startMs = new Date(y, m, d, 0, 0, 0).getTime(), endMs = startMs + 86400000;
-      const daySess = data.sessions.filter(s => s.timestamp >= startMs && s.timestamp < endMs);
-      const dayDls = data.deadlines.filter(dl => dl.date >= startMs && dl.date < endMs);
+      const daySess = data.sessions.filter(s => s.timestamp >= startMs && s.timestamp < endMs && subSet.has(s.subjectId));
+      const dayDls = data.deadlines.filter(dl => dl.date >= startMs && dl.date < endMs && subSet.has(dl.subjectId));
       const totSec = daySess.reduce((sum, s) => sum + s.durationSec, 0);
 
       document.getElementById("dayModalTitle").textContent = dt.toLocaleDateString("bs", { weekday: "short", day: "numeric", month: "long" });
@@ -2398,7 +2471,7 @@
       box.querySelectorAll("[data-dmedit]").forEach(r => r.addEventListener("click", e => {
         if (e.target.closest("button")) return;
         closeModal(document.getElementById("dayModal"));
-        setTimeout(() => openEditSessionModal(r.dataset.dmedit, () => renderActiveTab()), 160);
+        setTimeout(() => openEditSessionModal(r.dataset.dmedit, () => renderActiveTab()), 220);
       }));
       box.querySelectorAll("[data-dmdel]").forEach(b => b.addEventListener("click", e => {
         e.stopPropagation();
@@ -2713,14 +2786,17 @@
     });
     document.getElementById("cwQuick10Btn").addEventListener("click", () => {
       if (!data.activeSubId) return promptFirstSetup();
+      const subCw = data.coursework.filter(c => c.subjectId === data.activeSubId);
+      const nextStart = tp => Math.max(0, ...subCw.filter(c => c.type === tp).map(c => Number(c.index) || 0)) + 1;
+      const p0 = nextStart("lecture"), t0 = nextStart("tutorial"), z0 = nextStart("assignment");
+      if (p0 > 1 && !confirm(`Dodati sljedećih 10 stavki (od P${String(p0).padStart(2,"0")})?`)) return;
       const now = Date.now();
-      for (let i = 1; i <= 10; i++) {
-        const p = String(i).padStart(2, "0");
-        data.coursework.push({ id: `cw_${now}_p_${i}`, subjectId: data.activeSubId, type: "lecture", index: i, title: `P${p}`, notes: "", completed: false });
-        data.coursework.push({ id: `cw_${now}_t_${i}`, subjectId: data.activeSubId, type: "tutorial", index: i, title: `T${p}`, notes: "", completed: false });
-        data.coursework.push({ id: `cw_${now}_z_${i}`, subjectId: data.activeSubId, type: "assignment", index: i, title: `ZSR${p}`, notes: "", completed: false });
+      for (let i = 0; i < 10; i++) {
+        data.coursework.push({ id: `cw_${now}_p_${i}`, subjectId: data.activeSubId, type: "lecture", index: p0+i, title: `P${String(p0+i).padStart(2,"0")}`, notes: "", completed: false });
+        data.coursework.push({ id: `cw_${now}_t_${i}`, subjectId: data.activeSubId, type: "tutorial", index: t0+i, title: `T${String(t0+i).padStart(2,"0")}`, notes: "", completed: false });
+        data.coursework.push({ id: `cw_${now}_z_${i}`, subjectId: data.activeSubId, type: "assignment", index: z0+i, title: `ZSR${String(z0+i).padStart(2,"0")}`, notes: "", completed: false });
       }
-      saveData(); showNurCelebrate("✓ Dodano P01–P10, T01–T10, ZSR01–ZSR10!", document.getElementById("cwQuick10Btn")); renderSubjects();
+      saveData(); showNurCelebrate("✓ Dodano novih 30 stavki!", document.getElementById("cwQuick10Btn")); renderSubjects();
     });
     document.getElementById("cwAddItemBtn").addEventListener("click", () => openCwModal(null));
     document.getElementById("openAddDlBtn").addEventListener("click", () => openDeadlineModal(null));
@@ -3123,7 +3199,11 @@
       });
     }
 
-    document.getElementById("semSelect").addEventListener("change", e => {
+    const semSelEl = document.getElementById("semSelect");
+    semSelEl.addEventListener("pointerdown", e => {
+      if (!data.semesters.length) { e.preventDefault(); promptFirstSetup(); }
+    });
+    semSelEl.addEventListener("change", e => {
       if (!e.target.value) return promptFirstSetup();
       data.activeSemId = e.target.value;
       const firstSub = getSemSubjects()[0];
@@ -3159,6 +3239,20 @@
       document.getElementById("deepFocusIn").value = cfg.deepFocus || 50;
       document.getElementById("deepBreakIn").value = cfg.deepBreak || 10;
       document.getElementById("devHudToggle").checked = !!cfg.devHud;
+      const rawBytes = ((safeGet(LS_CFG) || "").length + (safeGet(LS_DATA) || "").length) * 2;
+      const sizeStr = rawBytes < 1024 ? `${rawBytes} B` : rawBytes < 1048576 ? `${(rawBytes / 1024).toFixed(1)} KB` : `${(rawBytes / 1048576).toFixed(2)} MB`;
+      const pctUsed = Math.min(100, (rawBytes / (5 * 1024 * 1024)) * 100).toFixed(2);
+      const stBox = document.getElementById("setStorageStatus");
+      stBox.innerHTML =
+        `✓ Auto-spašavanje aktivno (Telefon + IndexedDB)<br>` +
+        `Podaci: <strong>${data.semesters.length}</strong> sem. • <strong>${data.subjects.length}</strong> pred. • <strong>${data.sessions.length}</strong> sesija<br>` +
+        `Zauzeto: <strong>${sizeStr}</strong> / 5 MB (${pctUsed}%)<span id="idbQuotaSpan"></span>`;
+      if (navigator.storage?.estimate) {
+        navigator.storage.estimate().then(est => {
+          const sp = document.getElementById("idbQuotaSpan");
+          if (sp && est.usage != null) sp.textContent = ` • Keš/PWA: ${(est.usage / 1024).toFixed(0)} KB`;
+        }).catch(() => {});
+      }
       renderSettingsManagers();
       openModal(document.getElementById("settingsModal"));
     });
