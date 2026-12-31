@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Studija • Fokus OS",
+  "short_name": "Studija",
+  "description": "Akademski fokus tajmer, kalendar semestra, gradivo, rokovi i statistika učenja.",
+  "lang": "bs",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050d0b",
+  "theme_color": "#050d0b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "studija-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "studija-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050d0b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Studija • Fokus OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="studija-icon.svg" />
+  <style>
+    :root {
+      --h: 158;
+      --s: 72%;
+      --accent: hsl(158, 72%, 56%);
+      --accent-light: hsl(158, 85%, 78%);
+      --accent-soft: hsla(158, 72%, 56%, 0.14);
+      --accent-border: hsla(158, 72%, 62%, 0.36);
+      --bg-base: hsl(158, 42%, 6%);
+      --bg-grad: radial-gradient(circle at 12% 8%, hsla(158, 70%, 28%, 0.36), transparent 48%),
+                 radial-gradient(circle at 88% 92%, hsla(188, 65%, 24%, 0.30), transparent 50%);
+      --glass: rgba(255, 255, 255, 0.055);
+      --glass-solid: #0d1714;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-top: rgba(255, 255, 255, 0.21);
+      --text: #f3faf7;
+      --text-strong: #ffffff;
+      --muted: rgba(232, 245, 240, 0.58);
+      --surface-sub: rgba(255, 255, 255, 0.035);
+      --line: rgba(255, 255, 255, 0.08);
+      --input-bg: rgba(0, 0, 0, 0.4);
+      --gold: #fbbf24;
+      --warn: #fb923c;
+      --danger: #f87171;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-border) transparent;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--accent-border); border-radius: 99px; }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      contain: strict;
+      pointer-events: none;
+      background-color: var(--bg-base);
+      background-image: var(--bg-grad);
+    }
+    .bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: var(--pat-op, 0.038);
+      background-image: var(--bg-pattern, none);
+    }
+    html.amoled .bg-layer::after { display: none; }
+    html.amoled .bg-layer { background-color: #000000 !important; background-image: none !important; }
+    html.amoled body {
+      --glass: rgba(20, 20, 24, 0.88);
+      --glass-solid: #0a0a0c;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-top: rgba(255, 255, 255, 0.19);
+    }
+    html.ui-bright body {
+      --border: rgba(255, 255, 255, 0.18);
+      --border-top: rgba(255, 255, 255, 0.35);
+      --text: #ffffff;
+      --text-strong: #ffffff;
+      --muted: rgba(242, 250, 247, 0.80);
+      --surface-sub: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.13);
+    }
+    html.ui-light body {
+      --border: rgba(0, 0, 0, 0.10);
+      --border-top: rgba(255, 255, 255, 0.92);
+      --text: #0d1c16;
+      --text-strong: #06120d;
+      --muted: rgba(13, 28, 22, 0.68);
+      --surface-sub: rgba(0, 0, 0, 0.04);
+      --line: rgba(0, 0, 0, 0.09);
+      --input-bg: rgba(0, 0, 0, 0.06);
+      --gold: #b45309;
+      --warn: #c2410c;
+      --danger: #b91c1c;
+    }
+    html.ui-light .glass { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.85); }
+    html.ui-light .bg-layer::after { filter: invert(1); }
+    html.ui-light .city-select option { background: #f4f8f6; color: #0d1c16; }
+    html.ui-light .sub-tabs,
+    html.ui-light .field,
+    html.ui-light .s-step,
+    html.ui-light .num-row { background: var(--surface-sub); border-color: var(--line); }
+    html.ui-light .slider, html.ui-light .sheet-handle { background: rgba(0, 0, 0, 0.20); }
+    html.ui-light .modal-backdrop { background: rgba(0, 0, 0, 0.34); }
+    html.ui-light .row,
+    html.ui-light .cw-row,
+    html.ui-light .hero-split,
+    html.ui-light .st-col.right,
+    html.ui-light .night-dur-row { border-color: var(--line); }
+    html.ui-light .cal-cell.exam-day { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.28); }
+    html.ui-light .hero-top-pill.gold { color: #b45309; background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.32); }
+    html.ui-light .cw-div { color: #b45309; background: rgba(217, 119, 6, 0.10); border-color: rgba(217, 119, 6, 0.32); }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-top-color: var(--border-top);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Gornja traka */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .city-wrap { position: relative; flex: 1; min-width: 0; }
+    .city-select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top-color: var(--border-top);
+      padding: 10px 32px 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .city-select option { background: #101614; color: #f3faf7; }
+    .city-arrow {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--muted);
+      display: flex;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      color: var(--accent-light);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.14s var(--ease);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Liquid Glass Pill Dock */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: 312px;
+      height: 54px;
+      z-index: 80;
+      padding: 5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(0, 0, 0, 0.16) 100%), hsla(var(--h), 26%, 12%, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      contain: strict;
+    }
+    html.ui-bright .dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(0, 0, 0, 0.12) 100%), hsla(var(--h), 24%, 20%, 0.87);
+      border-color: rgba(255, 255, 255, 0.24);
+      border-top-color: rgba(255, 255, 255, 0.46);
+    }
+    html.amoled .dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.02) 55%, rgba(0, 0, 0, 0.25) 100%), rgba(16, 17, 21, 0.90);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    html.ui-light .dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.93) 0%, rgba(242, 248, 245, 0.86) 100%);
+      border-color: rgba(0, 0, 0, 0.09);
+      border-top-color: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.13), 0 2px 6px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .dock-inner { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .dock-pill {
+      position: absolute;
+      top: 0; bottom: 0; left: 0%; right: 80%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 100%), var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 2px 12px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+      will-change: left, right;
+      transition: left 0.30s cubic-bezier(0.22, 1.25, 0.36, 1), right 0.30s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .dock-pill.dir-right { transition: right 0.26s cubic-bezier(0.22, 1.26, 0.36, 1) 0ms, left 0.36s cubic-bezier(0.22, 1.18, 0.36, 1) 0.055s; }
+    .dock-pill.dir-left { transition: left 0.26s cubic-bezier(0.22, 1.26, 0.36, 1) 0ms, right 0.36s cubic-bezier(0.22, 1.18, 0.36, 1) 0.055s; }
+    .dock[data-active="calendar"] .dock-pill { left: 20%; right: 60%; }
+    .dock[data-active="subjects"] .dock-pill { left: 40%; right: 40%; }
+    .dock[data-active="stats"] .dock-pill { left: 60%; right: 20%; }
+    .dock[data-active="schedule"] .dock-pill { left: 80%; right: 0%; }
+
+    .dock-btn {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .dock-btn svg { transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), stroke-width 0.2s ease; }
+    .dock-btn.active { color: var(--accent-light); }
+    .dock-btn.active svg { transform: scale(1.1); stroke-width: 2.2; animation: dockPop 0.38s cubic-bezier(0.22, 1.25, 0.36, 1); }
+    .dock-btn.active svg .ico-fill { fill: currentColor; fill-opacity: 0.18; }
+    .dock-btn:active svg { transform: scale(0.84); }
+    @keyframes dockPop { 0% { transform: scale(0.84); } 55% { transform: scale(1.20); } 100% { transform: scale(1.10); } }
+
+    .view { animation: viewIn 0.2s var(--ease); }
+    .view.hidden { display: none; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    /* Sub-tabs (3 taba) */
+    .sub-tabs {
+      height: 42px;
+      padding: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), var(--glass);
+      border: 1px solid var(--border);
+      border-top-color: var(--border-top);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      margin-bottom: 12px;
+      contain: layout style;
+    }
+    html.ui-light .sub-tabs {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(242, 248, 245, 0.72) 100%);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .sub-inner { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .sub-pill {
+      position: absolute;
+      top: 0; bottom: 0; left: 0%; right: 66.666%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, transparent 100%), var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 2px 10px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+      will-change: left, right;
+      transition: left 0.30s cubic-bezier(0.22, 1.25, 0.36, 1), right 0.30s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .sub-pill.dir-right { transition: right 0.25s cubic-bezier(0.22, 1.26, 0.36, 1) 0ms, left 0.35s cubic-bezier(0.22, 1.18, 0.36, 1) 0.05s; }
+    .sub-pill.dir-left { transition: left 0.25s cubic-bezier(0.22, 1.26, 0.36, 1) 0ms, right 0.35s cubic-bezier(0.22, 1.18, 0.36, 1) 0.05s; }
+    .sub-tabs[data-active="pomodoro"] .sub-pill,
+    .sub-tabs[data-active="deadlines"] .sub-pill,
+    .sub-tabs[data-active="heatmap"] .sub-pill { left: 33.333%; right: 33.333%; }
+    .sub-tabs[data-active="deep"] .sub-pill,
+    .sub-tabs[data-active="notes"] .sub-pill,
+    .sub-tabs[data-active="analysis"] .sub-pill { left: 66.666%; right: 0%; }
+
+    .sub-tab {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 12.2px;
+      font-weight: 600;
+      padding: 0 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.16s var(--ease);
+      white-space: nowrap;
+    }
+    .sub-tab:active { transform: scale(0.94); }
+    .sub-tab.active { color: var(--accent-light); }
+    .gsub { animation: viewIn 0.2s var(--ease) both; }
+    .gsub.anim-right { animation: subSlideR 0.24s var(--ease) both; }
+    .gsub.anim-left { animation: subSlideL 0.24s var(--ease) both; }
+    .gsub.hidden { display: none; }
+    @keyframes subSlideR { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+    @keyframes subSlideL { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+
+    /* Hero Timer Kartica */
+    .hero {
+      position: relative;
+      border-radius: 22px;
+      padding: 22px 16px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--glass) 84%);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .hero.running {
+      border-color: var(--accent-border);
+      box-shadow: 0 8px 28px var(--accent-soft), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .hero.on-break {
+      background: radial-gradient(ellipse 85% 75% at 50% 0%, rgba(251, 191, 36, 0.16), transparent 72%),
+                  linear-gradient(180deg, var(--accent-soft) 0%, var(--glass) 84%);
+      border-color: rgba(251, 191, 36, 0.34);
+    }
+    .hero-top-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      border: 1px solid var(--border);
+      color: var(--accent-light);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .hero-top-pill.gold { color: var(--gold); border-color: rgba(251, 191, 36, 0.34); background: rgba(251, 191, 36, 0.10); }
+    .clock {
+      display: block;
+      font-family: "Barlow Condensed", system-ui, sans-serif;
+      font-size: 66px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.96;
+      color: var(--text-strong);
+    }
+    .clock-sec { font-size: 0.56em; font-weight: 500; color: var(--muted); margin-left: 3px; letter-spacing: 0.5px; }
+    .clock-sec.hidden { display: none; }
+
+    .pomo-track {
+      width: 78%;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--line);
+      margin-top: 11px;
+      overflow: hidden;
+      display: none;
+    }
+    .pomo-track.show { display: block; }
+    .pomo-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      transition: width 0.6s linear;
+    }
+    .hero.on-break .pomo-fill { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+
+    .hero-split {
+      width: 100%;
+      margin-top: 15px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+    .st-col { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px; min-width: 0; }
+    .st-col.right { border-left: 1px solid var(--line); }
+    .st-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .st-val { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.6px; margin-top: 3px; line-height: 1.05; color: var(--accent-light); }
+    .st-val.gold { color: var(--gold); }
+    .st-val.warn { color: var(--warn); }
+
+    /* Kontrole tajmera */
+    .timer-actions {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .t-act-btn {
+      padding: 11px 8px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      transition: transform 0.14s var(--ease), background 0.18s;
+    }
+    .t-act-btn:active { transform: scale(0.95); }
+    .t-act-btn.primary { background: var(--accent); border-color: transparent; color: #04120c; }
+    .t-act-btn.save { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+    .t-act-btn:disabled { opacity: 0.36; pointer-events: none; }
+
+    /* Lista sesija (isti stil kao prayer-card) */
+    .list-card { border-radius: 22px; padding: 6px; }
+    .list { display: flex; flex-direction: column; gap: 3px; }
+    .row {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .row:last-child { border-bottom: none; }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .sub-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .row-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .row-time { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent-light); line-height: 1; }
+    .mini-del {
+      width: 24px; height: 24px; border-radius: 8px; border: none;
+      background: none; color: var(--muted); font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .mini-del:active { background: rgba(239, 68, 68, 0.16); color: var(--danger); }
+
+    .night-strip {
+      margin-top: 9px;
+      border-radius: 18px;
+      padding: 9px 10px 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+    .night-strip .st-val { color: var(--text); font-size: 20px; }
+    .night-dur-row {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .night-dur-row strong { color: var(--text); font-weight: 600; }
+
+    /* Sekcije & Navigacija datuma */
+    .date-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 14px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .month-stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+    .m-main { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--text); }
+    .m-sub { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--muted); }
+    .return-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; color: var(--accent-light);
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+    }
+    .nav-stepper {
+      display: inline-flex; align-items: center; background: var(--glass);
+      border: 1px solid var(--border); border-top-color: var(--border-top);
+      border-radius: 11px; padding: 2px; flex-shrink: 0;
+    }
+    .nav-arrow {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: none; border: none; color: var(--muted);
+      width: 30px; height: 24px; border-radius: 8px; cursor: pointer;
+    }
+    .nav-arrow:active { transform: scale(0.86); background: var(--accent-soft); color: var(--accent-light); }
+    .nav-sep { width: 1px; height: 14px; background: var(--border); }
+
+    /* Kalendar Mreža */
+    .cal-card { border-radius: 22px; padding: 13px 10px 12px; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: 32px repeat(7, 1fr);
+      gap: 5px;
+      align-items: stretch;
+    }
+    .cal-head {
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 5px;
+    }
+    .cal-wk {
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: "Barlow Condensed", system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      opacity: 0.68;
+      border-radius: 10px;
+      line-height: 1;
+    }
+    .cal-wk small { font-family: system-ui, sans-serif; font-size: 8px; font-weight: 700; opacity: 0.85; font-variant-numeric: tabular-nums; }
+    .cal-wk.cur { color: var(--accent-light); opacity: 1; background: var(--accent-soft); }
+    .cal-wk.exam { color: var(--danger); opacity: 1; background: rgba(248, 113, 113, 0.14); }
+    .cal-cell {
+      position: relative;
+      height: 54px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--surface-sub);
+      border: 1px solid transparent;
+      padding: 5px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease), border-color 0.15s;
+    }
+    .cal-cell:active { transform: scale(0.93); }
+    .cal-cell.empty { background: transparent; pointer-events: none; }
+    .cal-cell.exam-day { background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.24); }
+    .cal-cell.today { background: var(--accent-soft); border-color: var(--accent-border); }
+    .cal-cell.has-dl::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .cal-num { font-size: 11.5px; font-weight: 700; color: var(--muted); line-height: 1; }
+    .cal-cell.today .cal-num { color: var(--accent-light); }
+    .cal-dots {
+      display: flex;
+      gap: 2.5px;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      height: 5px;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .cal-dots i { width: 4.5px; height: 4.5px; border-radius: 50%; display: block; flex-shrink: 0; }
+    .cal-dur { font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); opacity: 0.9; line-height: 1; }
+    .cal-legend {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px;
+      padding: 8px 10px 4px; font-size: 10.5px; color: var(--muted); font-weight: 600;
+    }
+    .cal-leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .cal-leg-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+    /* Sekcije naslovi & Chips */
+    .sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      font-size: 15px; font-weight: 700; letter-spacing: -0.2px; color: var(--text);
+      margin: 16px 8px 8px;
+    }
+    .sec-meta { font-size: 11.5px; font-weight: 600; color: var(--muted); flex-shrink: 0; }
+
+    .k-cats {
+      display: flex; flex-wrap: nowrap; gap: 6px; margin-bottom: 10px; padding-right: 22px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 88%, transparent 100%);
+    }
+    .k-cats::-webkit-scrollbar { display: none; }
+    .k-cat {
+      flex-shrink: 0; white-space: nowrap; padding: 6px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; border: 1px solid var(--border);
+      background: var(--glass); color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .k-cat.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+
+    /* Bento & Stat kartice */
+    .bento-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .bento-stat {
+      --bh: var(--h);
+      position: relative;
+      overflow: hidden;
+      padding: 12px 13px;
+      border-radius: 20px;
+      background: radial-gradient(ellipse 90% 80% at 88% 12%, hsla(var(--bh), 85%, 56%, 0.22), transparent 66%),
+                  linear-gradient(155deg, rgba(255, 255, 255, 0.07) 0%, var(--glass) 80%);
+      border: 1px solid hsla(var(--bh), 70%, 64%, 0.26);
+      border-top-color: hsla(var(--bh), 85%, 80%, 0.40);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .bento-stat.ram { --bh: calc(var(--h) + 32); }
+    html.ui-light .bento-stat {
+      background: radial-gradient(ellipse 90% 80% at 88% 12%, hsla(var(--bh), 78%, 56%, 0.18), transparent 66%), rgba(255, 255, 255, 0.84);
+      border-color: hsla(var(--bh), 58%, 42%, 0.24);
+      border-top-color: rgba(255, 255, 255, 0.96);
+    }
+    .bs-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+    .bs-eyebrow { font-size: 10.5px; font-weight: 700; color: var(--muted); }
+    .bs-val { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 23px; font-weight: 600; color: var(--text-strong); line-height: 1.05; }
+    .bs-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .r-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      border: 1px solid transparent; font-variant-numeric: tabular-nums;
+    }
+    .b-p { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border-color: rgba(139, 92, 246, 0.34); }
+    .b-t { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.32); }
+    .b-z { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.32); }
+    .b-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.32); }
+    .b-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: rgba(239, 68, 68, 0.32); }
+    html.ui-light .b-p { color: #6d28d9; }
+    html.ui-light .b-t { color: #0369a1; }
+    html.ui-light .b-z { color: #b45309; }
+    html.ui-light .b-ok { color: #047857; }
+    html.ui-light .b-bad { color: #b91c1c; }
+
+    /* Coursework P/T/ZSR redovi */
+    .cw-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .g-toggle {
+      padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--glass); color: var(--muted);
+    }
+    .g-toggle.active { background: var(--accent-soft); color: var(--accent-light); border-color: var(--accent-border); }
+    .cw-prog-wrap { border-radius: 18px; padding: 11px 13px; margin-bottom: 10px; }
+    .cw-prog-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
+    .prog-track { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.35s var(--ease); }
+
+    .cw-card { border-radius: 20px; padding: 6px; }
+    .cw-row {
+      display: flex; align-items: center; gap: 9px; padding: 9px 10px; border-radius: 14px;
+      border-bottom: 1px solid var(--line); cursor: pointer;
+    }
+    .cw-row:last-child { border-bottom: none; }
+    .cw-row.done { opacity: 0.52; }
+    .cw-row.done .cw-ttl { text-decoration: line-through; }
+    .cw-row.current { background: var(--accent-soft); border-bottom-color: transparent; }
+    .vird-chk {
+      width: 20px; height: 20px; border-radius: 7px; border: 1.5px solid var(--accent-border);
+      background: var(--surface-sub); display: inline-flex; align-items: center; justify-content: center;
+      color: transparent; flex-shrink: 0; transition: 0.18s;
+    }
+    .cw-row.done .vird-chk, .vird-row.done .vird-chk { background: var(--accent); border-color: var(--accent); color: #04120c; }
+    html.ui-light .cw-row.done .vird-chk, html.ui-light .vird-row.done .vird-chk { color: #fff; }
+    .cw-ttl { font-size: 13px; font-weight: 600; color: var(--text); }
+    .cw-note { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .cw-div {
+      text-align: center; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px;
+      color: var(--gold); padding: 5px; margin: 4px 8px; border-radius: 8px;
+      background: rgba(251, 191, 36, 0.10); border: 1px dashed rgba(251, 191, 36, 0.32);
+    }
+
+    /* Donut & Grafikoni */
+    .donut-card {
+      border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
+    }
+    .donut-legend { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .dl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; }
+    .dl-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .dl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .dl-val { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent-light); flex-shrink: 0; }
+
+    .bar-chart {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 14px 10px 10px;
+      border-radius: 20px; align-items: end; margin-bottom: 12px;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .bar-cnt { font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .bar-track {
+      width: 100%; max-width: 22px; height: 96px; border-radius: 999px;
+      background: var(--surface-sub); overflow: hidden; display: flex; align-items: flex-end;
+    }
+    .bar-fill { width: 100%; height: 0%; border-radius: 999px; background: linear-gradient(180deg, var(--accent-light), var(--accent)); transition: height 0.55s var(--ease); }
+    .bar-fill.full { background: linear-gradient(180deg, #fde68a, var(--gold)); }
+    .bar-day { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .bar-col.today .bar-day { color: var(--accent-light); }
+
+    /* Heatmap */
+    .heat-card { border-radius: 22px; padding: 13px; margin-bottom: 12px; }
+    .heat-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; font-size: 9.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .heat-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .heat-grid.yearly { grid-template-columns: repeat(auto-fill, minmax(13px, 1fr)); gap: 4px; }
+    .heat-cell {
+      aspect-ratio: 1; border-radius: 7px; background: var(--surface-sub); border: 1px solid transparent;
+      display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700;
+      color: var(--muted); cursor: pointer;
+    }
+    .heat-grid.yearly .heat-cell { border-radius: 3px; font-size: 0; }
+    .heat-cell.empty { background: transparent; pointer-events: none; }
+    .heat-cell.today { border-color: var(--accent-border); color: var(--text-strong); }
+    .heat-cell.lv1 { background: hsla(var(--h), 70%, 54%, 0.22); color: var(--text); }
+    .heat-cell.lv2 { background: hsla(var(--h), 72%, 54%, 0.44); color: var(--text-strong); }
+    .heat-cell.lv3 { background: hsla(var(--h), 75%, 54%, 0.68); color: var(--text-strong); }
+    .heat-cell.lv4 { background: var(--accent); color: #04120c; box-shadow: 0 0 8px var(--accent-soft); }
+    .heat-tip { text-align: center; font-size: 11.5px; font-weight: 600; color: var(--accent-light); margin-top: 10px; min-height: 16px; }
+
+    /* Chrono 24h */
+    .chrono-bars {
+      display: grid; grid-template-columns: repeat(24, 1fr); gap: 2px; height: 84px;
+      align-items: end; padding: 8px 6px 4px; border-radius: 16px; background: var(--surface-sub); border: 1px solid var(--line);
+    }
+    .ch-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    .ch-fill { width: 100%; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--accent); transition: height 0.4s var(--ease); }
+    .chrono-lbls { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); padding: 4px 4px 0; }
+
+    /* Dnevna rutina vird */
+    .vird-card {
+      border-radius: 22px; padding: 13px 14px 10px; margin-top: 12px;
+      background: radial-gradient(ellipse 90% 80% at 92% 0%, var(--accent-soft), transparent 64%), var(--glass);
+    }
+    .vird-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .vird-title { font-size: 14px; font-weight: 700; color: var(--text-strong); }
+    .vird-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .vird-badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-light);
+    }
+    .vird-row { display: flex; align-items: center; gap: 10px; padding: 8px 9px; border-radius: 13px; cursor: pointer; }
+    .vird-row:active { background: var(--surface-sub); }
+    .vird-txt { flex: 1; font-size: 12.8px; font-weight: 600; color: var(--text); }
+    .vird-row.done .vird-txt { opacity: 0.56; text-decoration: line-through; }
+
+    /* Bottom Sheet Modali */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.62);
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none; overscroll-behavior: contain; touch-action: none;
+      transition: opacity 0.22s var(--ease);
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet {
+      width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto;
+      overscroll-behavior-y: contain; touch-action: pan-y;
+      background: var(--glass-solid); border: 1px solid var(--border); border-top-color: var(--border-top);
+      border-radius: 26px 26px 0 0; padding: 14px 18px 28px;
+      transform: translateY(100%); transition: transform 0.28s var(--ease); will-change: transform;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.55);
+    }
+    .modal-backdrop.open .sheet { transform: translateY(0); }
+    .sheet-handle { width: 42px; height: 4px; background: rgba(255,255,255,0.25); border-radius: 99px; margin: 0 auto 12px; }
+    .sheet-head {
+      position: sticky; top: -14px; z-index: 6; display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin: -6px -18px 12px; padding: 10px 18px;
+      background: var(--glass-solid); border-radius: 26px 26px 0 0; border-bottom: 1px solid transparent;
+    }
+    .sheet.is-scrolled .sheet-head { border-bottom-color: var(--border); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42); }
+    .sheet-head h2 { font-size: 16.5px; font-weight: 700; }
+    .close-btn {
+      background: var(--glass); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    .sec-title { font-size: 13.5px; color: var(--accent-light); margin: 18px 6px 8px; font-weight: 700; }
+    .swatches { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); cursor: pointer; transition: transform 0.16s var(--ease); }
+    .swatch.active { transform: scale(1.14); border-color: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,0.35); }
+    .color-picker-wrap {
+      display: inline-flex; align-items: center; gap: 6px; background: var(--glass);
+      border: 1px solid var(--border); padding: 4px 10px 4px 6px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .color-picker-wrap input[type="color"] { width: 24px; height: 24px; border: none; background: none; cursor: pointer; padding: 0; }
+
+    .field {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; margin-bottom: 8px; font-size: 13.5px;
+    }
+    .field input[type="number"], .field input[type="text"], .field input[type="date"], .field input[type="time"], .field select {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 6px 9px; font-size: 13px; outline: none;
+    }
+    .switch { position: relative; width: 48px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: rgba(255,255,255,0.16); border-radius: 999px; cursor: pointer; transition: background 0.2s; }
+    .slider::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: transform 0.24s var(--ease); }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .gps-btn {
+      width: 100%; margin-top: 6px; padding: 12px; border-radius: 14px; border: none;
+      background: var(--accent); color: #04120c; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .gps-btn:active { transform: scale(0.97); }
+    .reset-btn {
+      width: 100%; margin-top: 10px; padding: 11px; border-radius: 14px;
+      background: rgba(239, 68, 68, 0.10); border: 1px solid rgba(239, 68, 68, 0.28);
+      color: #fca5a5; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    html.ui-light .reset-btn { color: #b91c1c; }
+
+    .s-step {
+      padding: 12px 13px; background: rgba(255,255,255,0.035);
+      border: 1px solid rgba(255,255,255,0.075); border-radius: 15px; margin-bottom: 10px;
+    }
+    .sheet-note {
+      font-size: 11.5px; line-height: 1.45; color: var(--muted); padding: 9px 11px;
+      border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .sub-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .sub-pick-btn {
+      display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 14px;
+      background: var(--surface-sub); border: 1.5px solid var(--line); color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .sub-pick-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+
+    .field-range.is-disabled { opacity: 0.42; pointer-events: none; }
+    .range-wrap { display: flex; align-items: center; gap: 9px; }
+    .range-val { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-light); min-width: 34px; text-align: right; }
+    input[type="range"].pat-slider { width: 116px; accent-color: var(--accent); cursor: pointer; height: 5px; }
+
+    .nur-burst { position: fixed; pointer-events: none; z-index: 250; width: 0; height: 0; }
+    .nur-sp {
+      position: absolute; left: 0; top: 0; font-size: 14px; color: var(--gold);
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.55); opacity: 0;
+      animation: nurFly 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .nur-sp.alt { color: var(--accent-light); font-size: 11px; }
+    @keyframes nurFly {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      22% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(var(--rot)); }
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px); background: var(--glass-solid); color: var(--accent-light);
+      border: 1px solid var(--accent-border); padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0; pointer-events: none; z-index: 200; white-space: nowrap;
+      transition: opacity 0.2s ease, transform 0.24s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .dl-grp-lbl {
+      font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); padding: 8px 10px 4px;
+    }
+    .dl-grp-lbl.urgent { color: var(--danger); }
+    .ins-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .ins-row:last-child { border-bottom: none; }
+    .ins-ico {
+      width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft);
+      border: 1px solid var(--accent-border); color: var(--accent-light);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;
+    }
+    .ins-ttl { font-size: 13px; font-weight: 700; color: var(--text); }
+    .ins-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .row.sch-now { background: var(--accent-soft); border-bottom-color: transparent; }
+    .dev-hud {
+      position: fixed; right: 10px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 160;
+      background: rgba(8, 12, 11, 0.96); border: 1px solid var(--accent-border); border-radius: 14px;
+      padding: 6px 10px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10.5px;
+      line-height: 1.45; color: var(--text); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55); cursor: pointer; max-width: 248px;
+    }
+    .dev-hud.hidden { display: none; }
+    .dev-fps-ok { color: #34d399; font-weight: 700; }
+    .dev-fps-mid { color: #fbbf24; font-weight: 700; }
+    .dev-fps-low { color: #f87171; font-weight: 700; }
+    .dev-grid {
+      display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin-top: 5px;
+      padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.10); font-size: 10px; color: var(--muted);
+    }
+    .dev-grid span:nth-child(even) { color: var(--text); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty-msg { text-align: center; padding: 20px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="bg-layer"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="city-wrap">
+        <select id="semSelect" class="city-select"></select>
+        <span class="city-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+      </div>
+      <button type="button" id="openManualBtn" class="glass icon-btn" title="Ručni unos sesije" aria-label="Ručni unos">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button type="button" id="openQuickNotesBtn" class="glass icon-btn" title="Brza bilježnica" aria-label="Bilježnica">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+      <button type="button" id="openSettingsBtn" class="glass icon-btn" title="Postavke" aria-label="Postavke">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+
+    <!-- 1. FOKUS (ŠTOPERICA & POMODORO) -->
+    <div id="focusView" class="view">
+      <div class="sub-tabs" id="focusModeTabs" data-active="stopwatch">
+        <div class="sub-inner">
+          <div class="sub-pill" id="focusSubPill"></div>
+          <button type="button" class="sub-tab active" data-fmode="stopwatch">Štoperica</button>
+          <button type="button" class="sub-tab" data-fmode="pomodoro" id="tabPomoLbl">Pomodoro 25/5</button>
+          <button type="button" class="sub-tab" data-fmode="deep" id="tabDeepLbl">Prilagođeno 50/10</button>
+        </div>
+      </div>
+
+      <div class="glass hero" id="heroCard">
+        <button type="button" class="hero-top-pill" id="heroSubBadge">📚 Izaberi predmet</button>
+        <div class="clock" id="timerClock">00:00:00</div>
+        <div class="pomo-track" id="pomoTrack"><div class="pomo-fill" id="pomoFill"></div></div>
+        <div class="hero-split">
+          <div class="st-col">
+            <div class="st-lbl" id="focusTodayLbl">Danas ukupno</div>
+            <div class="st-val" id="focusTodayVal">0h 00m</div>
+          </div>
+          <div class="st-col right">
+            <div class="st-lbl" id="focusRecLbl">Dnevni rekord</div>
+            <div class="st-val gold" id="focusRecVal">0h 00m</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="timer-actions">
+        <button type="button" class="t-act-btn primary" id="btnPlayPause">▶ Pokreni</button>
+        <button type="button" class="t-act-btn save" id="btnSaveSession" disabled>✓ Sačuvaj</button>
+        <button type="button" class="t-act-btn" id="btnResetTimer" disabled>↺ Reset</button>
+      </div>
+
+      <div class="sec-head" style="margin-top:12px;"><span>Današnje sesije</span><span class="sec-meta" id="todaySessCount">0 sesija</span></div>
+      <div class="glass list-card">
+        <div class="list" id="todaySessionsList"></div>
+      </div>
+
+      <div class="glass night-strip">
+        <div class="st-col">
+          <div class="st-lbl">Ova sedmica</div>
+          <div class="st-val" id="focusWeekVal">0h 00m</div>
+        </div>
+        <div class="st-col right">
+          <div class="st-lbl">Aktivni niz</div>
+          <div class="st-val gold" id="focusStreakVal">0 dana</div>
+        </div>
+        <div class="night-dur-row" id="focusWeekInfo">Semestar: --</div>
+      </div>
+    </div>
+
+    <!-- 2. KALENDAR -->
+    <div id="calendarView" class="view hidden">
+      <div class="date-nav">
+        <div class="month-stack" id="calTitleWrap">
+          <div class="m-main" id="calMonthTitle">Mjesec</div>
+          <div class="m-sub" id="calWeekSub">Akademski kalendar</div>
+        </div>
+        <div class="nav-stepper">
+          <button type="button" class="nav-arrow" id="calPrevBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <span class="nav-sep"></span>
+          <button type="button" class="nav-arrow" id="calNextBtn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+      </div>
+
+      <div class="glass cal-card">
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="glass night-strip">
+        <div class="st-col">
+          <div class="st-lbl">Ukupno u mjesecu</div>
+          <div class="st-val" id="calMonthTotal">0h 00m</div>
+        </div>
+        <div class="st-col right">
+          <div class="st-lbl">Najbolji dan</div>
+          <div class="st-val gold" id="calBestDay">--</div>
+        </div>
+        <div class="night-dur-row" id="calSummaryRow">Aktivnih dana: 0 • Dodirni dan za detalje i unos</div>
+      </div>
+
+      <div class="sec-head" style="margin-top:14px;"><span>Učenje i rokovi u mjesecu</span><span class="sec-meta" id="calMonthSubCount">Pregled</span></div>
+      <div class="glass list-card" id="calMonthExtras"></div>
+      <div class="cal-legend">
+        <span class="cal-leg-item"><i class="cal-leg-dot" style="background:var(--accent);"></i>Predmeti</span>
+        <span class="cal-leg-item"><i class="cal-leg-dot" style="background:var(--danger);"></i>Rok / Ispit</span>
+        <span class="cal-leg-item"><i class="cal-leg-dot" style="background:rgba(248,113,113,0.45);border:1px solid var(--danger);"></i>Parcijala</span>
+      </div>
+    </div>
+
+    <!-- 3. PREDMETI (GRADIVO P/T/ZSR, ROKOVI, BILJEŠKE) -->
+    <div id="subjectsView" class="view hidden">
+      <div class="sub-tabs" id="subTabs" data-active="cw">
+        <div class="sub-inner">
+          <div class="sub-pill" id="subPill"></div>
+          <button type="button" class="sub-tab active" data-sub="cw">Gradivo</button>
+          <button type="button" class="sub-tab" data-sub="deadlines">Rokovi</button>
+          <button type="button" class="sub-tab" data-sub="notes">Bilješke</button>
+        </div>
+      </div>
+
+      <div class="k-cats" id="subjectChips"></div>
+
+      <!-- GRADIVO -->
+      <div id="subCw" class="gsub">
+        <div class="glass cw-prog-wrap">
+          <div class="cw-prog-top">
+            <span id="cwSubHealth">Napredak predmeta</span>
+            <span id="cwSubPct" style="color:var(--accent-light);">0%</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="cwSubBar"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;" id="cwParcRow">
+            <span>I Parcijala: 0%</span><span>II Parcijala: 0%</span>
+          </div>
+        </div>
+
+        <div class="cw-toolbar">
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="g-toggle active" data-cwflt="all">Sve</button>
+            <button type="button" class="g-toggle" data-cwflt="lecture">P</button>
+            <button type="button" class="g-toggle" data-cwflt="tutorial">T</button>
+            <button type="button" class="g-toggle" data-cwflt="assignment">ZSR</button>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button type="button" class="g-toggle" id="cwHideDoneBtn">Sakrij ✓</button>
+            <button type="button" class="g-toggle" id="cwQuick10Btn">⚡ 10×</button>
+            <button type="button" class="g-toggle" id="cwAddItemBtn">+ Dodaj</button>
+          </div>
+        </div>
+
+        <div class="glass cw-card" id="cwListCard"></div>
+      </div>
+
+      <!-- ROKOVI -->
+      <div id="subDeadlines" class="gsub hidden">
+        <div class="bento-stats">
+          <div class="bento-stat">
+            <div class="bs-top"><span class="bs-eyebrow">Aktivni rokovi</span><span class="r-badge b-t" id="dlActiveCnt">0</span></div>
+            <div class="bs-val" id="dlTargetHrs">0 / 0h</div>
+            <div class="bs-sub">Uloženo vs cilj</div>
+          </div>
+          <div class="bento-stat ram">
+            <div class="bs-top"><span class="bs-eyebrow">Hitno (≤3 dana)</span><span class="r-badge b-bad" id="dlUrgentCnt">0</span></div>
+            <div class="bs-val" id="dlNextEta">--</div>
+            <div class="bs-sub" id="dlNextTitle">Nema aktivnih</div>
+          </div>
+        </div>
+        <button type="button" class="gps-btn" id="openAddDlBtn" style="margin:0 0 12px;padding:10px;">+ Dodaj novi rok / ispit</button>
+        <div class="glass list-card" id="dlListBox"></div>
+      </div>
+
+      <!-- BILJEŠKE -->
+      <div id="subNotes" class="gsub hidden">
+        <button type="button" class="gps-btn" id="openAddNoteBtn" style="margin:0 0 12px;padding:10px;">+ Nova bilješka za predmet</button>
+        <div id="notesListBox"></div>
+      </div>
+    </div>
+
+    <!-- 4. STATISTIKA -->
+    <div id="statsView" class="view hidden">
+      <div class="sub-tabs" id="stSubTabs" data-active="overview">
+        <div class="sub-inner">
+          <div class="sub-pill" id="stSubPill"></div>
+          <button type="button" class="sub-tab active" data-st="overview">Pregled</button>
+          <button type="button" class="sub-tab" data-st="heatmap">Heatmap</button>
+          <button type="button" class="sub-tab" data-st="analysis">Analiza</button>
+        </div>
+      </div>
+
+      <!-- PREGLED -->
+      <div id="stOverview" class="gsub">
+        <div class="bento-stats">
+          <div class="bento-stat">
+            <div class="bs-top"><span class="bs-eyebrow">Ukupno semestar</span><span class="r-badge b-ok" id="stSessTot">0 ses.</span></div>
+            <div class="bs-val" id="stTotalVal">0h 00m</div>
+            <div class="bs-sub" id="stPersonaSub">Profil: Početnik</div>
+          </div>
+          <div class="bento-stat ram">
+            <div class="bs-top"><span class="bs-eyebrow">Aktivni niz</span><span class="r-badge b-z" id="stDeepBadge">3h+: 0d</span></div>
+            <div class="bs-val" id="stStreakVal">0 dana</div>
+            <div class="bs-sub" id="stStreakSub">Najduži fokus</div>
+          </div>
+        </div>
+
+        <div class="glass donut-card">
+          <svg width="112" height="112" viewBox="0 0 100 100" id="stDonutSvg" style="flex-shrink:0;"></svg>
+          <div class="donut-legend" id="stDonutLegend"></div>
+        </div>
+
+        <div class="sec-head" style="margin-top:6px;"><span>Zadnjih 7 dana</span><span class="sec-meta" id="stWeekSum">0h 00m</span></div>
+        <div class="glass bar-chart" id="stWeekBars"></div>
+      </div>
+
+      <!-- HEATMAP -->
+      <div id="stHeatmap" class="gsub hidden">
+        <div class="date-nav">
+          <div class="month-stack">
+            <div class="m-main" id="hmTitle">Mjesec</div>
+            <div class="m-sub">Dodirni polje za sate tog dana</div>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button type="button" class="g-toggle active" id="hmModeBtn">Godina</button>
+            <div class="nav-stepper">
+              <button type="button" class="nav-arrow" id="hmPrev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+              <span class="nav-sep"></span>
+              <button type="button" class="nav-arrow" id="hmNext"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="glass heat-card">
+          <div class="heat-head" id="hmHead"><span>P</span><span>U</span><span>S</span><span>Č</span><span>P</span><span>S</span><span>N</span></div>
+          <div class="heat-grid" id="hmGrid"></div>
+          <div class="heat-tip" id="hmTip">Dodirni bilo koji dan</div>
+        </div>
+      </div>
+
+      <!-- ANALIZA -->
+      <div id="stAnalysis" class="gsub hidden">
+        <div class="sec-head" style="margin-top:2px;"><span>24h Chrono mapa</span><span class="sec-meta" id="anPeakHour">Vrhunac: --</span></div>
+        <div class="k-cats" id="anChronoFilters" style="margin-bottom:8px;"></div>
+        <div class="glass" style="border-radius:20px;padding:12px;margin-bottom:12px;">
+          <div class="chrono-bars" id="anChronoBars"></div>
+          <div class="chrono-lbls"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>23h</span></div>
+        </div>
+
+        <div class="sec-head">
+          <span>Rival: Prošli ti (Ghost)</span>
+          <span style="display:inline-flex;gap:4px;align-items:center;">
+            <button type="button" class="g-toggle" id="ghostPrev" style="padding:2px 8px;">◄</button>
+            <span class="sec-meta" id="ghostLbl">Prije 7d</span>
+            <button type="button" class="g-toggle" id="ghostNext" style="padding:2px 8px;">►</button>
+          </span>
+        </div>
+        <div class="glass list-card" id="anGhostBox" style="margin-bottom:12px;"></div>
+
+        <div class="sec-head"><span>Pametni uvidi</span><span class="sec-meta">Preporuka</span></div>
+        <div class="glass list-card" id="anInsightsBox" style="margin-bottom:12px;"></div>
+
+        <div class="sec-head"><span>Sedmica vs Prošla &amp; Upozorenja</span><span class="sec-meta">&gt;3 dana pauze</span></div>
+        <div class="glass list-card" id="anTrendsBox"></div>
+      </div>
+    </div>
+
+    <!-- 5. RASPORED & RUTINA -->
+    <div id="scheduleView" class="view hidden">
+      <div class="k-cats" id="schDayPills">
+        <button type="button" class="k-cat" data-dow="1">Ponedjeljak</button>
+        <button type="button" class="k-cat" data-dow="2">Utorak</button>
+        <button type="button" class="k-cat" data-dow="3">Srijeda</button>
+        <button type="button" class="k-cat" data-dow="4">Četvrtak</button>
+        <button type="button" class="k-cat" data-dow="5">Petak</button>
+      </div>
+      <button type="button" class="gps-btn" id="openAddClassBtn" style="margin:0 0 10px;padding:10px;">+ Dodaj čas u raspored</button>
+      <div class="glass list-card" id="schListBox"></div>
+
+      <div class="glass vird-card">
+        <div class="vird-head">
+          <div>
+            <div class="vird-title">Dnevna rutina fokusa</div>
+            <div class="vird-sub">Resetuje se svaki dan</div>
+          </div>
+          <span class="vird-badge" id="rutBadge">0 / 4</span>
+        </div>
+        <div class="list" id="rutList">
+          <div class="vird-row" data-rut="phone"><span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="vird-txt">Mobitel van domašaja tokom učenja</span></div>
+          <div class="vird-row" data-rut="recall"><span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="vird-txt">15 min aktivnog ponavljanja jučerašnjeg gradiva</span></div>
+          <div class="vird-row" data-rut="block"><span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="vird-txt">Završen barem 1 duboki fokus blok</span></div>
+          <div class="vird-row" data-rut="plan"><span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="vird-txt">Pregledani sutrašnji časovi i rokovi</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEBDEĆI LIQUID GLASS DOCK -->
+  <nav class="dock" id="bottomDock" data-active="focus" aria-label="Navigacija">
+    <div class="dock-inner">
+      <div class="dock-pill" id="dockPill"></div>
+      <button type="button" class="dock-btn active" data-tab="focus" title="Fokus">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle class="ico-fill" cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/></svg>
+      </button>
+      <button type="button" class="dock-btn" data-tab="calendar" title="Kalendar">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect class="ico-fill" x="3" y="4" width="18" height="17" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </button>
+      <button type="button" class="dock-btn" data-tab="subjects" title="Predmeti">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path class="ico-fill" d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+      </button>
+      <button type="button" class="dock-btn" data-tab="stats" title="Statistika">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7.5 16v-5"/><path d="M12 16V5"/><path d="M16.5 16v-8"/></svg>
+      </button>
+      <button type="button" class="dock-btn" data-tab="schedule" title="Raspored">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path class="ico-fill" d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- SAČUVAJ SESIJU MODAL -->
+  <div class="modal-backdrop" id="saveSessionModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>Sačuvaj sesiju</h2><button type="button" class="close-btn" data-close="saveSessionModal">Otkaži</button></div>
+      <div class="sheet-note" id="saveSessSummary">Trajanje: --</div>
+      <div class="sub-pick-grid" id="saveSubGrid"></div>
+      <div class="field"><label for="saveSessNote">Tema / bilješka (opc.)</label><input type="text" id="saveSessNote" placeholder="npr. P04 ili Vježbe" style="width:170px;" /></div>
+      <button type="button" class="gps-btn" id="confirmSaveSessBtn">Spremi u historiju</button>
+    </div>
+  </div>
+
+  <!-- DETALJI DANA / RUČNI UNOS MODAL -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2 id="dayModalTitle">Detalji dana</h2><button type="button" class="close-btn" data-close="dayModal">Zatvori</button></div>
+      <div id="dayModalBody"></div>
+    </div>
+  </div>
+
+  <!-- UNOS MODAL (GRADIVO / ROK / BILJEŠKA / ČAS) -->
+  <div class="modal-backdrop" id="formModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2 id="formModalTitle">Dodaj</h2><button type="button" class="close-btn" data-close="formModal">Zatvori</button></div>
+      <div id="formModalBody"></div>
+    </div>
+  </div>
+
+  <!-- BRZA BILJEŽNICA MODAL -->
+  <div class="modal-backdrop" id="quickNotesModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>Brza bilježnica</h2><button type="button" class="close-btn" data-close="quickNotesModal">Gotovo</button></div>
+      <textarea id="scratchpadTa" placeholder="Brze misli, zadaci, formule..." style="width:100%;height:240px;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:13px;font-size:13.5px;line-height:1.5;outline:none;resize:vertical;"></textarea>
+    </div>
+  </div>
+
+  <!-- POSTAVKE MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>Postavke</h2><button type="button" class="close-btn" data-close="settingsModal">Gotovo</button></div>
+
+      <div class="sec-title">Izgled i Boje</div>
+      <div class="swatches">
+        <button type="button" class="swatch" data-color="#34d399" style="background:#34d399"></button>
+        <button type="button" class="swatch" data-color="#38bdf8" style="background:#38bdf8"></button>
+        <button type="button" class="swatch" data-color="#a78bfa" style="background:#a78bfa"></button>
+        <button type="button" class="swatch" data-color="#fbbf24" style="background:#fbbf24"></button>
+        <button type="button" class="swatch" data-color="#ef4444" style="background:#ef4444"></button>
+        <button type="button" class="swatch" data-color="#2dd4bf" style="background:#2dd4bf"></button>
+        <label class="color-picker-wrap"><input type="color" id="customColorInput" value="#34d399" /><span>Po želji</span></label>
+      </div>
+
+      <div class="field">
+        <label for="uiTone">Svjetlina i kontrast</label>
+        <select id="uiTone">
+          <option value="dark">Tamna (Standard)</option>
+          <option value="bright">Svjetlija (Za vani)</option>
+          <option value="light">Svijetla (Dan)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bgPattern">Pozadinska šara</label>
+        <select id="bgPattern">
+          <option value="study">Naučni motivi (Doodle)</option>
+          <option value="grid">Kockasta bilježnica</option>
+          <option value="diamond">Geometrijski romb</option>
+          <option value="stars">Zvjezdana mreža</option>
+          <option value="kufi">Tehnička mreža</option>
+          <option value="waves">Valovi</option>
+          <option value="none">Čisto (bez šare)</option>
+        </select>
+      </div>
+      <div class="field field-range" id="patOpField">
+        <label for="patOpacity">Vidljivost šare</label>
+        <div class="range-wrap">
+          <input type="range" class="pat-slider" id="patOpacity" min="0" max="18" step="0.5" />
+          <span class="range-val" id="patOpVal">3.8%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="screenMode">Prikaz ekrana</label>
+        <select id="screenMode">
+          <option value="standalone">Prilagođen temi</option>
+          <option value="fullscreen">Puni ekran</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="showSecToggle">Sekunde na tajmeru</label>
+        <label class="switch"><input type="checkbox" id="showSecToggle" /><span class="slider"></span></label>
+      </div>
+      <div class="field">
+        <label for="wakeLockToggle">Drži ekran budnim (tokom tajmera)</label>
+        <label class="switch"><input type="checkbox" id="wakeLockToggle" /><span class="slider"></span></label>
+      </div>
+      <div class="field">
+        <label for="amoledToggle">AMOLED (čisto crna)</label>
+        <label class="switch"><input type="checkbox" id="amoledToggle" /><span class="slider"></span></label>
+      </div>
+
+      <div class="sec-title">Trajanje Pomodora (min)</div>
+      <div class="field">
+        <label>Pomodoro (Fokus / Pauza)</label>
+        <span style="display:flex;gap:6px;"><input type="number" id="pomoFocusIn" min="5" max="180" style="width:58px;text-align:center;" /><input type="number" id="pomoBreakIn" min="1" max="60" style="width:58px;text-align:center;" /></span>
+      </div>
+      <div class="field">
+        <label>Prilagođeno (Fokus / Pauza)</label>
+        <span style="display:flex;gap:6px;"><input type="number" id="deepFocusIn" min="5" max="240" style="width:58px;text-align:center;" /><input type="number" id="deepBreakIn" min="1" max="60" style="width:58px;text-align:center;" /></span>
+      </div>
+
+      <div class="sec-title">Semestri i Predmeti</div>
+      <div class="s-step" id="setSemBox"></div>
+      <div class="s-step" id="setSubBox"></div>
+
+      <div class="sec-title">Podaci i Performanse</div>
+      <div class="field">
+        <label for="devHudToggle">Dev monitor (FPS / Mem / Bat)</label>
+        <label class="switch"><input type="checkbox" id="devHudToggle" /><span class="slider"></span></label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <button type="button" class="close-btn" id="exportJsonBtn" style="padding:10px;">Izvezi JSON</button>
+        <button type="button" class="close-btn" id="importJsonBtn" style="padding:10px;">Uvezi JSON</button>
+      </div>
+      <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+      <button type="button" class="reset-btn" id="resetAllBtn">Vrati na zadane podatke</button>
+    </div>
+  </div>
+
+  <div class="dev-hud hidden" id="devHud"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LS_CFG = "studija_cfg_v1";
+    const LS_DATA = "studija_data_v2";
+    const LEGACY_LS_DATA = "studija_data_v1";
+    const IDB_NAME = "studija_fokus_db";
+    const IDB_STORE = "kv";
+
+    const DEFAULT_CFG = {
+      themeColor: "#34d399",
+      uiTone: "dark",
+      amoled: false,
+      bgPattern: "study",
+      patOpacity: 3.8,
+      screenMode: "standalone",
+      showSeconds: true,
+      keepAwake: false,
+      pomoFocus: 25,
+      pomoBreak: 5,
+      deepFocus: 50,
+      deepBreak: 10,
+      devHud: false
+    };
+
+    function createEmptyData() {
+      return {
+        schemaVersion: 2,
+        activeSemId: "",
+        activeSubId: "",
+        scratchpad: "",
+        semesters: [],
+        subjects: [],
+        sessions: [],
+        coursework: [],
+        deadlines: [],
+        notes: [],
+        timetable: [],
+        timer: {
+          mode: "stopwatch",
+          phase: "focus",
+          running: false,
+          startedAt: null,
+          elapsedBefore: 0,
+          subjectId: ""
+        }
+      };
+    }
+
+    function normalizeData(raw) {
+      const base = createEmptyData();
+      if (!raw || typeof raw !== "object") return base;
+      const arr = v => (Array.isArray(v) ? v : []);
+      const out = {
+        schemaVersion: 2,
+        activeSemId: typeof raw.activeSemId === "string" ? raw.activeSemId : "",
+        activeSubId: typeof raw.activeSubId === "string" ? raw.activeSubId : "",
+        scratchpad: typeof raw.scratchpad === "string" ? raw.scratchpad : "",
+        semesters: arr(raw.semesters).filter(x => x && x.id && x.name),
+        subjects: arr(raw.subjects).filter(x => x && x.id && x.name),
+        sessions: arr(raw.sessions).filter(x => x && x.id && Number(x.durationSec) > 0),
+        coursework: arr(raw.coursework).filter(x => x && x.id && x.subjectId),
+        deadlines: arr(raw.deadlines).filter(x => x && x.id && x.title),
+        notes: arr(raw.notes).filter(x => x && x.id),
+        timetable: arr(raw.timetable).filter(x => x && x.id && x.subjectId),
+        timer: { ...base.timer, ...(raw.timer && typeof raw.timer === "object" ? raw.timer : {}) }
+      };
+      if (out.semesters.length && !out.semesters.some(s => s.id === out.activeSemId)) {
+        out.activeSemId = out.semesters[0].id;
+      }
+      if (!out.semesters.length) out.activeSemId = "";
+      const semSubs = out.subjects.filter(s => s.semesterId === out.activeSemId);
+      if (semSubs.length && !semSubs.some(s => s.id === out.activeSubId)) {
+        out.activeSubId = semSubs[0].id;
+      }
+      if (!semSubs.length) out.activeSubId = "";
+      if (out.timer.subjectId && !out.subjects.some(s => s.id === out.timer.subjectId)) {
+        out.timer.subjectId = out.activeSubId;
+      }
+      return out;
+    }
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    function idbOp(mode, fn) {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => {
+            const db = req.result;
+            const tx = db.transaction(IDB_STORE, mode);
+            const store = tx.objectStore(IDB_STORE);
+            fn(store, resolve);
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function mirrorToIdb(key, val) {
+      idbOp("readwrite", (store, res) => {
+        const r = store.put(val, key);
+        r.onsuccess = () => res(true);
+        r.onerror = () => res(false);
+      });
+    }
+
+    function readFromIdb(key) {
+      return idbOp("readonly", (store, res) => {
+        const r = store.get(key);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => res(null);
+      });
+    }
+
+    let cfg = (() => {
+      try { return { ...DEFAULT_CFG, ...JSON.parse(safeGet(LS_CFG) || "{}") }; }
+      catch (e) { return { ...DEFAULT_CFG }; }
+    })();
+
+    let data = (() => {
+      try {
+        const raw = safeGet(LS_DATA) || safeGet(LEGACY_LS_DATA);
+        if (raw) {
+          const parsed = normalizeData(JSON.parse(raw));
+          if (!safeGet(LS_DATA)) safeSet(LS_DATA, JSON.stringify(parsed));
+          return parsed;
+        }
+      } catch (e) {}
+      return createEmptyData();
+    })();
+
+    const saveCfg = () => {
+      const s = JSON.stringify(cfg);
+      safeSet(LS_CFG, s);
+      mirrorToIdb(LS_CFG, s);
+    };
+    const saveData = () => {
+      const s = JSON.stringify(data);
+      safeSet(LS_DATA, s);
+      mirrorToIdb(LS_DATA, s);
+    };
+
+    const escapeHtml = s => String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+    const toDateKey = dt => `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,"0")}-${String(dt.getDate()).padStart(2,"0")}`;
+    const fmtHM = sec => {
+      const s = Math.max(0, Math.round(sec));
+      return `${Math.floor(s/3600)}h ${String(Math.floor((s%3600)/60)).padStart(2,"0")}m`;
+    };
+    const fmtClock = sec => {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), rem = s % 60;
+      return { hm: `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`, sec: `:${String(rem).padStart(2,"0")}` };
+    };
+    const tapVib = (ms = 7) => { if (navigator.vibrate) navigator.vibrate(ms); };
+
+    // === TEME I ŠARE ===
+    function hslToHex(h, s, l) {
+      s /= 100; l /= 100;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => Math.round(255 * (l - a * Math.max(Math.min((n + h / 30) % 12 - 3, 9 - (n + h / 30) % 12, 1), -1))).toString(16).padStart(2, "0");
+      return `#${f(0)}${f(8)}${f(4)}`;
+    }
+    function hexToHsl(hex) {
+      const r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
+      const max = Math.max(r,g,b), min = Math.min(r,g,b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100) };
+    }
+
+    function applyTheme() {
+      const parsed = hexToHsl(cfg.themeColor || "#34d399");
+      const h = parsed.h, sat = Math.max(55, Math.min(92, parsed.s));
+      const tone = cfg.uiTone || "dark";
+      const isBright = tone === "bright", isLight = tone === "light", isAmoled = !!cfg.amoled && !isLight;
+      const root = document.documentElement.style;
+
+      root.setProperty("--h", h);
+      root.setProperty("--s", sat + "%");
+      if (isLight) {
+        root.setProperty("--accent", `hsl(${h}, ${Math.min(88, sat)}%, 37%)`);
+        root.setProperty("--accent-light", `hsl(${h}, ${Math.min(90, sat)}%, 27%)`);
+        root.setProperty("--accent-soft", `hsla(${h}, ${sat}%, 42%, 0.13)`);
+        root.setProperty("--accent-border", `hsla(${h}, ${sat}%, 38%, 0.36)`);
+      } else if (isBright) {
+        root.setProperty("--accent", `hsl(${h}, ${Math.min(96, sat + 6)}%, 64%)`);
+        root.setProperty("--accent-light", `hsl(${h}, 96%, 86%)`);
+        root.setProperty("--accent-soft", `hsla(${h}, ${sat}%, 58%, 0.22)`);
+        root.setProperty("--accent-border", `hsla(${h}, ${sat}%, 68%, 0.52)`);
+      } else {
+        root.setProperty("--accent", `hsl(${h}, ${sat}%, 58%)`);
+        root.setProperty("--accent-light", `hsl(${h}, ${Math.min(95, sat + 10)}%, 79%)`);
+        root.setProperty("--accent-soft", `hsla(${h}, ${sat}%, 56%, 0.14)`);
+        root.setProperty("--accent-border", `hsla(${h}, ${sat}%, 64%, 0.36)`);
+      }
+
+      const patterns = {
+        none: "none",
+        study: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.15' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 26c5 0 10 2 14 5c4-3 9-5 14-5v17c-5 0-10 2-14 4c-4-2-9-4-14-4Z M30 31v16'/%3E%3Cg transform='translate(105 16) rotate(12 12 14)'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/g%3E%3Cg transform='translate(142 36)'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.5' transform='rotate(35 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.5' transform='rotate(-35 12 12)'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3C/g%3E%3Cg transform='translate(20 82) rotate(-14 14 14)'%3E%3Cpath d='M4 24L22 6l4 4L8 28H4Z M18 10l4 4'/%3E%3C/g%3E%3Cg transform='translate(78 76)'%3E%3Cpath d='M12 4a7 7 0 0 1 4 12.7V19H8v-2.3A7 7 0 0 1 12 4Z M9 22h6'/%3E%3C/g%3E%3Cg transform='translate(134 102)'%3E%3Cpath d='M3 20l6-7l4 4l8-10 M17 7h4v4'/%3E%3C/g%3E%3Cg transform='translate(32 138)'%3E%3Cpolygon points='12,2 22,20 2,20'/%3E%3Cpolygon points='12,8 17,17 7,17'/%3E%3C/g%3E%3Cg transform='translate(94 136)'%3E%3Cpath d='M5 5h16M5 10h10M5 15h14'/%3E%3C/g%3E%3Cpath d='M154 148l2 4l4 2l-4 2l-2 4l-2-4l-4-2l4-2Z M70 24l1.2 3l3 1.2l-3 1.2l-1.2 3l-1.2-3l-3-1.2l3-1.2Z'/%3E%3C/g%3E%3C/svg%3E")`,
+        grid: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M36 0H0v36' fill='none' stroke='%23ffffff' stroke-width='0.9'/%3E%3C/svg%3E")`,
+        diamond: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z M32 14L50 32L32 50L14 32Z' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E")`,
+        stars: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Crect x='20' y='20' width='32' height='32' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)' fill='none' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E")`,
+        kufi: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.1'%3E%3Cpath d='M0 20h20V0 M60 0v20h20 M80 60H60v20 M20 80V60H0 M28 28h24v24H28Z M40 0v28 M40 52v28 M0 40h28 M52 40h28'/%3E%3Crect x='35' y='35' width='10' height='10'/%3E%3C/g%3E%3C/svg%3E")`,
+        waves: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.05' stroke-linecap='round'%3E%3Cpath d='M0 48Q40 26 80 48T160 48 M0 74Q40 52 80 74T160 74 M0 100Q40 78 80 100T160 100'/%3E%3C/g%3E%3C/svg%3E")`
+      };
+
+      const effBaseL = isLight ? 94 : (isBright ? 13 : 6);
+      const edgeHex = isAmoled ? "#000000" : hslToHex(h, Math.min(isLight ? 32 : 45, sat), effBaseL);
+      root.setProperty("--bg-base", edgeHex);
+      root.setProperty("--bg-pattern", patterns[cfg.bgPattern] || patterns.study);
+      const patPct = typeof cfg.patOpacity === "number" ? cfg.patOpacity : 3.8;
+      root.setProperty("--pat-op", String(Math.min(0.32, (patPct / 100) * (isBright ? 1.65 : isLight ? 1.45 : 1)).toFixed(4)));
+
+      if (isLight) {
+        root.setProperty("--glass", "rgba(255, 255, 255, 0.78)");
+        root.setProperty("--glass-solid", `hsl(${h}, 24%, 96%)`);
+        root.setProperty("--bg-grad", `radial-gradient(circle at 18% 22%, hsla(${h}, ${sat}%, 72%, 0.36), transparent 54%), radial-gradient(circle at 86% 88%, hsla(${(h + 32) % 360}, ${sat}%, 74%, 0.28), transparent 54%)`);
+      } else if (isBright) {
+        root.setProperty("--glass", `hsla(${h}, 26%, 22%, 0.72)`);
+        root.setProperty("--glass-solid", `hsl(${h}, ${Math.min(32, sat)}%, 14%)`);
+        root.setProperty("--bg-grad", `radial-gradient(circle at 20% 28%, hsla(${h}, ${sat}%, 42%, 0.46), transparent 54%), radial-gradient(circle at 86% 92%, hsla(${(h + 32) % 360}, ${Math.max(45, sat - 10)}%, 36%, 0.36), transparent 54%)`);
+      } else {
+        root.setProperty("--glass", `hsla(${h}, 28%, 10%, 0.56)`);
+        root.setProperty("--glass-solid", `hsl(${h}, ${Math.min(35, sat)}%, 9%)`);
+        root.setProperty("--bg-grad", `radial-gradient(circle at 20% 28%, hsla(${h}, ${sat}%, 30%, 0.36), transparent 52%), radial-gradient(circle at 86% 92%, hsla(${(h + 32) % 360}, ${Math.max(45, sat - 10)}%, 24%, 0.30), transparent 52%)`);
+      }
+
+      document.documentElement.classList.toggle("amoled", isAmoled);
+      document.documentElement.classList.toggle("ui-bright", isBright);
+      document.documentElement.classList.toggle("ui-light", isLight);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", edgeHex);
+
+      document.querySelectorAll(".swatch").forEach(btn => btn.classList.toggle("active", btn.dataset.color.toLowerCase() === cfg.themeColor.toLowerCase()));
+      document.getElementById("customColorInput").value = cfg.themeColor;
+    }
+
+    function applyScreenMode() {
+      try {
+        if (cfg.screenMode === "fullscreen") {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+          }
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // === TOAST, SPARK & ZVUK ===
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+    function showNurCelebrate(msg, anchorEl) {
+      if (msg) showToast(msg);
+      const r = anchorEl ? anchorEl.getBoundingClientRect() : { left: innerWidth/2, top: innerHeight/2, width: 0, height: 0 };
+      const burst = document.createElement("div");
+      burst.className = "nur-burst";
+      burst.style.left = `${r.left + r.width / 2}px`;
+      burst.style.top = `${r.top + r.height / 2}px`;
+      burst.innerHTML = ["✦","✧","✦","✧","✦","✧"].map((s, i) => {
+        const ang = (i / 6) * Math.PI * 2 + (Math.random() * 0.3 - 0.15);
+        const dist = 32 + Math.random() * 22;
+        return `<span class="nur-sp ${i%2?"alt":""}" style="--tx:${Math.round(Math.cos(ang)*dist)}px;--ty:${Math.round(Math.sin(ang)*dist-8)}px;--rot:${Math.round((Math.random()-0.5)*90)}deg">${s}</span>`;
+      }).join("");
+      document.body.appendChild(burst);
+      setTimeout(() => burst.remove(), 800);
+    }
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.46);
+      } catch (e) {}
+    }
+
+    // === HELPERS, CASCADE DELETE & TAČNO DIJELJENJE PO SATIMA ===
+    const getSemSubjects = (semId = data.activeSemId) => data.subjects.filter(s => s.semesterId === semId);
+    const getSubById = id => data.subjects.find(s => s.id === id);
+
+    function cascadeDeleteSubject(subId) {
+      data.subjects = data.subjects.filter(s => s.id !== subId);
+      data.sessions = data.sessions.filter(s => s.subjectId !== subId);
+      data.coursework = data.coursework.filter(c => c.subjectId !== subId);
+      data.deadlines = data.deadlines.filter(d => d.subjectId !== subId);
+      data.notes = data.notes.filter(n => n.subjectId !== subId);
+      data.timetable = data.timetable.filter(t => t.subjectId !== subId);
+      if (data.activeSubId === subId) data.activeSubId = getSemSubjects()[0]?.id || "";
+      if (data.timer.subjectId === subId) data.timer.subjectId = data.activeSubId;
+    }
+
+    function cascadeDeleteSemester(semId) {
+      const subIds = data.subjects.filter(s => s.semesterId === semId).map(s => s.id);
+      subIds.forEach(cascadeDeleteSubject);
+      data.semesters = data.semesters.filter(s => s.id !== semId);
+      if (data.activeSemId === semId) {
+        data.activeSemId = data.semesters[0]?.id || "";
+        data.activeSubId = getSemSubjects(data.activeSemId)[0]?.id || "";
+        data.timer.subjectId = data.activeSubId;
+      }
+    }
+
+    function getAcademicWeekInfo(semId = data.activeSemId) {
+      const sem = data.semesters.find(s => s.id === semId);
+      if (!sem || !sem.startDate) return null;
+      const [sy, sm, sd] = sem.startDate.split("-").map(Number);
+      const startDt = new Date(sy, sm - 1, sd, 0, 0, 0, 0);
+      const startMon = new Date(startDt);
+      startMon.setDate(startDt.getDate() - ((startDt.getDay() + 6) % 7));
+      const startMondayMs = startMon.getTime();
+      const today = new Date(); today.setHours(0,0,0,0);
+      const diffDays = Math.round((today.getTime() - startMondayMs) / 86400000);
+      const week = Math.floor(diffDays / 7) + 1;
+      const totalWeeks = sem.endDate ? Math.max(1, Math.floor(Math.round((new Date(sem.endDate).getTime() - startMondayMs) / 86400000) / 7) + 1) : 16;
+      return { sem, startMs: startDt.getTime(), startMondayMs, week, totalWeeks, exam1: Number(sem.exam1Week) || 8, exam2: Number(sem.exam2Week) || 15 };
+    }
+
+    function getDailyTotalsMap(semSubIds = null) {
+      const map = {};
+      data.sessions.forEach(s => {
+        if (semSubIds && !semSubIds.has(s.subjectId)) return;
+        const k = toDateKey(new Date(s.timestamp));
+        map[k] = (map[k] || 0) + s.durationSec;
+      });
+      return map;
+    }
+
+    function calcStreaks(dailyMap) {
+      const today = new Date(); today.setHours(12,0,0,0);
+      let streak = 0, deep = 0;
+      const cur = new Date(today);
+      if (!dailyMap[toDateKey(cur)]) cur.setDate(cur.getDate() - 1);
+      for (let i = 0; i < 365; i++) {
+        if (!dailyMap[toDateKey(cur)]) break;
+        streak++; cur.setDate(cur.getDate() - 1);
+      }
+      const curD = new Date(today);
+      if ((dailyMap[toDateKey(curD)] || 0) < 10800) curD.setDate(curD.getDate() - 1);
+      for (let i = 0; i < 365; i++) {
+        if ((dailyMap[toDateKey(curD)] || 0) < 10800) break;
+        deep++; curD.setDate(curD.getDate() - 1);
+      }
+      return { streak, deep };
+    }
+
+    function addSessionToHours(hrsArr, startTs, durationSec) {
+      let rem = Math.max(0, Math.round(durationSec));
+      let cur = startTs;
+      while (rem > 0) {
+        const dt = new Date(cur);
+        const h = dt.getHours();
+        const secLeft = 3600 - (dt.getMinutes() * 60 + dt.getSeconds());
+        const chunk = Math.min(rem, secLeft);
+        hrsArr[h] += chunk;
+        rem -= chunk;
+        cur += chunk * 1000;
+      }
+    }
+
+    function promptFirstSetup() {
+      document.getElementById("formModalTitle").textContent = "Novi semestar i predmet";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="sheet-note">Kreiraj svoj semestar i prvi predmet kako bi mogao pratiti fokus, kalendar i gradivo.</div>
+        <div class="field"><label>Semestar</label><input type="text" id="qsSemName" placeholder="npr. Ljetni 2027" style="width:175px;" /></div>
+        <div class="field"><label>Početak semestra</label><input type="date" id="qsSemStart" value="${toDateKey(new Date())}" /></div>
+        <div class="field"><label>Prvi predmet</label><input type="text" id="qsSubName" placeholder="npr. Analiza 1" style="width:175px;" /></div>
+        <div class="field"><label>Boja predmeta</label><input type="color" id="qsSubCol" value="${cfg.themeColor}" style="width:36px;height:28px;border:none;background:none;" /></div>
+        <button type="button" class="gps-btn" id="qsSaveBtn">Kreiraj i počni</button>`;
+      document.getElementById("qsSaveBtn").addEventListener("click", () => {
+        const semName = document.getElementById("qsSemName").value.trim() || "Moj semestar";
+        const subName = document.getElementById("qsSubName").value.trim();
+        if (!subName) return showToast("Unesi naziv prvog predmeta");
+        const semId = "sem_" + Date.now();
+        const subId = "sub_" + (Date.now() + 1);
+        data.semesters.push({ id: semId, name: semName, startDate: document.getElementById("qsSemStart").value || toDateKey(new Date()), endDate: "", exam1Week: 8, exam2Week: 15 });
+        data.subjects.push({ id: subId, semesterId: semId, name: subName, color: document.getElementById("qsSubCol").value });
+        data.activeSemId = semId;
+        data.activeSubId = subId;
+        data.timer.subjectId = subId;
+        saveData();
+        renderSemSelect();
+        closeModal(document.getElementById("formModal"));
+        showNurCelebrate("✓ Sve spremno za učenje!", document.getElementById("heroCard"));
+        renderActiveTab();
+      });
+      openModal(document.getElementById("formModal"));
+    }
+
+    // === NAVIGACIJA DOCK & SUB-TABOVI ===
+    let activeTab = "focus";
+    const DOCK_ORDER = { focus: 0, calendar: 1, subjects: 2, stats: 3, schedule: 4 };
+    const VIEWS = { focus: "focusView", calendar: "calendarView", subjects: "subjectsView", stats: "statsView", schedule: "scheduleView" };
+
+    function switchTab(tab) {
+      const oldI = DOCK_ORDER[activeTab] ?? 0, newI = DOCK_ORDER[tab] ?? 0;
+      const pill = document.getElementById("dockPill");
+      if (pill && oldI !== newI) {
+        pill.classList.remove("dir-right", "dir-left");
+        pill.classList.add(newI > oldI ? "dir-right" : "dir-left");
+      }
+      activeTab = tab;
+      tapVib();
+      document.getElementById("bottomDock").setAttribute("data-active", tab);
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      Object.entries(VIEWS).forEach(([k, id]) => document.getElementById(id).classList.toggle("hidden", k !== tab));
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+      renderActiveTab();
+    }
+    document.querySelectorAll(".dock-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    function setupSubTabs(barId, pillId, attr, orderArr, panelsMap, getCur, setCur, onSwitch) {
+      const bar = document.getElementById(barId), pill = document.getElementById(pillId);
+      const go = next => {
+        if (!next || next === getCur()) return;
+        const oldI = orderArr.indexOf(getCur()), newI = orderArr.indexOf(next);
+        const dirCls = newI > oldI ? "dir-right" : "dir-left";
+        const animCls = newI > oldI ? "anim-right" : "anim-left";
+        if (pill) { pill.classList.remove("dir-right", "dir-left"); pill.classList.add(dirCls); }
+        setCur(next); tapVib(6);
+        bar.setAttribute("data-active", next);
+        bar.querySelectorAll(`[${attr}]`).forEach(b => b.classList.toggle("active", b.getAttribute(attr) === next));
+        if (panelsMap) {
+          Object.entries(panelsMap).forEach(([k, id]) => {
+            const el = document.getElementById(id);
+            el.classList.remove("anim-right", "anim-left");
+            el.classList.toggle("hidden", k !== next);
+            if (k === next) { void el.offsetWidth; el.classList.add(animCls); }
+          });
+        }
+        if (onSwitch) onSwitch(next);
+      };
+      bar.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener("click", () => go(b.getAttribute(attr))));
+      return go;
+    }
+
+    function enableSwipe(viewId, orderArr, getCur, goFn) {
+      const el = document.getElementById(viewId);
+      let sx = 0, sy = 0, st = 0, blk = false;
+      el.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1 || document.querySelector(".modal-backdrop.open") || e.target.closest("input,select,textarea,.k-cats")) { blk = true; return; }
+        blk = false; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+      }, { passive: true });
+      el.addEventListener("touchend", e => {
+        if (blk || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy, dt = Date.now() - st;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.45 && (dt < 550 || Math.abs(dx) > 75)) {
+          const i = orderArr.indexOf(getCur()), ni = dx < 0 ? i + 1 : i - 1;
+          if (ni >= 0 && ni < orderArr.length) goFn(orderArr[ni]);
+        }
+      }, { passive: true });
+    }
+
+    // === MODALI (OPEN, CLOSE, BACK, ESCAPE, SWIPE-TO-DISMISS) ===
+    function openModal(el) {
+      if (!el || el.classList.contains("open")) return;
+      const sh = el.querySelector(".sheet");
+      if (sh) { sh.scrollTop = 0; sh.classList.remove("is-scrolled"); }
+      el.classList.add("open");
+      try { history.pushState({ modalId: el.id }, ""); } catch (e) {}
+    }
+    function closeModal(el, fromPop) {
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
+      if (!fromPop && history.state && history.state.modalId === el.id) { try { history.back(); } catch (e) {} }
+    }
+    window.addEventListener("popstate", () => {
+      const openEl = [...document.querySelectorAll(".modal-backdrop.open")].pop();
+      if (openEl) closeModal(openEl, true);
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const openEl = [...document.querySelectorAll(".modal-backdrop.open")].pop();
+        if (openEl) closeModal(openEl);
+      }
+    });
+    document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(document.getElementById(b.dataset.close))));
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", e => { if (e.target === bd) closeModal(bd); });
+      const sh = bd.querySelector(".sheet");
+      if (!sh) return;
+      sh.addEventListener("scroll", () => sh.classList.toggle("is-scrolled", sh.scrollTop > 8), { passive: true });
+      let sy = 0, sx = 0, st = 0, sst = 0, topZ = false, mode = null, lastDy = 0;
+      sh.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1 || e.target.closest("input,select,textarea")) { mode = "scroll"; return; }
+        const t = e.touches[0], rect = sh.getBoundingClientRect();
+        sy = t.clientY; sx = t.clientX; st = Date.now(); sst = sh.scrollTop;
+        topZ = !!e.target.closest(".sheet-handle,.sheet-head") || (t.clientY - rect.top <= 58);
+        mode = null; lastDy = 0;
+      }, { passive: true });
+      sh.addEventListener("touchmove", e => {
+        if (e.touches.length !== 1 || mode === "scroll") return;
+        const t = e.touches[0], dy = t.clientY - sy, dx = t.clientX - sx;
+        if (mode === null) {
+          if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { mode = "scroll"; return; }
+          if (dy < -5) { mode = "scroll"; return; }
+          if (dy > 6) {
+            if (topZ || sst <= 0) { mode = "drag"; sh.style.transition = "none"; }
+            else { mode = "scroll"; return; }
+          }
+        }
+        if (mode === "drag") {
+          if (e.cancelable) e.preventDefault();
+          lastDy = Math.max(0, dy);
+          sh.style.transform = `translateY(${lastDy}px)`;
+          bd.style.background = `rgba(0,0,0,${(0.62 * Math.max(0.15, 1 - (lastDy / (sh.offsetHeight || 320)) * 0.85)).toFixed(3)})`;
+        }
+      }, { passive: false });
+      const end = () => {
+        if (mode !== "drag") { mode = null; return; }
+        const shouldClose = lastDy > Math.min(110, (sh.offsetHeight || 320) * 0.28) || (lastDy > 30 && lastDy / Math.max(1, Date.now() - st) > 0.45);
+        sh.style.transition = ""; bd.style.background = ""; void sh.offsetHeight;
+        if (shouldClose) closeModal(bd);
+        sh.style.transform = ""; mode = null; lastDy = 0;
+      };
+      sh.addEventListener("touchend", end, { passive: true });
+      sh.addEventListener("touchcancel", end, { passive: true });
+    });
+
+    // === 1. FOKUS TAJMER ===
+    function getPomoSpec(mode) {
+      if (mode === "pomodoro") return { focus: (Number(cfg.pomoFocus)||25)*60, brk: (Number(cfg.pomoBreak)||5)*60, label: `Pomodoro ${cfg.pomoFocus}/${cfg.pomoBreak}` };
+      if (mode === "deep") return { focus: (Number(cfg.deepFocus)||50)*60, brk: (Number(cfg.deepBreak)||10)*60, label: `Prilagođeno ${cfg.deepFocus}/${cfg.deepBreak}` };
+      return { focus: 0, brk: 0, label: "Štoperica" };
+    }
+
+    function getTimerElapsed() {
+      const t = data.timer;
+      return (t.elapsedBefore || 0) + (t.running && t.startedAt ? Math.max(0, Math.floor((Date.now() - t.startedAt) / 1000)) : 0);
+    }
+
+    function updateTimerUI() {
+      const pLbl = document.getElementById("tabPomoLbl");
+      const dLbl = document.getElementById("tabDeepLbl");
+      if (pLbl) pLbl.textContent = `Pomodoro ${cfg.pomoFocus}/${cfg.pomoBreak}`;
+      if (dLbl) dLbl.textContent = `Prilagođeno ${cfg.deepFocus}/${cfg.deepBreak}`;
+
+      const t = data.timer;
+      const elapsed = getTimerElapsed();
+      const spec = getPomoSpec(t.mode);
+      const isPomo = t.mode !== "stopwatch";
+      const targetSec = isPomo ? (t.phase === "break" ? spec.brk : spec.focus) : 0;
+
+      if (isPomo && t.running && elapsed >= targetSec) {
+        t.running = false; t.startedAt = null; t.elapsedBefore = targetSec;
+        saveData(); playChime(); tapVib(35); syncWakeLock();
+        if ("Notification" in window && Notification.permission === "granted") {
+          const msg = t.phase === "focus" ? `${spec.label} završen — vrijeme je da sačuvaš sesiju!` : "Pauza završena — spreman za novi fokus blok!";
+          navigator.serviceWorker?.ready.then(reg => reg.showNotification("Studija • Fokus OS", { body: msg, icon: "studija-icon.svg" })).catch(() => {});
+        }
+        if (t.phase === "focus") {
+          showNurCelebrate(`✓ ${spec.label} završen!`, document.getElementById("heroCard"));
+          openSaveSessionModal(targetSec, true);
+        } else {
+          t.phase = "focus"; t.elapsedBefore = 0; saveData();
+          showToast("✓ Pauza završena — spreman za fokus!");
+        }
+      }
+
+      const shownSec = isPomo ? Math.max(0, targetSec - getTimerElapsed()) : getTimerElapsed();
+      const c = fmtClock(shownSec);
+      document.getElementById("timerClock").innerHTML = `${c.hm}<span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}">${c.sec}</span>`;
+
+      const hero = document.getElementById("heroCard");
+      hero.classList.toggle("running", !!t.running);
+      hero.classList.toggle("on-break", isPomo && t.phase === "break");
+
+      const track = document.getElementById("pomoTrack"), fill = document.getElementById("pomoFill");
+      track.classList.toggle("show", isPomo);
+      if (isPomo && targetSec > 0) fill.style.width = `${Math.min(100, (getTimerElapsed() / targetSec) * 100).toFixed(1)}%`;
+
+      const subs = getSemSubjects();
+      const sub = getSubById(t.subjectId) || subs[0];
+      if (sub && t.subjectId !== sub.id) t.subjectId = sub.id;
+
+      const pill = document.getElementById("heroSubBadge");
+      pill.classList.toggle("gold", isPomo && t.phase === "break");
+      if (isPomo && t.phase === "break") {
+        pill.innerHTML = `☕ Pauza (${Math.round(spec.brk / 60)} min)`;
+      } else if (!data.semesters.length || !subs.length) {
+        pill.innerHTML = `+ Dodaj semestar i predmet`;
+      } else {
+        pill.innerHTML = `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${sub.color};"></span> ${escapeHtml(sub.name)}`;
+      }
+
+      document.getElementById("btnPlayPause").innerHTML = t.running ? "⏸ Pauza" : (getTimerElapsed() > 0 ? "▶ Nastavi" : "▶ Pokreni");
+      const saveBtn = document.getElementById("btnSaveSession");
+      if (isPomo && t.phase === "break") {
+        saveBtn.textContent = "⏭ Preskoči";
+        saveBtn.disabled = false;
+      } else {
+        saveBtn.textContent = "✓ Sačuvaj";
+        saveBtn.disabled = !(getTimerElapsed() >= 5);
+      }
+      document.getElementById("btnResetTimer").disabled = !t.running && getTimerElapsed() === 0;
+      document.title = t.running ? `▶ ${c.hm} • Studija` : "Studija • Fokus OS";
+    }
+
+    const goFocusSub = setupSubTabs("focusModeTabs", "focusSubPill", "data-fmode", ["stopwatch", "pomodoro", "deep"], null, () => data.timer.mode, m => {
+      if (data.timer.running) { data.timer.elapsedBefore = getTimerElapsed(); data.timer.running = false; data.timer.startedAt = null; }
+      data.timer.mode = m; data.timer.phase = "focus"; data.timer.elapsedBefore = 0;
+      saveData(); updateTimerUI();
+    });
+
+    document.getElementById("btnPlayPause").addEventListener("click", () => {
+      if (!getSemSubjects().length) return promptFirstSetup();
+      tapVib(10);
+      const t = data.timer;
+      if (t.running) { t.elapsedBefore = getTimerElapsed(); t.running = false; t.startedAt = null; }
+      else {
+        t.startedAt = Date.now(); t.running = true;
+        if (t.mode !== "stopwatch" && "Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(() => {});
+        }
+      }
+      saveData(); updateTimerUI(); syncWakeLock();
+    });
+
+    document.getElementById("btnResetTimer").addEventListener("click", () => {
+      tapVib();
+      data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus";
+      saveData(); updateTimerUI(); syncWakeLock();
+    });
+
+    document.getElementById("heroSubBadge").addEventListener("click", () => {
+      const subs = getSemSubjects();
+      if (!data.semesters.length || !subs.length) return promptFirstSetup();
+      document.getElementById("formModalTitle").textContent = "Odaberi predmet za fokus";
+      document.getElementById("formModalBody").innerHTML = `<div class="sub-pick-grid">${subs.map(s => `<button type="button" class="sub-pick-btn ${data.timer.subjectId===s.id?"active":""}" data-picksub="${s.id}"><span class="sub-dot" style="background:${s.color}"></span><span>${escapeHtml(s.name)}</span></button>`).join("")}</div>`;
+      document.querySelectorAll("[data-picksub]").forEach(b => b.addEventListener("click", () => {
+        data.timer.subjectId = b.dataset.picksub; saveData(); updateTimerUI(); closeModal(document.getElementById("formModal"));
+      }));
+      openModal(document.getElementById("formModal"));
+    });
+
+    let pendingSaveSecs = 0, pendingSwitchToBreak = false;
+    function openSaveSessionModal(forcedSecs, offerBreak) {
+      if (data.timer.running) {
+        data.timer.elapsedBefore = getTimerElapsed();
+        data.timer.running = false; data.timer.startedAt = null; saveData(); updateTimerUI();
+      }
+      const subs = getSemSubjects();
+      if (!subs.length) return promptFirstSetup();
+      pendingSaveSecs = forcedSecs || getTimerElapsed();
+      pendingSwitchToBreak = !!offerBreak;
+      if (pendingSaveSecs < 5) return showToast("Sesija je prekratka (< 5s)");
+      if (!subs.some(s => s.id === data.timer.subjectId)) data.timer.subjectId = subs[0].id;
+
+      document.getElementById("saveSessSummary").innerHTML = `Trajanje sesije: <strong>${fmtHM(pendingSaveSecs)} (${pendingSaveSecs % 60}s)</strong> — odaberi predmet:`;
+      document.getElementById("saveSessNote").value = "";
+      const grid = document.getElementById("saveSubGrid");
+      grid.innerHTML = subs.map(s => `<button type="button" class="sub-pick-btn ${data.timer.subjectId===s.id?"active":""}" data-selsub="${s.id}"><span class="sub-dot" style="background:${s.color}"></span><span>${escapeHtml(s.name)}</span></button>`).join("");
+      grid.querySelectorAll("[data-selsub]").forEach(b => b.addEventListener("click", () => {
+        data.timer.subjectId = b.dataset.selsub;
+        grid.querySelectorAll(".sub-pick-btn").forEach(x => x.classList.toggle("active", x === b));
+      }));
+      openModal(document.getElementById("saveSessionModal"));
+    }
+
+    document.getElementById("btnSaveSession").addEventListener("click", () => {
+      if (data.timer.mode !== "stopwatch" && data.timer.phase === "break") {
+        data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus";
+        saveData(); updateTimerUI(); showToast("Pauza preskočena");
+        return;
+      }
+      openSaveSessionModal(null, false);
+    });
+
+    document.getElementById("confirmSaveSessBtn").addEventListener("click", () => {
+      if (!data.timer.subjectId) return showToast("Odaberi predmet");
+      const now = Date.now();
+      data.sessions.push({
+        id: "sess_" + now,
+        subjectId: data.timer.subjectId,
+        durationSec: pendingSaveSecs,
+        timestamp: Math.max(0, now - pendingSaveSecs * 1000),
+        note: document.getElementById("saveSessNote").value.trim()
+      });
+      data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0;
+      if (pendingSwitchToBreak && data.timer.mode !== "stopwatch") {
+        data.timer.phase = "break"; data.timer.startedAt = Date.now(); data.timer.running = true;
+      } else {
+        data.timer.phase = "focus";
+      }
+      saveData(); closeModal(document.getElementById("saveSessionModal"));
+      tapVib(20); showNurCelebrate("✓ Sesija sačuvana!", document.getElementById("heroCard"));
+      renderFocus();
+    });
+
+    function openEditSessionModal(sessId, onDone) {
+      const s = data.sessions.find(x => x.id === sessId);
+      if (!s) return;
+      const subs = getSemSubjects();
+      const allSubs = subs.length ? subs : data.subjects;
+      const startDt = new Date(s.timestamp);
+      const endDt = new Date(s.timestamp + s.durationSec * 1000);
+      const fmtT = dt => `${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+
+      document.getElementById("formModalTitle").textContent = "Uredi sesiju";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="field"><label>Predmet</label><select id="esSub">${allSubs.map(x => `<option value="${x.id}" ${x.id===s.subjectId?"selected":""}>${escapeHtml(x.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Početak / Kraj</label><span style="display:flex;gap:6px;"><input type="time" id="esStart" value="${fmtT(startDt)}" /><input type="time" id="esEnd" value="${fmtT(endDt)}" /></span></div>
+        <div class="field"><label>Trajanje (min)</label><input type="number" id="esMins" min="1" max="1440" value="${Math.max(1, Math.round(s.durationSec/60))}" style="width:90px;text-align:right;" /></div>
+        <div class="field"><label>Bilješka</label><input type="text" id="esNote" value="${escapeHtml(s.note||"")}" style="width:170px;" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:8px;">
+          <button type="button" class="reset-btn" id="esDelBtn" style="margin:0;">Obriši</button>
+          <button type="button" class="gps-btn" id="esSaveBtn" style="margin:0;">Sačuvaj izmjene</button>
+        </div>`;
+
+      const inS = document.getElementById("esStart"), inE = document.getElementById("esEnd"), inM = document.getElementById("esMins");
+      const syncFromTimes = () => {
+        const [sh, sm] = inS.value.split(":").map(Number), [eh, em] = inE.value.split(":").map(Number);
+        if (!isNaN(sh) && !isNaN(eh)) {
+          let diff = (eh * 60 + em) - (sh * 60 + sm);
+          if (diff <= 0) diff += 1440;
+          inM.value = diff;
+        }
+      };
+      inS.addEventListener("change", syncFromTimes);
+      inE.addEventListener("change", syncFromTimes);
+      inM.addEventListener("input", () => {
+        const [sh, sm] = inS.value.split(":").map(Number), m = parseInt(inM.value, 10);
+        if (!isNaN(sh) && m > 0) {
+          const tot = (sh * 60 + sm + m) % 1440;
+          inE.value = `${String(Math.floor(tot/60)).padStart(2,"0")}:${String(tot%60).padStart(2,"0")}`;
+        }
+      });
+      document.getElementById("esSaveBtn").addEventListener("click", () => {
+        const mins = parseInt(inM.value, 10) || 0;
+        if (mins <= 0) return showToast("Unesi validne minute");
+        const [sh, sm] = inS.value.split(":").map(Number);
+        const dt = new Date(s.timestamp);
+        if (!isNaN(sh)) dt.setHours(sh, sm, 0, 0);
+        s.subjectId = document.getElementById("esSub").value;
+        s.timestamp = dt.getTime();
+        s.durationSec = mins * 60;
+        s.note = document.getElementById("esNote").value.trim();
+        saveData(); closeModal(document.getElementById("formModal"));
+        showToast("✓ Sesija ažurirana");
+        if (onDone) onDone(); else renderActiveTab();
+      });
+      document.getElementById("esDelBtn").addEventListener("click", () => {
+        data.sessions = data.sessions.filter(x => x.id !== s.id);
+        saveData(); closeModal(document.getElementById("formModal"));
+        showToast("Sesija obrisana");
+        if (onDone) onDone(); else renderActiveTab();
+      });
+      openModal(document.getElementById("formModal"));
+    }
+
+    function renderFocus() {
+      const bar = document.getElementById("focusModeTabs");
+      bar.setAttribute("data-active", data.timer.mode);
+      bar.querySelectorAll("[data-fmode]").forEach(b => b.classList.toggle("active", b.dataset.fmode === data.timer.mode));
+      updateTimerUI();
+
+      const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
+      const dMap = getDailyTotalsMap(subSet);
+      const todayKey = toDateKey(new Date());
+      const todaySec = dMap[todayKey] || 0;
+      const recSec = Math.max(todaySec, ...Object.values(dMap), 0);
+
+      document.getElementById("focusTodayVal").textContent = fmtHM(todaySec);
+      document.getElementById("focusRecVal").textContent = fmtHM(recSec);
+
+      const now = new Date(), dow = (now.getDay() + 6) % 7;
+      const mon = new Date(now); mon.setHours(0,0,0,0); mon.setDate(now.getDate() - dow);
+      let weekSec = 0;
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(mon); dt.setDate(mon.getDate() + i);
+        weekSec += dMap[toDateKey(dt)] || 0;
+      }
+      const { streak } = calcStreaks(dMap);
+      document.getElementById("focusWeekVal").textContent = fmtHM(weekSec);
+      document.getElementById("focusStreakVal").textContent = `${streak} ${streak === 1 ? "dan" : "dana"}`;
+
+      const wkInfo = getAcademicWeekInfo();
+      document.getElementById("focusWeekInfo").innerHTML = !data.semesters.length
+        ? `<span style="color:var(--accent-light);cursor:pointer;" id="inlineSetupLink">+ Dodaj prvi semestar i predmet u Postavkama ili na dugme iznad</span>`
+        : (wkInfo ? `${escapeHtml(wkInfo.sem.name)} • <strong>Sedmica ${wkInfo.week > 0 ? wkInfo.week : "uskoro"}</strong>` : `Semestar: <strong>${escapeHtml(data.semesters.find(s=>s.id===data.activeSemId)?.name || "--")}</strong>`);
+      document.getElementById("inlineSetupLink")?.addEventListener("click", promptFirstSetup);
+
+      const todayStart = new Date(); todayStart.setHours(0,0,0,0);
+      const todayList = data.sessions.filter(s => s.timestamp >= todayStart.getTime() && s.timestamp < todayStart.getTime() + 86400000).slice().reverse();
+      document.getElementById("todaySessCount").textContent = `${todayList.length} ${todayList.length===1?"sesija":todayList.length>=2&&todayList.length<=4?"sesije":"sesija"}`;
+
+      const listEl = document.getElementById("todaySessionsList");
+      if (!data.semesters.length || !subs.length) {
+        listEl.innerHTML = `<div class="empty-msg">Nemaš još dodanih predmeta.<br><button type="button" class="gps-btn" id="emptySetupBtn" style="margin-top:10px;">+ Kreiraj semestar i prvi predmet</button></div>`;
+        document.getElementById("emptySetupBtn")?.addEventListener("click", promptFirstSetup);
+      } else if (!todayList.length) {
+        listEl.innerHTML = `<div class="empty-msg">Još nema sesija danas. Pokreni tajmer ili dodaj ručno na <strong>+</strong>.</div>`;
+      } else {
+        listEl.innerHTML = todayList.map(s => {
+          const sub = getSubById(s.subjectId);
+          const tStr = new Date(s.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const endStr = new Date(s.timestamp + s.durationSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          return `<div class="row" data-editsess="${s.id}" style="cursor:pointer;">
+            <div class="row-left">
+              <span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span>
+              <div style="min-width:0;">
+                <div class="row-name">${escapeHtml(sub ? sub.name : "Predmet")}${s.note ? ` • <span style="font-weight:400;color:var(--muted)">${escapeHtml(s.note)}</span>` : ""}</div>
+                <div class="row-sub">${tStr} – ${endStr}</div>
+              </div>
+            </div>
+            <div class="row-right">
+              <span class="row-time">${fmtHM(s.durationSec)}</span>
+              <button type="button" class="mini-del" data-delsess="${s.id}" title="Obriši">&times;</button>
+            </div>
+          </div>`;
+        }).join("");
+        listEl.querySelectorAll("[data-editsess]").forEach(r => r.addEventListener("click", e => {
+          if (e.target.closest("button")) return;
+          openEditSessionModal(r.dataset.editsess);
+        }));
+        listEl.querySelectorAll("[data-delsess]").forEach(b => b.addEventListener("click", e => {
+          e.stopPropagation();
+          data.sessions = data.sessions.filter(x => x.id !== b.dataset.delsess);
+          saveData(); showToast("Sesija obrisana"); renderFocus();
+        }));
+      }
+    }
+
+    // === 2. KALENDAR ===
+    let calOffset = 0;
+    function renderCalendar() {
+      const now = new Date();
+      const ref = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
+      const y = ref.getFullYear(), m = ref.getMonth();
+      const mNames = ["Januar","Februar","Mart","April","Maj","Juni","Juli","August","Septembar","Oktobar","Novembar","Decembar"];
+      document.getElementById("calMonthTitle").innerHTML = `${mNames[m]} ${y}. ${calOffset !== 0 ? '<span class="return-pill">&#8634; Ovaj mj.</span>' : ""}`;
+
+      const wkInfo = getAcademicWeekInfo();
+      document.getElementById("calWeekSub").textContent = wkInfo && wkInfo.week > 0
+        ? `${wkInfo.sem.name} • Sedmica ${wkInfo.week}`
+        : (wkInfo ? wkInfo.sem.name : "Mjesečni pregled učenja");
+
+      const firstDow = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInM = new Date(y, m + 1, 0).getDate();
+      const dNames = ["P","U","S","Č","P","S","N"];
+      let html = `<div class="cal-head">#</div>` + dNames.map(d => `<div class="cal-head">${d}</div>`).join("");
+
+      const subs = getSemSubjects();
+      const subSet = new Set(subs.map(s => s.id));
+
+      const wkLabel = rowIdx => {
+        const rowMonMs = new Date(y, m, rowIdx * 7 + 1 - firstDow, 0, 0, 0).getTime();
+        const rowEndMs = rowMonMs + 7 * 86400000;
+        const wkSec = data.sessions
+          .filter(s => s.timestamp >= rowMonMs && s.timestamp < rowEndMs && (!subSet.size || subSet.has(s.subjectId)))
+          .reduce((sum, s) => sum + s.durationSec, 0);
+        const wkHrs = wkSec >= 3600 ? `${(wkSec/3600).toFixed(1)}h` : (wkSec >= 60 ? `${Math.round(wkSec/60)}m` : "");
+
+        if (!wkInfo) return `<div class="cal-wk"><span>•</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
+        const wk = Math.floor(Math.round((rowMonMs - wkInfo.startMondayMs) / 86400000) / 7) + 1;
+        if (wk < 1 || wk > wkInfo.totalWeeks) return `<div class="cal-wk"><span>-</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
+        const isEx = wk === wkInfo.exam1 || wk === wkInfo.exam2;
+        const isCur = wk === wkInfo.week;
+        return `<div class="cal-wk ${isEx ? "exam" : ""} ${isCur ? "cur" : ""}"><span>S${String(wk).padStart(2,"0")}</span>${wkHrs?`<small>${wkHrs}</small>`:""}</div>`;
+      };
+
+      html += wkLabel(0);
+      let cellIdx = 0;
+      for (let i = 0; i < firstDow; i++) { html += `<div class="cal-cell empty"></div>`; cellIdx++; }
+
+      let monthTot = 0, activeDays = 0, bestDay = { d: 0, sec: 0 };
+      const monthSubSec = {};
+      const todayK = toDateKey(now);
+
+      for (let d = 1; d <= daysInM; d++) {
+        const dt = new Date(y, m, d);
+        const startMs = new Date(y, m, d, 0, 0, 0).getTime(), endMs = startMs + 86400000;
+        const daySess = data.sessions.filter(s => s.timestamp >= startMs && s.timestamp < endMs);
+        const daySec = daySess.reduce((sum, s) => sum + s.durationSec, 0);
+        daySess.forEach(s => { monthSubSec[s.subjectId] = (monthSubSec[s.subjectId] || 0) + s.durationSec; });
+        monthTot += daySec;
+        if (daySec > 0) activeDays++;
+        if (daySec > bestDay.sec) bestDay = { d, sec: daySec };
+
+        const cols = [...new Set(daySess.map(s => getSubById(s.subjectId)?.color).filter(Boolean))].slice(0, 4);
+        const hasDl = data.deadlines.some(dl => !dl.completed && dl.date >= startMs && dl.date < endMs);
+        let isExamDay = false;
+        if (wkInfo) {
+          const wk = Math.floor(Math.round((startMs - wkInfo.startMondayMs) / 86400000) / 7) + 1;
+          if (wk === wkInfo.exam1 || wk === wkInfo.exam2) isExamDay = true;
+        }
+        const isToday = toDateKey(dt) === todayK;
+        const durShort = daySec >= 3600 ? `${(daySec/3600).toFixed(1)}h` : (daySec >= 60 ? `${Math.round(daySec/60)}m` : "");
+
+        html += `<div class="cal-cell ${isToday?"today":""} ${hasDl?"has-dl":""} ${isExamDay?"exam-day":""}" data-calday="${y}-${m}-${d}">
+          <span class="cal-num">${d}</span>
+          <span class="cal-dots">${cols.map(c => `<i style="background:${c}"></i>`).join("")}</span>
+          <span class="cal-dur">${durShort}</span>
+        </div>`;
+
+        cellIdx++;
+        if (cellIdx % 7 === 0 && d < daysInM) html += wkLabel(Math.floor(cellIdx / 7));
+      }
+      while (cellIdx % 7 !== 0) { html += `<div class="cal-cell empty"></div>`; cellIdx++; }
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = html;
+      grid.querySelectorAll("[data-calday]").forEach(el => el.addEventListener("click", () => {
+        const [yy, mm, dd] = el.dataset.calday.split("-").map(Number);
+        openDayModal(yy, mm, dd);
+      }));
+
+      document.getElementById("calMonthTotal").textContent = fmtHM(monthTot);
+      document.getElementById("calBestDay").textContent = bestDay.sec > 0 ? `${bestDay.d}.${String(m+1).padStart(2,"0")}. (${fmtHM(bestDay.sec)})` : "--";
+      document.getElementById("calSummaryRow").innerHTML = `Aktivnih dana: <strong>${activeDays}</strong> • Dodirni dan za detalje i unos`;
+
+      // Pregled predmeta i rokova za prikazani mjesec
+      const mStart = new Date(y, m, 1, 0, 0, 0).getTime();
+      const mEnd = new Date(y, m + 1, 1, 0, 0, 0).getTime();
+      const mDls = data.deadlines.filter(dl => dl.date >= mStart && dl.date < mEnd).sort((a,b) => a.date - b.date);
+      const subRows = Object.entries(monthSubSec).sort((a,b) => b[1] - a[1]).map(([sid, sec]) => {
+        const sub = getSubById(sid);
+        const pct = monthTot > 0 ? Math.round((sec / monthTot) * 100) : 0;
+        return `<div class="row">
+          <div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}</div><div class="row-sub">${pct}% mjesečnog fokusa</div></div></div>
+          <span class="row-time">${fmtHM(sec)}</span>
+        </div>`;
+      }).join("");
+      const dlRows = mDls.map(dl => {
+        const sub = getSubById(dl.subjectId);
+        return `<div class="row" style="cursor:pointer;" data-caldljump>
+          <div class="row-left"><span class="sub-dot" style="background:var(--danger)"></span><div><div class="row-name">${escapeHtml(dl.title)}</div><div class="row-sub">${new Date(dl.date).toLocaleDateString("bs")} • ${escapeHtml(sub?sub.name:"")}</div></div></div>
+          <span class="r-badge ${dl.completed?"b-ok":"b-bad"}">${dl.completed?"✓":"Rok"}</span>
+        </div>`;
+      }).join("");
+
+      document.getElementById("calMonthSubCount").textContent = mDls.length ? `${mDls.length} rok(a)` : "Pregled";
+      const exBox = document.getElementById("calMonthExtras");
+      exBox.innerHTML = (subRows || dlRows)
+        ? dlRows + subRows
+        : `<div class="empty-msg">Dodirni današnji dan (<strong>${now.getDate()}.</strong>) u kalendaru iznad da uneseš prvu sesiju ili pokreni tajmer.</div>`;
+      exBox.querySelectorAll("[data-caldljump]").forEach(r => r.addEventListener("click", () => {
+        switchTab("subjects"); goSubjectsSub("deadlines");
+      }));
+    }
+
+    document.getElementById("calPrevBtn").addEventListener("click", () => { tapVib(); calOffset--; renderCalendar(); });
+    document.getElementById("calNextBtn").addEventListener("click", () => { tapVib(); calOffset++; renderCalendar(); });
+    document.getElementById("calTitleWrap").addEventListener("click", () => { tapVib(); calOffset = 0; renderCalendar(); });
+
+    function openDayModal(y, m, d) {
+      const subs = getSemSubjects();
+      if (!subs.length) return promptFirstSetup();
+      const dt = new Date(y, m, d);
+      const startMs = new Date(y, m, d, 0, 0, 0).getTime(), endMs = startMs + 86400000;
+      const daySess = data.sessions.filter(s => s.timestamp >= startMs && s.timestamp < endMs);
+      const dayDls = data.deadlines.filter(dl => dl.date >= startMs && dl.date < endMs);
+      const totSec = daySess.reduce((sum, s) => sum + s.durationSec, 0);
+
+      document.getElementById("dayModalTitle").textContent = dt.toLocaleDateString("bs", { weekday: "short", day: "numeric", month: "long" });
+
+      // Breakdown po predmetima
+      const bySub = {};
+      daySess.forEach(s => { bySub[s.subjectId] = (bySub[s.subjectId] || 0) + s.durationSec; });
+      const breakdownHtml = Object.keys(bySub).length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">` +
+          Object.entries(bySub).sort((a,b) => b[1]-a[1]).map(([sid, sec]) => {
+            const sub = getSubById(sid);
+            return `<span class="k-cat" style="cursor:default;"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"};width:7px;height:7px;"></span>${escapeHtml(sub?sub.name:"Predmet")}: <strong>${fmtHM(sec)}</strong></span>`;
+          }).join("") + `</div>`
+        : "";
+
+      let html = `<div class="sheet-note">Ukupno učenje tog dana: <strong>${fmtHM(totSec)}</strong></div>` + breakdownHtml;
+      if (dayDls.length) {
+        html += dayDls.map(dl => `<div class="s-step" style="border-left:3px solid var(--danger);"><strong>Rok: ${escapeHtml(dl.title)}</strong> (${dl.completed ? "Završeno" : "Aktivno"})</div>`).join("");
+      }
+      if (daySess.length) {
+        html += `<div class="glass list-card" style="margin-bottom:12px;">` + daySess.map(s => {
+          const sub = getSubById(s.subjectId);
+          const t1 = new Date(s.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+          const t2 = new Date(s.timestamp + s.durationSec * 1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+          return `<div class="row" data-dmedit="${s.id}" style="cursor:pointer;">
+            <div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}</div><div class="row-sub">${t1} – ${t2}${s.note?" • "+escapeHtml(s.note):""}</div></div></div>
+            <div class="row-right"><span class="row-time">${fmtHM(s.durationSec)}</span><button type="button" class="mini-del" data-dmdel="${s.id}">&times;</button></div>
+          </div>`;
+        }).join("") + `</div>`;
+      }
+
+      html += `<div class="s-step">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;">+ Ručni unos za ovaj dan</div>
+        <div class="field"><label>Predmet</label><select id="dmSub">${subs.map(s => `<option value="${s.id}" ${s.id===data.activeSubId?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Od – Do</label><span style="display:flex;gap:6px;"><input type="time" id="dmStart" value="10:00" /><input type="time" id="dmEnd" value="10:45" /></span></div>
+        <div class="field"><label>Trajanje (min)</label><input type="number" id="dmMins" min="1" max="1440" value="45" style="width:90px;text-align:right;" /></div>
+        <div class="field"><label>Bilješka</label><input type="text" id="dmNote" placeholder="Opc." style="width:140px;" /></div>
+        <button type="button" class="gps-btn" id="dmAddBtn">Dodaj sesiju</button>
+      </div>`;
+
+      const box = document.getElementById("dayModalBody");
+      box.innerHTML = html;
+
+      const dmS = document.getElementById("dmStart"), dmE = document.getElementById("dmEnd"), dmM = document.getElementById("dmMins");
+      const syncTimes = () => {
+        const [sh, sm] = dmS.value.split(":").map(Number), [eh, em] = dmE.value.split(":").map(Number);
+        if (!isNaN(sh) && !isNaN(eh)) {
+          let diff = (eh * 60 + em) - (sh * 60 + sm);
+          if (diff <= 0) diff += 1440;
+          dmM.value = diff;
+        }
+      };
+      dmS.addEventListener("change", syncTimes);
+      dmE.addEventListener("change", syncTimes);
+      dmM.addEventListener("input", () => {
+        const [sh, sm] = dmS.value.split(":").map(Number), mins = parseInt(dmM.value, 10);
+        if (!isNaN(sh) && mins > 0) {
+          const tot = (sh * 60 + sm + mins) % 1440;
+          dmE.value = `${String(Math.floor(tot/60)).padStart(2,"0")}:${String(tot%60).padStart(2,"0")}`;
+        }
+      });
+
+      box.querySelectorAll("[data-dmedit]").forEach(r => r.addEventListener("click", e => {
+        if (e.target.closest("button")) return;
+        closeModal(document.getElementById("dayModal"));
+        setTimeout(() => openEditSessionModal(r.dataset.dmedit, () => renderActiveTab()), 160);
+      }));
+      box.querySelectorAll("[data-dmdel]").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        data.sessions = data.sessions.filter(x => x.id !== b.dataset.dmdel);
+        saveData(); openDayModal(y, m, d); renderActiveTab();
+      }));
+      document.getElementById("dmAddBtn")?.addEventListener("click", () => {
+        const subId = document.getElementById("dmSub").value;
+        const mins = parseInt(dmM.value, 10) || 0;
+        if (!subId || mins <= 0) return showToast("Unesi validno trajanje");
+        const [sh, sm] = dmS.value.split(":").map(Number);
+        const startTs = new Date(y, m, d, isNaN(sh) ? 12 : sh, isNaN(sm) ? 0 : sm, 0).getTime();
+        data.sessions.push({
+          id: "sess_" + Date.now(), subjectId: subId, durationSec: mins * 60,
+          timestamp: startTs, note: document.getElementById("dmNote").value.trim()
+        });
+        saveData(); showToast("✓ Sesija dodana"); openDayModal(y, m, d); renderActiveTab();
+      });
+      openModal(document.getElementById("dayModal"));
+    }
+
+    document.getElementById("openManualBtn").addEventListener("click", () => {
+      const n = new Date();
+      openDayModal(n.getFullYear(), n.getMonth(), n.getDate());
+    });
+
+    // === 3. PREDMETI (GRADIVO, ROKOVI, BILJEŠKE) ===
+    let activeSubTab = "cw", cwFilter = "all", hideDoneCw = false;
+    const goSubjectsSub = setupSubTabs("subTabs", "subPill", "data-sub", ["cw", "deadlines", "notes"], { cw: "subCw", deadlines: "subDeadlines", notes: "subNotes" }, () => activeSubTab, v => { activeSubTab = v; }, () => renderSubjects());
+    enableSwipe("subjectsView", ["cw", "deadlines", "notes"], () => activeSubTab, goSubjectsSub);
+
+    function renderSubjectChips() {
+      const subs = getSemSubjects();
+      if (!subs.some(s => s.id === data.activeSubId)) data.activeSubId = subs[0]?.id || "";
+      const box = document.getElementById("subjectChips");
+      box.innerHTML = subs.map(s => `<button type="button" class="k-cat ${data.activeSubId===s.id?"active":""}" data-subchip="${s.id}"><span class="sub-dot" style="background:${s.color};width:7px;height:7px;"></span>${escapeHtml(s.name)}</button>`).join("") +
+        `<button type="button" class="k-cat" id="quickAddSubChip">+ Predmet</button>`;
+      box.querySelectorAll("[data-subchip]").forEach(b => b.addEventListener("click", () => {
+        data.activeSubId = b.dataset.subchip; saveData(); renderSubjects();
+      }));
+      document.getElementById("quickAddSubChip")?.addEventListener("click", () => {
+        if (!data.semesters.length) return promptFirstSetup();
+        document.getElementById("openSettingsBtn").click();
+      });
+    }
+
+    function openCwModal(editId) {
+      const subs = getSemSubjects();
+      if (!subs.length) return promptFirstSetup();
+      const it = editId ? data.coursework.find(x => x.id === editId) : null;
+      const dls = data.deadlines.filter(d => d.subjectId === data.activeSubId && !d.completed);
+
+      document.getElementById("formModalTitle").textContent = it ? "Uredi gradivo" : "Dodaj gradivo";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="field"><label>Tip</label><select id="fCwType"><option value="lecture" ${it?.type==="lecture"?"selected":""}>Predavanje (P)</option><option value="tutorial" ${it?.type==="tutorial"?"selected":""}>Tutorijal (T)</option><option value="assignment" ${it?.type==="assignment"?"selected":""}>ZSR</option></select></div>
+        <div class="field"><label>Redni br.</label><input type="number" id="fCwIdx" min="1" value="${it?it.index:1}" style="width:90px;text-align:right;" /></div>
+        <div class="field"><label>Naslov</label><input type="text" id="fCwTtl" value="${escapeHtml(it?it.title:"")}" placeholder="npr. Integrali" style="width:175px;" /></div>
+        <div class="field"><label>Bilješka</label><input type="text" id="fCwNote" value="${escapeHtml(it?it.notes:"")}" placeholder="Opc." style="width:175px;" /></div>
+        <div class="field"><label>Povezani rok</label><select id="fCwDl"><option value="">Bez roka</option>${dls.map(d => `<option value="${d.id}" ${it?.deadlineId===d.id?"selected":""}>${escapeHtml(d.title)}</option>`).join("")}</select></div>
+        <button type="button" class="gps-btn" id="fCwSave">Spremi</button>`;
+      document.getElementById("fCwSave").addEventListener("click", () => {
+        const ttl = document.getElementById("fCwTtl").value.trim();
+        if (!ttl) return showToast("Unesi naslov");
+        const payload = {
+          type: document.getElementById("fCwType").value,
+          index: parseInt(document.getElementById("fCwIdx").value, 10) || 1,
+          title: ttl,
+          notes: document.getElementById("fCwNote").value.trim(),
+          deadlineId: document.getElementById("fCwDl").value || ""
+        };
+        if (it) Object.assign(it, payload);
+        else data.coursework.push({ id: "cw_" + Date.now(), subjectId: data.activeSubId, completed: false, ...payload });
+        saveData(); closeModal(document.getElementById("formModal")); renderSubjects();
+      });
+      openModal(document.getElementById("formModal"));
+    }
+
+    function openDeadlineModal(editId) {
+      const subs = getSemSubjects();
+      if (!subs.length) return promptFirstSetup();
+      const dl = editId ? data.deadlines.find(x => x.id === editId) : null;
+      const dStr = dl ? toDateKey(new Date(dl.date)) : toDateKey(new Date(Date.now() + 7 * 86400000));
+
+      document.getElementById("formModalTitle").textContent = dl ? "Uredi rok / ispit" : "Novi rok / ispit";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="field"><label>Naziv</label><input type="text" id="fDlTtl" value="${escapeHtml(dl?dl.title:"")}" placeholder="npr. I Parcijala Matematika" style="width:175px;" /></div>
+        <div class="field"><label>Predmet</label><select id="fDlSub">${subs.map(s=>`<option value="${s.id}" ${(dl?dl.subjectId:data.activeSubId)===s.id?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Datum</label><input type="date" id="fDlDate" value="${dStr}" /></div>
+        <div class="field"><label>Cilj sati (opc.)</label><input type="number" id="fDlHrs" min="0" value="${dl?dl.targetHours:10}" style="width:90px;text-align:right;" /></div>
+        <button type="button" class="gps-btn" id="fDlSave">${dl ? "Sačuvaj izmjene" : "Dodaj rok"}</button>`;
+      document.getElementById("fDlSave").addEventListener("click", () => {
+        const ttl = document.getElementById("fDlTtl").value.trim(), dv = document.getElementById("fDlDate").value;
+        if (!ttl || !dv) return showToast("Unesi naziv i datum");
+        const [yy, mm, dd] = dv.split("-").map(Number);
+        const targetTs = new Date(yy, mm - 1, dd, 23, 59, 59).getTime();
+        if (dl) {
+          dl.title = ttl; dl.subjectId = document.getElementById("fDlSub").value;
+          dl.date = targetTs; dl.targetHours = parseFloat(document.getElementById("fDlHrs").value) || 0;
+        } else {
+          data.deadlines.push({
+            id: "dl_" + Date.now(), title: ttl, subjectId: document.getElementById("fDlSub").value,
+            date: targetTs, targetHours: parseFloat(document.getElementById("fDlHrs").value) || 0, completed: false
+          });
+        }
+        saveData(); closeModal(document.getElementById("formModal")); renderSubjects();
+      });
+      openModal(document.getElementById("formModal"));
+    }
+
+    function renderSubjects() {
+      renderSubjectChips();
+      const subs = getSemSubjects();
+      const subId = data.activeSubId;
+
+      if (!subs.length) {
+        const emptyHtml = `<div class="empty-msg">Nemaš dodanih predmeta u ovom semestru.<br><button type="button" class="gps-btn" id="subEmptyBtn" style="margin-top:10px;">+ Kreiraj prvi predmet</button></div>`;
+        document.getElementById("cwListCard").innerHTML = emptyHtml;
+        document.getElementById("dlListBox").innerHTML = emptyHtml;
+        document.getElementById("notesListBox").innerHTML = `<div class="glass list-card">${emptyHtml}</div>`;
+        document.querySelectorAll("#subEmptyBtn").forEach(b => b.addEventListener("click", promptFirstSetup));
+        return;
+      }
+
+      if (activeSubTab === "cw") {
+        const allItems = data.coursework.filter(c => c.subjectId === subId).sort((a,b) => a.type.localeCompare(b.type) || a.index - b.index);
+        const done = allItems.filter(c => c.completed).length;
+        const pct = allItems.length ? Math.round((done / allItems.length) * 100) : 0;
+
+        const subSess = data.sessions.filter(s => s.subjectId === subId && s.durationSec >= 300);
+        let health = "Bez sesija", hCls = "var(--muted)";
+        if (subSess.length) {
+          const days = Math.floor((Date.now() - Math.max(...subSess.map(s => s.timestamp))) / 86400000);
+          health = days === 0 ? "Svježe (danas)" : days === 1 ? "Stabilno (1d)" : days <= 3 ? `Blijedi (${days}d)` : `Kritično (${days}d)`;
+          hCls = days <= 1 ? "#6ee7b7" : days <= 3 ? "var(--gold)" : "var(--danger)";
+        }
+        document.getElementById("cwSubHealth").innerHTML = `Status: <strong style="color:${hCls}">${health}</strong>`;
+        document.getElementById("cwSubPct").textContent = `${done}/${allItems.length} (${pct}%)`;
+        document.getElementById("cwSubBar").style.width = `${pct}%`;
+
+        let p1T = 0, p1D = 0, p2T = 0, p2D = 0;
+        ["lecture","tutorial","assignment"].forEach(tp => {
+          let in2 = false;
+          allItems.filter(c => c.type === tp).sort((a,b) => a.index - b.index).forEach(it => {
+            if (!in2) { p1T++; if (it.completed) p1D++; if (it.dividerAfter) in2 = true; }
+            else { p2T++; if (it.completed) p2D++; }
+          });
+        });
+        document.getElementById("cwParcRow").innerHTML = `<span>I Parcijala: ${p1T?Math.round((p1D/p1T)*100):0}%</span><span>II Parcijala: ${p2T?Math.round((p2D/p2T)*100):0}%</span>`;
+
+        let shown = cwFilter === "all" ? allItems : allItems.filter(c => c.type === cwFilter);
+        if (hideDoneCw) shown = shown.filter(c => !c.completed);
+
+        const card = document.getElementById("cwListCard");
+        if (!shown.length) {
+          card.innerHTML = `<div class="empty-msg">${allItems.length && hideDoneCw ? "Sve stavke u ovom filteru su završene!" : "Nema stavki. Klikni <strong>⚡ 10×</strong> ili <strong>+ Dodaj</strong>."}</div>`;
+        } else {
+          let html = "";
+          shown.forEach(it => {
+            const pref = it.type === "lecture" ? "P" : it.type === "tutorial" ? "T" : "ZSR";
+            const bCls = it.type === "lecture" ? "b-p" : it.type === "tutorial" ? "b-t" : "b-z";
+            const linkedDl = it.deadlineId ? data.deadlines.find(d => d.id === it.deadlineId) : null;
+            html += `<div class="cw-row ${it.completed?"done":""} ${it.isCurrent?"current":""}" data-cwid="${it.id}">
+              <span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <span class="r-badge ${bCls}">${pref}${String(it.index).padStart(2,"0")}</span>
+              <div style="flex:1;min-width:0;">
+                <div class="cw-ttl">${escapeHtml(it.title)} ${it.isCurrent ? '<span style="color:var(--gold);font-size:10.5px;">• U toku</span>' : ''}</div>
+                ${(it.notes || linkedDl) ? `<div class="cw-note">${linkedDl?`📌 ${escapeHtml(linkedDl.title)}${it.notes?" • ":""}`:""}${escapeHtml(it.notes||"")}</div>` : ""}
+              </div>
+              <button type="button" class="mini-del" data-cwedit="${it.id}" title="Uredi" style="font-size:12px;">✎</button>
+              <button type="button" class="mini-del" data-cwpin="${it.id}" title="U toku" style="font-size:12px;">★</button>
+              <button type="button" class="mini-del" data-cwdiv="${it.id}" title="Parcijala" style="font-size:11px;">―</button>
+              <button type="button" class="mini-del" data-cwdel="${it.id}" title="Obriši">&times;</button>
+            </div>`;
+            if (it.dividerAfter) html += `<div class="cw-div">I Parcijala ↑ • II Parcijala ↓</div>`;
+          });
+          card.innerHTML = html;
+          card.querySelectorAll(".cw-row").forEach(r => r.addEventListener("click", e => {
+            if (e.target.closest("button")) return;
+            const item = data.coursework.find(x => x.id === r.dataset.cwid);
+            if (!item) return;
+            item.completed = !item.completed; saveData();
+            if (item.completed) { tapVib(12); showNurCelebrate(null, r); }
+            renderSubjects();
+          }));
+          card.querySelectorAll("[data-cwedit]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openCwModal(b.dataset.cwedit); }));
+          card.querySelectorAll("[data-cwpin]").forEach(b => b.addEventListener("click", e => {
+            e.stopPropagation();
+            const item = data.coursework.find(x => x.id === b.dataset.cwpin);
+            if (!item) return;
+            const next = !item.isCurrent;
+            if (next) data.coursework.filter(x => x.subjectId === subId && x.type === item.type).forEach(x => x.isCurrent = false);
+            item.isCurrent = next; saveData(); renderSubjects();
+          }));
+          card.querySelectorAll("[data-cwdiv]").forEach(b => b.addEventListener("click", e => {
+            e.stopPropagation();
+            const item = data.coursework.find(x => x.id === b.dataset.cwdiv);
+            if (!item) return;
+            const next = !item.dividerAfter;
+            data.coursework.filter(x => x.subjectId === subId && x.type === item.type).forEach(x => x.dividerAfter = false);
+            item.dividerAfter = next; saveData(); renderSubjects();
+          }));
+          card.querySelectorAll("[data-cwdel]").forEach(b => b.addEventListener("click", e => {
+            e.stopPropagation();
+            data.coursework = data.coursework.filter(x => x.id !== b.dataset.cwdel);
+            saveData(); renderSubjects();
+          }));
+        }
+      } else if (activeSubTab === "deadlines") {
+        const subSet = new Set(subs.map(s => s.id));
+        const dls = data.deadlines.filter(d => subSet.has(d.subjectId)).sort((a,b) => a.completed - b.completed || a.date - b.date);
+        const active = dls.filter(d => !d.completed);
+        const todayMid = new Date(); todayMid.setHours(0,0,0,0);
+        const daysLeft = dl => Math.floor((new Date(dl.date).setHours(0,0,0,0) - todayMid.getTime()) / 86400000);
+
+        const urgent = active.filter(d => daysLeft(d) <= 3);
+        const thisWeek = active.filter(d => daysLeft(d) > 3 && daysLeft(d) <= 7);
+        const later = active.filter(d => daysLeft(d) > 7);
+        const finished = dls.filter(d => d.completed);
+
+        let tH = 0, lH = 0;
+        const countedSubs = new Set();
+        active.forEach(d => {
+          tH += Number(d.targetHours) || 0;
+          if (!countedSubs.has(d.subjectId)) {
+            countedSubs.add(d.subjectId);
+            lH += data.sessions.filter(s => s.subjectId === d.subjectId).reduce((sum, s) => sum + s.durationSec, 0) / 3600;
+          }
+        });
+        document.getElementById("dlActiveCnt").textContent = active.length;
+        document.getElementById("dlUrgentCnt").textContent = urgent.length;
+        document.getElementById("dlTargetHrs").textContent = `${lH.toFixed(1)} / ${tH}h`;
+        if (active[0]) {
+          const d0 = daysLeft(active[0]);
+          document.getElementById("dlNextEta").textContent = d0 < 0 ? "Isteklo" : d0 === 0 ? "Danas!" : `za ${d0}d`;
+          document.getElementById("dlNextTitle").textContent = active[0].title;
+        } else {
+          document.getElementById("dlNextEta").textContent = "--";
+          document.getElementById("dlNextTitle").textContent = "Nema aktivnih";
+        }
+
+        const renderGroup = (title, arr, isUrg) => {
+          if (!arr.length) return "";
+          return `<div class="dl-grp-lbl ${isUrg?"urgent":""}">${title}</div>` + arr.map(d => {
+            const sub = getSubById(d.subjectId);
+            const days = daysLeft(d);
+            const eta = d.completed ? "✓" : days < 0 ? `-${Math.abs(days)}d` : days === 0 ? "Danas!" : `${days}d`;
+            const bCls = d.completed ? "b-ok" : days <= 3 ? "b-bad" : "b-t";
+            const linkedCw = data.coursework.filter(c => c.deadlineId === d.id);
+            const linkedTxt = linkedCw.length ? ` • ${linkedCw.filter(c=>c.completed).length}/${linkedCw.length} tema` : "";
+            return `<div class="cw-row ${d.completed?"done":""}" data-dltog="${d.id}">
+              <span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+              <div style="flex:1;min-width:0;">
+                <div class="cw-ttl">${escapeHtml(d.title)}</div>
+                <div class="cw-note"><span style="color:${sub?sub.color:"var(--accent)"}">●</span> ${escapeHtml(sub?sub.name:"")} • ${new Date(d.date).toLocaleDateString("bs")}${d.targetHours?` • Cilj ${d.targetHours}h`:""}${linkedTxt}</div>
+              </div>
+              <span class="r-badge ${bCls}">${eta}</span>
+              <button type="button" class="mini-del" data-dledit="${d.id}" style="font-size:12px;">✎</button>
+              <button type="button" class="mini-del" data-dldel="${d.id}">&times;</button>
+            </div>`;
+          }).join("");
+        };
+
+        const box = document.getElementById("dlListBox");
+        box.innerHTML = dls.length
+          ? renderGroup("Hitno (≤ 3 dana)", urgent, true) + renderGroup("Ova sedmica (4–7 dana)", thisWeek, false) + renderGroup("Kasnije", later, false) + renderGroup("Završeno", finished, false)
+          : `<div class="empty-msg">Nema dodanih rokova ili ispita.</div>`;
+
+        box.querySelectorAll("[data-dltog]").forEach(r => r.addEventListener("click", e => {
+          if (e.target.closest("button")) return;
+          const dl = data.deadlines.find(x => x.id === r.dataset.dltog);
+          if (dl) { dl.completed = !dl.completed; saveData(); if (dl.completed) showNurCelebrate("✓ Rok završen!", r); renderSubjects(); }
+        }));
+        box.querySelectorAll("[data-dledit]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openDeadlineModal(b.dataset.dledit); }));
+        box.querySelectorAll("[data-dldel]").forEach(b => b.addEventListener("click", e => {
+          e.stopPropagation();
+          data.coursework.forEach(c => { if (c.deadlineId === b.dataset.dldel) c.deadlineId = ""; });
+          data.deadlines = data.deadlines.filter(x => x.id !== b.dataset.dldel);
+          saveData(); renderSubjects();
+        }));
+      } else {
+        const notes = data.notes.filter(n => n.subjectId === subId).slice().reverse();
+        const box = document.getElementById("notesListBox");
+        box.innerHTML = notes.length ? `<div class="glass list-card">` + notes.map(n => `
+          <div class="row" data-opennote="${n.id}" style="cursor:pointer;">
+            <div class="row-left">
+              <span class="sub-dot" style="background:${getSubById(subId)?.color||"var(--accent)"}"></span>
+              <div style="min-width:0;">
+                <div class="row-name">${escapeHtml(n.title)}</div>
+                <div class="row-sub">${n.updatedAt ? new Date(n.updatedAt).toLocaleDateString("bs") + " • " : ""}${escapeHtml((n.text||"Prazna bilješka").slice(0, 52))}</div>
+              </div>
+            </div>
+            <button type="button" class="mini-del" data-delnote="${n.id}">&times;</button>
+          </div>`).join("") + `</div>` : `<div class="glass list-card"><div class="empty-msg">Nema bilješki za ovaj predmet.</div></div>`;
+
+        box.querySelectorAll("[data-opennote]").forEach(r => r.addEventListener("click", e => {
+          if (e.target.closest("button")) return;
+          openNoteEditor(r.dataset.opennote);
+        }));
+        box.querySelectorAll("[data-delnote]").forEach(b => b.addEventListener("click", e => {
+          e.stopPropagation(); data.notes = data.notes.filter(x => x.id !== b.dataset.delnote); saveData(); renderSubjects();
+        }));
+      }
+    }
+
+    document.querySelectorAll("[data-cwflt]").forEach(b => b.addEventListener("click", () => {
+      cwFilter = b.dataset.cwflt;
+      document.querySelectorAll("[data-cwflt]").forEach(x => x.classList.toggle("active", x === b));
+      renderSubjects();
+    }));
+    document.getElementById("cwHideDoneBtn").addEventListener("click", e => {
+      hideDoneCw = !hideDoneCw; e.currentTarget.classList.toggle("active", hideDoneCw); renderSubjects();
+    });
+    document.getElementById("cwQuick10Btn").addEventListener("click", () => {
+      if (!data.activeSubId) return promptFirstSetup();
+      const now = Date.now();
+      for (let i = 1; i <= 10; i++) {
+        const p = String(i).padStart(2, "0");
+        data.coursework.push({ id: `cw_${now}_p_${i}`, subjectId: data.activeSubId, type: "lecture", index: i, title: `P${p}`, notes: "", completed: false });
+        data.coursework.push({ id: `cw_${now}_t_${i}`, subjectId: data.activeSubId, type: "tutorial", index: i, title: `T${p}`, notes: "", completed: false });
+        data.coursework.push({ id: `cw_${now}_z_${i}`, subjectId: data.activeSubId, type: "assignment", index: i, title: `ZSR${p}`, notes: "", completed: false });
+      }
+      saveData(); showNurCelebrate("✓ Dodano P01–P10, T01–T10, ZSR01–ZSR10!", document.getElementById("cwQuick10Btn")); renderSubjects();
+    });
+    document.getElementById("cwAddItemBtn").addEventListener("click", () => openCwModal(null));
+    document.getElementById("openAddDlBtn").addEventListener("click", () => openDeadlineModal(null));
+    document.getElementById("openAddNoteBtn").addEventListener("click", () => {
+      if (!data.activeSubId) return promptFirstSetup();
+      const note = { id: "nt_" + Date.now(), subjectId: data.activeSubId, title: "Nova bilješka", text: "", updatedAt: Date.now() };
+      data.notes.push(note); saveData(); renderSubjects(); openNoteEditor(note.id);
+    });
+
+    function openNoteEditor(noteId) {
+      const note = data.notes.find(n => n.id === noteId);
+      if (!note) return;
+      document.getElementById("formModalTitle").textContent = "Bilješka";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="field"><label>Naslov</label><input type="text" id="fNtTtl" value="${escapeHtml(note.title)}" style="width:190px;" /></div>
+        <textarea id="fNtTxt" style="width:100%;height:210px;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.5;outline:none;resize:vertical;">${escapeHtml(note.text)}</textarea>`;
+      document.getElementById("fNtTtl").addEventListener("input", e => { note.title = e.target.value || "Bilješka"; note.updatedAt = Date.now(); saveData(); renderSubjects(); });
+      document.getElementById("fNtTxt").addEventListener("input", e => { note.text = e.target.value; note.updatedAt = Date.now(); saveData(); renderSubjects(); });
+      openModal(document.getElementById("formModal"));
+    }
+
+    // === 4. STATISTIKA (PREGLED, HEATMAP, ANALIZA) ===
+    let activeStTab = "overview", hmMode = "monthly", hmOffset = 0, chronoSubFilter = "all", ghostDays = 7;
+    const goStatsSub = setupSubTabs("stSubTabs", "stSubPill", "data-st", ["overview", "heatmap", "analysis"], { overview: "stOverview", heatmap: "stHeatmap", analysis: "stAnalysis" }, () => activeStTab, v => { activeStTab = v; }, () => renderStats());
+    enableSwipe("statsView", ["overview", "heatmap", "analysis"], () => activeStTab, goStatsSub);
+
+    function renderStats() {
+      const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
+      const semSess = data.sessions.filter(s => subSet.has(s.subjectId));
+      const dMap = getDailyTotalsMap(subSet);
+
+      if (activeStTab === "overview") {
+        const totSec = semSess.reduce((sum, s) => sum + s.durationSec, 0);
+        const { streak, deep } = calcStreaks(dMap);
+        document.getElementById("stTotalVal").textContent = fmtHM(totSec);
+        document.getElementById("stSessTot").textContent = `${semSess.length} ses.`;
+        document.getElementById("stStreakVal").textContent = `${streak} dana`;
+        document.getElementById("stDeepBadge").textContent = `3h+: ${deep}d`;
+
+        let morn = 0, day = 0, night = 0, wkend = 0;
+        semSess.forEach(s => {
+          const dt = new Date(s.timestamp), h = dt.getHours();
+          if (h >= 5 && h < 12) morn += s.durationSec;
+          else if (h >= 12 && h < 20) day += s.durationSec;
+          else night += s.durationSec;
+          if (dt.getDay() === 0 || dt.getDay() === 6) wkend += s.durationSec;
+        });
+        let persona = "Početnik";
+        if (totSec >= 3600) {
+          if (streak >= 10) persona = "Dosljedni učenjak";
+          else if (wkend / totSec > 0.5) persona = "Vikend ratnik";
+          else if (night / totSec > 0.45) persona = "Noćna sova";
+          else if (morn / totSec > 0.45) persona = "Jutarnji tip";
+          else persona = "Balansirani fokus";
+        }
+        document.getElementById("stPersonaSub").textContent = `Profil: ${persona}`;
+
+        const slices = subs.map(s => ({
+          name: s.name, color: s.color,
+          sec: semSess.filter(x => x.subjectId === s.id).reduce((a, b) => a + b.durationSec, 0)
+        })).filter(x => x.sec > 0).sort((a,b) => b.sec - a.sec);
+
+        const svg = document.getElementById("stDonutSvg"), leg = document.getElementById("stDonutLegend");
+        if (!slices.length) {
+          svg.innerHTML = `<circle cx="50" cy="50" r="38" fill="none" stroke="var(--line)" stroke-width="12"/>`;
+          leg.innerHTML = `<div class="empty-msg" style="padding:8px;">Nema zabilježenih sati u semestru.</div>`;
+        } else {
+          let offset = 0;
+          const circ = 2 * Math.PI * 38;
+          svg.innerHTML = `<g transform="rotate(-90 50 50)">` + slices.map(sl => {
+            const frac = sl.sec / totSec;
+            const dash = `${(frac * circ).toFixed(2)} ${circ.toFixed(2)}`;
+            const el = `<circle cx="50" cy="50" r="38" fill="none" stroke="${sl.color}" stroke-width="13" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset * circ).toFixed(2)}"/>`;
+            offset += frac;
+            return el;
+          }).join("") + `</g>`;
+          leg.innerHTML = slices.map(sl => `<div class="dl-row"><span class="dl-left"><span class="sub-dot" style="background:${sl.color}"></span><span class="dl-name">${escapeHtml(sl.name)}</span></span><span class="dl-val">${Math.round((sl.sec/totSec)*100)}% • ${fmtHM(sl.sec)}</span></div>`).join("");
+        }
+
+        const now = new Date(), dow = (now.getDay() + 6) % 7;
+        const mon = new Date(now); mon.setHours(12,0,0,0); mon.setDate(now.getDate() - dow);
+        const dayVals = [], dLbls = ["Pon","Uto","Sri","Čet","Pet","Sub","Ned"];
+        let wTot = 0;
+        for (let i = 0; i < 7; i++) {
+          const dt = new Date(mon); dt.setDate(mon.getDate() + i);
+          const sec = dMap[toDateKey(dt)] || 0;
+          wTot += sec;
+          dayVals.push({ lbl: dLbls[i], sec, isToday: i === dow });
+        }
+        const maxS = Math.max(3600, ...dayVals.map(x => x.sec));
+        document.getElementById("stWeekSum").textContent = fmtHM(wTot);
+        const barsEl = document.getElementById("stWeekBars");
+        barsEl.innerHTML = dayVals.map(x => `<div class="bar-col ${x.isToday?"today":""}">
+          <span class="bar-cnt">${x.sec>=3600?(x.sec/3600).toFixed(1)+"h":x.sec>=60?Math.round(x.sec/60)+"m":"0"}</span>
+          <div class="bar-track"><div class="bar-fill ${x.sec>=10800?"full":""}" data-h="${Math.round((x.sec/maxS)*100)}"></div></div>
+          <span class="bar-day">${x.lbl}</span>
+        </div>`).join("");
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          barsEl.querySelectorAll(".bar-fill[data-h]").forEach(el => el.style.height = `${el.dataset.h}%`);
+        }));
+      } else if (activeStTab === "heatmap") {
+        const now = new Date(), grid = document.getElementById("hmGrid"), head = document.getElementById("hmHead");
+        const mNames = ["Januar","Februar","Mart","April","Maj","Juni","Juli","August","Septembar","Oktobar","Novembar","Decembar"];
+        const allMap = getDailyTotalsMap(null);
+        const todayK = toDateKey(now);
+        const lv = sec => sec <= 0 ? "" : sec >= 21600 ? "lv4" : sec >= 10800 ? "lv3" : sec >= 3600 ? "lv2" : "lv1";
+
+        if (hmMode === "monthly") {
+          const ref = new Date(now.getFullYear(), now.getMonth() + hmOffset, 1);
+          const y = ref.getFullYear(), m = ref.getMonth();
+          document.getElementById("hmTitle").textContent = `${mNames[m]} ${y}.`;
+          head.style.display = "grid"; grid.classList.remove("yearly");
+          const firstDow = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+          let html = "";
+          for (let i = 0; i < firstDow; i++) html += `<div class="heat-cell empty"></div>`;
+          for (let d = 1; d <= days; d++) {
+            const k = toDateKey(new Date(y, m, d)), sec = allMap[k] || 0;
+            html += `<div class="heat-cell ${lv(sec)} ${k===todayK?"today":""}" data-hminfo="${d}.${m+1}.${y}. • ${fmtHM(sec)}">${d}</div>`;
+          }
+          grid.innerHTML = html;
+        } else {
+          const y = now.getFullYear() + hmOffset;
+          document.getElementById("hmTitle").textContent = `${y}. godina (365d)`;
+          head.style.display = "none"; grid.classList.add("yearly");
+          const days = ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365;
+          let html = "";
+          for (let i = 0; i < days; i++) {
+            const dt = new Date(y, 0, 1 + i), k = toDateKey(dt), sec = allMap[k] || 0;
+            html += `<div class="heat-cell ${lv(sec)} ${k===todayK?"today":""}" data-hminfo="${dt.toLocaleDateString("bs")} • ${fmtHM(sec)}"></div>`;
+          }
+          grid.innerHTML = html;
+        }
+        grid.querySelectorAll("[data-hminfo]").forEach(c => c.addEventListener("click", () => {
+          document.getElementById("hmTip").textContent = c.dataset.hminfo;
+        }));
+      } else {
+        const filtersEl = document.getElementById("anChronoFilters");
+        filtersEl.innerHTML = `<button type="button" class="k-cat ${chronoSubFilter==="all"?"active":""}" data-csub="all">Sve</button>` +
+          subs.map(s => `<button type="button" class="k-cat ${chronoSubFilter===s.id?"active":""}" data-csub="${s.id}"><span class="sub-dot" style="background:${s.color};width:7px;height:7px;"></span>${escapeHtml(s.name)}</button>`).join("");
+        filtersEl.querySelectorAll("[data-csub]").forEach(b => b.addEventListener("click", () => { chronoSubFilter = b.dataset.csub; renderStats(); }));
+
+        // Precizna 24h Chrono podjela po minutama kroz sve sate koje sesija obuhvata
+        const hrs = new Array(24).fill(0);
+        const filteredSess = semSess.filter(s => chronoSubFilter === "all" || s.subjectId === chronoSubFilter);
+        filteredSess.forEach(s => addSessionToHours(hrs, s.timestamp, s.durationSec));
+        const maxH = Math.max(60, ...hrs);
+        const peakIdx = hrs.indexOf(Math.max(...hrs));
+        document.getElementById("anPeakHour").textContent = Math.max(...hrs) > 0 ? `Vrhunac: ${String(peakIdx).padStart(2,"0")}:00` : "Vrhunac: --";
+        const cCol = chronoSubFilter !== "all" ? (getSubById(chronoSubFilter)?.color || "var(--accent)") : "var(--accent)";
+        document.getElementById("anChronoBars").innerHTML = hrs.map(sec => `<div class="ch-col"><div class="ch-fill" style="height:${sec>0?Math.max(8,Math.round((sec/maxH)*100)):3}%;background:${sec>0?cCol:"var(--line)"}"></div></div>`).join("");
+
+        // Ghost timeline
+        const gd = new Date(); gd.setDate(gd.getDate() - ghostDays);
+        const gStart = new Date(gd.getFullYear(), gd.getMonth(), gd.getDate()).getTime(), gEnd = gStart + 86400000;
+        const gSess = data.sessions.filter(s => s.timestamp >= gStart && s.timestamp < gEnd);
+        document.getElementById("ghostLbl").textContent = ghostDays === 1 ? "Jučer" : `Prije ${ghostDays}d`;
+        const gTot = gSess.reduce((a, b) => a + b.durationSec, 0);
+        document.getElementById("anGhostBox").innerHTML = gSess.length
+          ? `<div class="row" style="border-bottom:1px solid var(--line);"><div class="row-left"><div class="row-name">Rezultat za prestići</div></div><div class="row-right"><span class="row-time" style="color:var(--gold);">${fmtHM(gTot)}</span></div></div>` +
+            gSess.map(s => {
+              const sub = getSubById(s.subjectId);
+              return `<div class="row"><div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}</div><div class="row-sub">${new Date(s.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div></div></div><span class="row-time">${fmtHM(s.durationSec)}</span></div>`;
+            }).join("")
+          : `<div class="empty-msg">Nema sesija na taj dan (${gd.toLocaleDateString("bs")}).</div>`;
+
+        // Pametni uvidi
+        const insBox = document.getElementById("anInsightsBox");
+        if (!semSess.length) {
+          insBox.innerHTML = `<div class="empty-msg">Dodaj nekoliko sesija učenja za pametne uvide.</div>`;
+        } else {
+          const allHrs = new Array(24).fill(0);
+          semSess.forEach(s => addSessionToHours(allHrs, s.timestamp, s.durationSec));
+          let bestWinStart = 0, bestWinVal = -1;
+          for (let h = 0; h < 24; h++) {
+            const sum3 = allHrs[h] + allHrs[(h+1)%24] + allHrs[(h+2)%24];
+            if (sum3 > bestWinVal) { bestWinVal = sum3; bestWinStart = h; }
+          }
+          const avgSec = Math.round(semSess.reduce((a,b) => a + b.durationSec, 0) / semSess.length);
+          const neglected = subs.filter(s => {
+            const ss = semSess.filter(x => x.subjectId === s.id);
+            if (!ss.length) return true;
+            return Math.floor((Date.now() - Math.max(...ss.map(x => x.timestamp))) / 86400000) >= 3;
+          });
+          insBox.innerHTML = `
+            <div class="ins-row"><span class="ins-ico">⏰</span><div><div class="ins-ttl">Zlatni prozor fokusa: ${String(bestWinStart).padStart(2,"0")}:00 – ${String((bestWinStart+3)%24).padStart(2,"0")}:00</div><div class="ins-sub">Tada ostvaruješ najviše efektivnog učenja. Prosječna sesija ti traje ${fmtHM(avgSec)}.</div></div></div>
+            <div class="ins-row"><span class="ins-ico">🎯</span><div><div class="ins-ttl">${neglected.length ? `Preporuka: ${escapeHtml(neglected[0].name)}` : "Odličan balans predmeta!"}</div><div class="ins-sub">${neglected.length ? `${neglected.length} ${neglected.length===1?"predmet čeka":"predmeta čekaju"} na sesiju duže od 3 dana. Ubaci makar 25 min danas.` : "Svi predmeti u semestru su aktivno pokriveni u zadnja 3 dana."}</div></div></div>`;
+        }
+
+        // Sedmica vs Prošla + Upozorenja
+        const now = new Date(), dow = (now.getDay() + 6) % 7;
+        const wStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow).getTime();
+        const lwStart = wStart - 7 * 86400000;
+        const tBox = document.getElementById("anTrendsBox");
+        tBox.innerHTML = subs.length ? subs.map(s => {
+          const sSess = semSess.filter(x => x.subjectId === s.id);
+          const tw = sSess.filter(x => x.timestamp >= wStart).reduce((a,b)=>a+b.durationSec,0);
+          const lw = sSess.filter(x => x.timestamp >= lwStart && x.timestamp < wStart).reduce((a,b)=>a+b.durationSec,0);
+          const diffM = Math.round((tw - lw) / 60);
+          const lastTs = sSess.length ? Math.max(...sSess.map(x => x.timestamp)) : 0;
+          const daysAgo = lastTs ? Math.floor((Date.now() - lastTs) / 86400000) : 99;
+          const warnTxt = daysAgo >= 3 ? `⚠️ ${lastTs ? daysAgo + "d pauze" : "Nije učeno"}` : "✓ Aktivno";
+          return `<div class="row">
+            <div class="row-left"><span class="sub-dot" style="background:${s.color}"></span><div><div class="row-name">${escapeHtml(s.name)}</div><div class="row-sub">${warnTxt}</div></div></div>
+            <span class="r-badge ${diffM>=0?"b-ok":"b-bad"}">${diffM>=0?"+":""}${diffM}m</span>
+          </div>`;
+        }).join("") : `<div class="empty-msg">Nema predmeta.</div>`;
+      }
+    }
+
+    document.getElementById("hmModeBtn").addEventListener("click", e => {
+      hmMode = hmMode === "monthly" ? "yearly" : "monthly";
+      hmOffset = 0;
+      e.target.textContent = hmMode === "monthly" ? "Godina" : "Mjesec";
+      renderStats();
+    });
+    document.getElementById("hmPrev").addEventListener("click", () => { hmOffset--; renderStats(); });
+    document.getElementById("hmNext").addEventListener("click", () => { hmOffset++; renderStats(); });
+    document.getElementById("ghostPrev").addEventListener("click", () => { if (ghostDays < 14) { ghostDays++; renderStats(); } });
+    document.getElementById("ghostNext").addEventListener("click", () => { if (ghostDays > 1) { ghostDays--; renderStats(); } });
+
+    // === 5. RASPORED & DNEVNA RUTINA ===
+    let activeDow = Math.min(5, Math.max(1, new Date().getDay() || 1));
+
+    function openClassModal(editId) {
+      const subs = getSemSubjects();
+      if (!subs.length) return promptFirstSetup();
+      const cls = editId ? data.timetable.find(x => x.id === editId) : null;
+      const days = [[1,"Ponedjeljak"],[2,"Utorak"],[3,"Srijeda"],[4,"Četvrtak"],[5,"Petak"]];
+
+      document.getElementById("formModalTitle").textContent = cls ? "Uredi čas" : "Dodaj čas";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="field"><label>Dan</label><select id="fClDay">${days.map(([v,l]) => `<option value="${v}" ${(cls?Number(cls.dayOfWeek):activeDow)===v?"selected":""}>${l}</option>`).join("")}</select></div>
+        <div class="field"><label>Predmet</label><select id="fClSub">${subs.map(s=>`<option value="${s.id}" ${cls?.subjectId===s.id?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+        <div class="field"><label>Tip</label><select id="fClType"><option value="P" ${cls?.type==="P"?"selected":""}>Predavanje (P)</option><option value="T" ${cls?.type==="T"?"selected":""}>Tutorijal (T)</option><option value="L" ${cls?.type==="L"?"selected":""}>Lab (L)</option></select></div>
+        <div class="field"><label>Početak</label><input type="time" id="fClStart" value="${cls?cls.startTime:"09:00"}" /></div>
+        <div class="field"><label>Trajanje (min)</label><input type="number" id="fClDur" value="${cls?cls.durationMins:90}" min="15" max="300" style="width:90px;text-align:right;" /></div>
+        <div class="field"><label>Sala / Učionica</label><input type="text" id="fClLoc" value="${escapeHtml(cls?cls.location:"")}" placeholder="npr. A4" style="width:140px;" /></div>
+        <button type="button" class="gps-btn" id="fClSave">${cls ? "Sačuvaj izmjene" : "Spremi čas"}</button>`;
+      document.getElementById("fClSave").addEventListener("click", () => {
+        const payload = {
+          subjectId: document.getElementById("fClSub").value,
+          dayOfWeek: Number(document.getElementById("fClDay").value),
+          type: document.getElementById("fClType").value,
+          startTime: document.getElementById("fClStart").value || "09:00",
+          durationMins: parseInt(document.getElementById("fClDur").value, 10) || 90,
+          location: document.getElementById("fClLoc").value.trim()
+        };
+        if (cls) Object.assign(cls, payload);
+        else data.timetable.push({ id: "tt_" + Date.now(), ...payload });
+        activeDow = payload.dayOfWeek;
+        saveData(); closeModal(document.getElementById("formModal")); renderSchedule();
+      });
+      openModal(document.getElementById("formModal"));
+    }
+
+    function renderSchedule() {
+      document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.classList.toggle("active", Number(b.dataset.dow) === activeDow));
+      const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
+      const classes = data.timetable.filter(c => Number(c.dayOfWeek) === activeDow && subSet.has(c.subjectId)).sort((a,b) => a.startTime.localeCompare(b.startTime));
+      const now = new Date(), isTodayDow = now.getDay() === activeDow, nowMin = now.getHours() * 60 + now.getMinutes();
+
+      const box = document.getElementById("schListBox");
+      box.innerHTML = classes.length ? classes.map(c => {
+        const sub = getSubById(c.subjectId);
+        const bCls = c.type === "P" ? "b-p" : c.type === "T" ? "b-t" : "b-z";
+        const [ch, cm] = c.startTime.split(":").map(Number);
+        const sMin = (ch || 0) * 60 + (cm || 0), eMin = sMin + (Number(c.durationMins) || 90);
+        const isNow = isTodayDow && nowMin >= sMin && nowMin < eMin;
+        return `<div class="row ${isNow?"sch-now":""}" data-editcls="${c.id}" style="cursor:pointer;">
+          <div class="row-left">
+            <span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span>
+            <span class="r-badge ${bCls}">${c.type}</span>
+            <div style="min-width:0;"><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}${isNow?' <span style="color:var(--accent-light);font-size:11px;">• U toku</span>':""}</div><div class="row-sub">${c.startTime} (${c.durationMins} min)${c.location ? " • 📍 " + escapeHtml(c.location) : ""}</div></div>
+          </div>
+          <button type="button" class="mini-del" data-delcls="${c.id}">&times;</button>
+        </div>`;
+      }).join("") : `<div class="empty-msg">Nema časova za ovaj dan.</div>`;
+
+      box.querySelectorAll("[data-editcls]").forEach(r => r.addEventListener("click", e => {
+        if (e.target.closest("button")) return;
+        openClassModal(r.dataset.editcls);
+      }));
+      box.querySelectorAll("[data-delcls]").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        data.timetable = data.timetable.filter(x => x.id !== b.dataset.delcls);
+        saveData(); renderSchedule();
+      }));
+    }
+
+    document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.addEventListener("click", () => { activeDow = Number(b.dataset.dow); renderSchedule(); }));
+    document.getElementById("openAddClassBtn").addEventListener("click", () => openClassModal(null));
+
+    (function initRoutine() {
+      const rKey = `studija_rut_${toDateKey(new Date())}`;
+      let state = {}; try { state = JSON.parse(safeGet(rKey) || "{}"); } catch (e) {}
+      const rows = document.querySelectorAll("#rutList .vird-row"), badge = document.getElementById("rutBadge");
+      const paint = () => {
+        let cnt = 0;
+        rows.forEach(r => { const ok = !!state[r.dataset.rut]; r.classList.toggle("done", ok); if (ok) cnt++; });
+        badge.textContent = `${cnt} / ${rows.length}`;
+      };
+      rows.forEach(r => r.addEventListener("click", () => {
+        state[r.dataset.rut] = !state[r.dataset.rut]; safeSet(rKey, JSON.stringify(state));
+        if (state[r.dataset.rut]) { tapVib(12); showNurCelebrate(null, r.querySelector(".vird-chk")); }
+        paint();
+      }));
+      paint();
+    })();
+
+    // === BRZA BILJEŽNICA ===
+    document.getElementById("openQuickNotesBtn").addEventListener("click", () => {
+      document.getElementById("scratchpadTa").value = data.scratchpad || "";
+      openModal(document.getElementById("quickNotesModal"));
+    });
+    document.getElementById("scratchpadTa").addEventListener("input", e => { data.scratchpad = e.target.value; saveData(); });
+
+    // === POSTAVKE, SEMESTRI I PREDMETI (SA EDITOVANJEM I CASCADE DELETE) ===
+    function renderSemSelect() {
+      const sel = document.getElementById("semSelect");
+      if (!data.semesters.length) {
+        sel.innerHTML = `<option value="">Dodaj prvi semestar...</option>`;
+        sel.value = "";
+        return;
+      }
+      sel.innerHTML = data.semesters.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join("");
+      if (!data.semesters.some(s => s.id === data.activeSemId)) data.activeSemId = data.semesters[0].id;
+      sel.value = data.activeSemId;
+    }
+
+    function renderSettingsManagers() {
+      const sem = data.semesters.find(s => s.id === data.activeSemId);
+      document.getElementById("setSemBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:12.5px;font-weight:700;">Aktivni semestar</span>
+          ${sem ? `<button type="button" class="mini-del" id="delActiveSemBtn" title="Obriši semestar" style="color:var(--danger);font-size:12px;width:auto;padding:2px 8px;">Obriši</button>` : ""}
+        </div>
+        ${sem ? `
+          <div class="field"><label>Naziv</label><input type="text" id="setSemName" value="${escapeHtml(sem.name)}" style="width:165px;" /></div>
+          <div class="field"><label>Početak</label><input type="date" id="setSemStart" value="${sem.startDate||""}" /></div>
+          <div class="field"><label>Kraj (opc.)</label><input type="date" id="setSemEnd" value="${sem.endDate||""}" /></div>
+          <div class="field"><label>I / II Parcijala (sed.)</label><span style="display:flex;gap:6px;"><input type="number" id="setEx1" value="${sem.exam1Week||8}" style="width:54px;text-align:center;" /><input type="number" id="setEx2" value="${sem.exam2Week||15}" style="width:54px;text-align:center;" /></span></div>
+        ` : `<div class="sheet-note">Nema aktivnog semestra — dodaj prvi ispod:</div>`}
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" id="newSemIn" placeholder="Novi semestar (npr. Zimski 26/27)..." style="flex:1;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:13px;" />
+          <button type="button" class="close-btn" id="addSemBtn">+ Dodaj</button>
+        </div>`;
+
+      if (sem) {
+        document.getElementById("setSemName").addEventListener("change", e => { sem.name = e.target.value.trim() || sem.name; saveData(); renderSemSelect(); renderActiveTab(); });
+        document.getElementById("setSemStart").addEventListener("change", e => { sem.startDate = e.target.value; saveData(); renderActiveTab(); });
+        document.getElementById("setSemEnd").addEventListener("change", e => { sem.endDate = e.target.value; saveData(); renderActiveTab(); });
+        document.getElementById("setEx1").addEventListener("change", e => { sem.exam1Week = parseInt(e.target.value,10)||8; saveData(); renderActiveTab(); });
+        document.getElementById("setEx2").addEventListener("change", e => { sem.exam2Week = parseInt(e.target.value,10)||15; saveData(); renderActiveTab(); });
+        document.getElementById("delActiveSemBtn").addEventListener("click", () => {
+          if (!confirm(`Obrisati semestar "${sem.name}" i sve njegove predmete/sesije?`)) return;
+          cascadeDeleteSemester(sem.id); saveData(); renderSemSelect(); renderSettingsManagers(); renderActiveTab();
+          showToast("Semestar obrisan");
+        });
+      }
+      document.getElementById("addSemBtn").addEventListener("click", () => {
+        const name = document.getElementById("newSemIn").value.trim();
+        if (!name) return showToast("Unesi naziv semestra");
+        const id = "sem_" + Date.now();
+        data.semesters.push({ id, name, startDate: toDateKey(new Date()), endDate: "", exam1Week: 8, exam2Week: 15 });
+        data.activeSemId = id; data.activeSubId = ""; data.timer.subjectId = "";
+        saveData(); renderSemSelect(); renderSettingsManagers(); renderActiveTab();
+      });
+
+      const subs = getSemSubjects();
+      document.getElementById("setSubBox").innerHTML = `
+        <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">Predmeti u semestru</div>
+        ${subs.map(s => `<div class="field" style="gap:6px;"><input type="color" data-subcol="${s.id}" value="${s.color}" style="width:24px;height:24px;border:none;background:none;cursor:pointer;flex-shrink:0;" /><input type="text" data-subname="${s.id}" value="${escapeHtml(s.name)}" style="flex:1;min-width:0;" /><button type="button" class="mini-del" data-setdelsub="${s.id}">&times;</button></div>`).join("")}
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center;">
+          <input type="color" id="newSubCol" value="#34d399" style="width:30px;height:30px;border:none;background:none;" />
+          <input type="text" id="newSubIn" placeholder="Novi predmet..." style="flex:1;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:13px;" />
+          <button type="button" class="close-btn" id="addSubBtn">+ Dodaj</button>
+        </div>`;
+
+      document.querySelectorAll("[data-subcol]").forEach(inp => inp.addEventListener("input", () => {
+        const s = getSubById(inp.dataset.subcol);
+        if (s) { s.color = inp.value; saveData(); renderActiveTab(); }
+      }));
+      document.querySelectorAll("[data-subname]").forEach(inp => inp.addEventListener("change", () => {
+        const s = getSubById(inp.dataset.subname), v = inp.value.trim();
+        if (s && v) { s.name = v; saveData(); renderActiveTab(); }
+      }));
+      document.querySelectorAll("[data-setdelsub]").forEach(b => b.addEventListener("click", () => {
+        if (!confirm("Obrisati predmet i sve njegove sesije/gradivo/rokove?")) return;
+        cascadeDeleteSubject(b.dataset.setdelsub);
+        saveData(); renderSettingsManagers(); renderActiveTab();
+      }));
+      document.getElementById("addSubBtn").addEventListener("click", () => {
+        if (!data.activeSemId) return showToast("Prvo dodaj semestar iznad");
+        const name = document.getElementById("newSubIn").value.trim();
+        if (!name) return showToast("Unesi naziv predmeta");
+        const id = "sub_" + Date.now();
+        data.subjects.push({ id, semesterId: data.activeSemId, name, color: document.getElementById("newSubCol").value });
+        data.activeSubId = id; data.timer.subjectId = id;
+        saveData(); renderSettingsManagers(); renderActiveTab();
+      });
+    }
+
+    document.getElementById("semSelect").addEventListener("change", e => {
+      if (!e.target.value) return promptFirstSetup();
+      data.activeSemId = e.target.value;
+      const firstSub = getSemSubjects()[0];
+      data.activeSubId = firstSub?.id || "";
+      data.timer.subjectId = data.activeSubId;
+      saveData(); renderActiveTab();
+    });
+
+    let wakeLockSentinel = null;
+    async function syncWakeLock() {
+      try {
+        if (cfg.keepAwake && data.timer.running && !document.hidden && "wakeLock" in navigator) {
+          if (!wakeLockSentinel) wakeLockSentinel = await navigator.wakeLock.request("screen");
+        } else if (wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+      } catch (e) {}
+    }
+
+    document.getElementById("openSettingsBtn").addEventListener("click", () => {
+      document.getElementById("uiTone").value = cfg.uiTone;
+      document.getElementById("bgPattern").value = cfg.bgPattern;
+      document.getElementById("patOpacity").value = cfg.patOpacity;
+      document.getElementById("patOpVal").textContent = `${cfg.patOpacity}%`;
+      document.getElementById("patOpField").classList.toggle("is-disabled", cfg.bgPattern === "none");
+      document.getElementById("screenMode").value = cfg.screenMode || "standalone";
+      document.getElementById("showSecToggle").checked = cfg.showSeconds !== false;
+      document.getElementById("wakeLockToggle").checked = !!cfg.keepAwake;
+      document.getElementById("amoledToggle").checked = !!cfg.amoled;
+      document.getElementById("pomoFocusIn").value = cfg.pomoFocus || 25;
+      document.getElementById("pomoBreakIn").value = cfg.pomoBreak || 5;
+      document.getElementById("deepFocusIn").value = cfg.deepFocus || 50;
+      document.getElementById("deepBreakIn").value = cfg.deepBreak || 10;
+      document.getElementById("devHudToggle").checked = !!cfg.devHud;
+      renderSettingsManagers();
+      openModal(document.getElementById("settingsModal"));
+    });
+
+    document.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => { cfg.themeColor = b.dataset.color; applyTheme(); saveCfg(); }));
+    document.getElementById("customColorInput").addEventListener("input", e => { cfg.themeColor = e.target.value; applyTheme(); saveCfg(); });
+    document.getElementById("uiTone").addEventListener("change", e => {
+      cfg.uiTone = e.target.value;
+      if (cfg.uiTone === "light" && cfg.amoled) { cfg.amoled = false; document.getElementById("amoledToggle").checked = false; }
+      applyTheme(); saveCfg();
+    });
+    document.getElementById("amoledToggle").addEventListener("change", e => {
+      cfg.amoled = e.target.checked;
+      if (cfg.amoled && cfg.uiTone === "light") { cfg.uiTone = "dark"; document.getElementById("uiTone").value = "dark"; }
+      applyTheme(); saveCfg();
+    });
+    document.getElementById("bgPattern").addEventListener("change", e => {
+      cfg.bgPattern = e.target.value;
+      document.getElementById("patOpField").classList.toggle("is-disabled", cfg.bgPattern === "none");
+      applyTheme(); saveCfg();
+    });
+    document.getElementById("patOpacity").addEventListener("input", e => {
+      cfg.patOpacity = parseFloat(e.target.value);
+      document.getElementById("patOpVal").textContent = `${cfg.patOpacity}%`;
+      applyTheme(); saveCfg();
+    });
+    document.getElementById("screenMode").addEventListener("change", e => { cfg.screenMode = e.target.value; saveCfg(); applyScreenMode(); });
+    document.getElementById("showSecToggle").addEventListener("change", e => { cfg.showSeconds = e.target.checked; saveCfg(); updateTimerUI(); });
+    document.getElementById("wakeLockToggle").addEventListener("change", e => { cfg.keepAwake = e.target.checked; saveCfg(); syncWakeLock(); });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        updateTimerUI();
+        if (activeTab === "focus") renderFocus();
+      }
+      syncWakeLock();
+    });
+
+    ["pomoFocusIn", "pomoBreakIn", "deepFocusIn", "deepBreakIn"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        cfg.pomoFocus = Math.max(5, Math.min(180, parseInt(document.getElementById("pomoFocusIn").value, 10) || 25));
+        cfg.pomoBreak = Math.max(1, Math.min(60, parseInt(document.getElementById("pomoBreakIn").value, 10) || 5));
+        cfg.deepFocus = Math.max(5, Math.min(240, parseInt(document.getElementById("deepFocusIn").value, 10) || 50));
+        cfg.deepBreak = Math.max(1, Math.min(60, parseInt(document.getElementById("deepBreakIn").value, 10) || 10));
+        saveCfg(); updateTimerUI();
+      });
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if (cfg.screenMode === "fullscreen" && !document.fullscreenElement) applyScreenMode();
+    }, { passive: true });
+
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ cfg, data }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `studija-backup-${toDateKey(new Date())}.json`;
+      a.click(); URL.revokeObjectURL(a.href); showToast("✓ Backup preuzet");
+    });
+    document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importJsonFile").click());
+    document.getElementById("importJsonFile").addEventListener("change", e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result || "{}"));
+          if (!parsed || (!parsed.data && !parsed.semesters)) return showToast("Neispravan format fajla");
+          if (parsed.cfg && typeof parsed.cfg === "object") { cfg = { ...DEFAULT_CFG, ...parsed.cfg }; saveCfg(); applyTheme(); }
+          data = normalizeData(parsed.data || parsed);
+          saveData(); renderSemSelect(); renderSettingsManagers(); renderActiveTab();
+          showToast("✓ Podaci uvezeni i provjereni");
+        } catch (err) { showToast("Greška pri čitanju JSON fajla"); }
+      };
+      r.readAsText(f); e.target.value = "";
+    });
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      if (!confirm("Obrisati sve semestre, predmete i sesije te vratiti na čisto?")) return;
+      cfg = { ...DEFAULT_CFG }; data = createEmptyData();
+      saveCfg(); saveData(); applyTheme(); renderSemSelect(); renderSettingsManagers(); renderActiveTab();
+      showToast("✓ Aplikacija resetovana");
+    });
+
+    // === VAKTIJA-GRADE DEV HUD ===
+    const devHudEl = document.getElementById("devHud");
+    let devState = { active: false, expanded: false, rafId: null, timer: null, frames: 0, lastSample: 0, lastFrame: 0, fps: 0, frameMs: 0, jank: 0, longTasks: 0, gpu: null, bat: null };
+    try {
+      if ("PerformanceObserver" in window && PerformanceObserver.supportedEntryTypes?.includes("longtask")) {
+        new PerformanceObserver(list => { if (devState.active) devState.longTasks += list.getEntries().length; }).observe({ entryTypes: ["longtask"] });
+      }
+    } catch (e) {}
+    function getGpuRenderer() {
+      if (devState.gpu !== null) return devState.gpu;
+      try {
+        const gl = document.createElement("canvas").getContext("webgl");
+        if (!gl) { devState.gpu = "N/A"; return devState.gpu; }
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        const raw = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        const m = String(raw || "").match(/Samsung Xclipse \d+|Adreno[^,)]*|Mali-[^,)]*|Apple GPU/i);
+        devState.gpu = m ? m[0] : String(raw || "WebGL").split(",")[0];
+      } catch (e) { devState.gpu = "N/A"; }
+      return devState.gpu;
+    }
+    function paintDevHud() {
+      if (!devState.active) return;
+      const cls = devState.fps >= 55 ? "dev-fps-ok" : (devState.fps >= 35 ? "dev-fps-mid" : "dev-fps-low");
+      const mem = performance.memory ? `${(performance.memory.usedJSHeapSize / 1048576).toFixed(1)} MB` : "--";
+      const bat = devState.bat ? `${Math.round(devState.bat.level * 100)}%` : "--";
+      let html = `<div><span class="${cls}">${devState.fps} FPS</span> • ${devState.frameMs.toFixed(1)}ms • ${mem} • 🔋${bat}</div>`;
+      if (devState.expanded) {
+        const lsKB = ((safeGet(LS_DATA)?.length || 0) * 2 / 1024).toFixed(1);
+        html += `<div class="dev-grid">
+          <span>GPU</span><span>${escapeHtml(getGpuRenderer())}</span>
+          <span>Sesija / Pred.</span><span>${data.sessions.length} / ${data.subjects.length}</span>
+          <span>Jank / LT</span><span>${devState.jank} / ${devState.longTasks}</span>
+          <span>DOM / Keš</span><span>${document.getElementsByTagName("*").length} • ${lsKB} KB</span>
+        </div>`;
+      }
+      devHudEl.innerHTML = html;
+    }
+    function devTick(ts) {
+      if (!devState.active) return;
+      if (devState.lastFrame && ts - devState.lastFrame > 26 && ts - devState.lastFrame < 500) devState.jank++;
+      devState.lastFrame = ts; devState.frames++;
+      if (!devState.lastSample) devState.lastSample = ts;
+      const el = ts - devState.lastSample;
+      if (el >= 500) {
+        devState.fps = Math.round((devState.frames * 1000) / el);
+        devState.frameMs = el / Math.max(1, devState.frames);
+        devState.frames = 0; devState.lastSample = ts;
+        paintDevHud();
+      }
+      devState.rafId = requestAnimationFrame(devTick);
+    }
+    function syncDevHud() {
+      devState.active = !!cfg.devHud;
+      devHudEl.classList.toggle("hidden", !devState.active);
+      if (devState.active && !devState.rafId) {
+        if (navigator.getBattery && !devState.bat) navigator.getBattery().then(b => { devState.bat = b; paintDevHud(); }).catch(() => {});
+        devState.lastSample = 0; devState.frames = 0; devState.lastFrame = 0;
+        devState.rafId = requestAnimationFrame(devTick);
+        devState.timer = setInterval(paintDevHud, 1000);
+      } else if (!devState.active) {
+        if (devState.rafId) { cancelAnimationFrame(devState.rafId); devState.rafId = null; }
+        if (devState.timer) { clearInterval(devState.timer); devState.timer = null; }
+      }
+    }
+    devHudEl.addEventListener("click", () => { devState.expanded = !devState.expanded; paintDevHud(); });
+    document.getElementById("devHudToggle").addEventListener("change", e => { cfg.devHud = e.target.checked; saveCfg(); syncDevHud(); });
+
+    function renderActiveTab() {
+      if (activeTab === "focus") renderFocus();
+      else if (activeTab === "calendar") renderCalendar();
+      else if (activeTab === "subjects") renderSubjects();
+      else if (activeTab === "stats") renderStats();
+      else if (activeTab === "schedule") renderSchedule();
+    }
+
+    // Pokretanje + IndexedDB auto-oporavak + Trajna pohrana + Service Worker
+    applyTheme();
+    renderSemSelect();
+    renderActiveTab();
+    syncDevHud();
+    setInterval(() => { if (activeTab === "focus" || data.timer.running) updateTimerUI(); }, 1000);
+
+    (async function initPersistence() {
+      try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch (e) {}
+      if (!data.semesters.length && !data.sessions.length) {
+        const idbRaw = await readFromIdb(LS_DATA);
+        if (idbRaw) {
+          try {
+            const restored = normalizeData(JSON.parse(idbRaw));
+            if (restored.semesters.length || restored.sessions.length) {
+              data = restored;
+              safeSet(LS_DATA, JSON.stringify(data));
+              renderSemSelect(); renderActiveTab();
+              showToast("✓ Podaci vraćeni iz sigurnosne pohrane");
+            }
+          } catch (e) {}
+        }
+      }
+    })();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

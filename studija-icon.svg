@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <!-- Bogata pozadina (smaragdno-tirkizna dubina, usklađena pored Vaktija plave) -->
+    <linearGradient id="bgBase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="52%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#021712"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="22%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.48"/>
+      <stop offset="60%" stop-color="#059669" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#021712" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Frosted glass centralna ploča -->
+    <linearGradient id="glassFill" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#d1fae5" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#022c22" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="glassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
+      <stop offset="45%" stop-color="#a7f3d0" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <!-- Čisti bijeli simbol knjige i fokus kruga -->
+    <linearGradient id="whiteElem" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e2f7f0"/>
+    </linearGradient>
+
+    <!-- Toplo-zlatni akcenat (identična toplina kao na Vaktija ikoni) -->
+    <linearGradient id="goldBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffd043"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+
+    <filter id="softShadow" x="-18%" y="-18%" width="136%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#01120e" flood-opacity="0.45"/>
+    </filter>
+    <filter id="elemShadow" x="-18%" y="-18%" width="136%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#022c22" flood-opacity="0.36"/>
+    </filter>
+  </defs>
+
+  <!-- Punokrvna pozadina (spremna za maskable) -->
+  <rect width="512" height="512" fill="url(#bgBase)"/>
+  <rect width="512" height="512" fill="url(#bgGlow)"/>
+
+  <!-- Staklena zaobljena kapsula (safe zone) -->
+  <g filter="url(#softShadow)">
+    <rect x="114" y="102" width="284" height="308" rx="74" fill="url(#glassFill)" stroke="url(#glassRim)" stroke-width="4"/>
+  </g>
+
+  <!-- Fokus krug / oreol iznad knjige -->
+  <g filter="url(#elemShadow)">
+    <circle cx="256" cy="176" r="24" fill="none" stroke="url(#goldBar)" stroke-width="9" stroke-dasharray="116 36" stroke-linecap="round" transform="rotate(-55 256 176)"/>
+    <circle cx="256" cy="176" r="7" fill="#ffffff"/>
+  </g>
+
+  <!-- Minimalistička otvorena knjiga (bijeli 3D oblik) -->
+  <g filter="url(#elemShadow)">
+    <path d="M164 212 C196 200, 232 206, 250 226 L250 296 C230 278, 196 274, 164 284 Z" fill="url(#whiteElem)"/>
+    <path d="M348 212 C316 200, 280 206, 262 226 L262 296 C282 278, 316 274, 348 284 Z" fill="url(#whiteElem)"/>
+  </g>
+
+  <!-- Tri zlatne trake napretka ispod knjige (vizuelni potpis porodice aplikacija) -->
+  <g filter="url(#elemShadow)">
+    <rect x="202" y="316" width="108" height="17" rx="8.5" fill="url(#goldBar)"/>
+    <rect x="176" y="346" width="160" height="17" rx="8.5" fill="url(#goldBar)"/>
+  </g>
+</svg>
