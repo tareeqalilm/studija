@@ -1,4 +1,4 @@
-const CACHE = "studija-v1";
+const CACHE = "studija-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./studija-icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -11,6 +11,22 @@ self.addEventListener("activate", (e) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  const action = e.action;
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      const win = clients.find((c) => "focus" in c);
+      if (action === "toggle" && win) {
+        win.postMessage({ type: "TIMER_TOGGLE" });
+        return;
+      }
+      if (win) return win.focus();
+      if (self.clients.openWindow) return self.clients.openWindow("./index.html");
+    })
   );
 });
 
