@@ -1228,8 +1228,24 @@
     .slide-r { animation: subSlideR 0.24s var(--ease) both; }
     .slide-l { animation: subSlideL 0.24s var(--ease) both; }
     .soft-pop { animation: softPop 0.22s var(--ease) both; }
-    .grid-fade { animation: gridFade 0.26s ease both; }
-    @keyframes gridFade { from { opacity: 0.15; } to { opacity: 1; } }
+    .cal-card, .heat-card { position: relative; will-change: height; }
+    .morph-ghost { position: absolute; pointer-events: none; margin: 0; z-index: 1; will-change: transform, opacity; }
+    .morph-in-next { animation: morphInNext 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-in-prev { animation: morphInPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-in-pop  { animation: morphInPop 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-out-next { animation: morphOutNext 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .morph-out-prev { animation: morphOutPrev 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .morph-out-pop  { animation: morphOutPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .title-slide-next { animation: titleInNext 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .title-slide-prev { animation: titleInPrev 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes morphInNext  { from { opacity: 0; transform: translateX(26px) scale(0.975); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes morphOutNext { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(-26px) scale(0.975); } }
+    @keyframes morphInPrev  { from { opacity: 0; transform: translateX(-26px) scale(0.975); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes morphOutPrev { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(26px) scale(0.975); } }
+    @keyframes morphInPop   { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+    @keyframes morphOutPop  { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
+    @keyframes titleInNext  { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes titleInPrev  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes softPop { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
     .sub-tabs.two .sub-inner { grid-template-columns: repeat(2, 1fr); }
     .sub-tabs.two .sub-pill { left: 0%; right: 50%; }
@@ -2068,30 +2084,52 @@
     const tapVib = (ms = 7) => { if (navigator.vibrate) navigator.vibrate(ms); };
     function animEl(el, cls = "soft-pop") {
       if (!el) return;
-      el.classList.remove("slide-r", "slide-l", "soft-pop", "grid-fade");
+      el.classList.remove("slide-r", "slide-l", "soft-pop", "title-slide-next", "title-slide-prev");
       void el.offsetWidth;
       el.classList.add(cls);
-      el.addEventListener("animationend", () => el.classList.remove("slide-r", "slide-l", "soft-pop", "grid-fade"), { once: true });
+      el.addEventListener("animationend", () => el.classList.remove("slide-r", "slide-l", "soft-pop", "title-slide-next", "title-slide-prev"), { once: true });
     }
-    function smoothResize(cardEl, renderFn) {
-      if (!cardEl) { renderFn(); return; }
-      const prevH = cardEl.getBoundingClientRect().height;
+    function smoothMorph(cardEl, gridEl, dir, renderFn) {
+      if (!cardEl || !gridEl) { renderFn(); return; }
       clearTimeout(cardEl._rhTimer);
+      cardEl.querySelectorAll(":scope > .morph-ghost").forEach(g => g.remove());
+
+      const prevH = cardEl.getBoundingClientRect().height;
+      const gTop = gridEl.offsetTop, gLeft = gridEl.offsetLeft;
+      const gW = gridEl.offsetWidth, gH = gridEl.offsetHeight;
+      const ghost = gridEl.cloneNode(true);
+      ghost.removeAttribute("id");
+      ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+      ghost.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+      ghost.classList.add("morph-ghost", `morph-out-${dir}`);
+      ghost.style.top = `${gTop}px`;
+      ghost.style.left = `${gLeft}px`;
+      ghost.style.width = `${gW}px`;
+      ghost.style.height = `${gH}px`;
+
       cardEl.style.transition = "none";
       cardEl.style.height = "";
       renderFn();
       const nextH = cardEl.getBoundingClientRect().height;
-      if (Math.abs(nextH - prevH) < 1) return;
+
+      cardEl.appendChild(ghost);
+      gridEl.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+      void gridEl.offsetWidth;
+      gridEl.classList.add(`morph-in-${dir}`);
+
       cardEl.style.overflow = "hidden";
       cardEl.style.height = `${prevH}px`;
       void cardEl.offsetHeight;
-      cardEl.style.transition = "height 0.30s cubic-bezier(0.22, 1, 0.36, 1)";
+      cardEl.style.transition = "height 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
       cardEl.style.height = `${nextH}px`;
+
       cardEl._rhTimer = setTimeout(() => {
+        ghost.remove();
+        gridEl.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
         cardEl.style.height = "";
         cardEl.style.overflow = "";
         cardEl.style.transition = "";
-      }, 330);
+      }, 360);
     }
 
     // === TEME I ŠARE ===
@@ -2393,7 +2431,7 @@
       tapVib();
       document.getElementById("bottomDock").setAttribute("data-active", tab);
       document.querySelectorAll(".dock-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".slide-r, .slide-l, .soft-pop, .grid-fade").forEach(el => el.classList.remove("slide-r", "slide-l", "soft-pop", "grid-fade"));
+      document.querySelectorAll(".slide-r, .slide-l, .soft-pop, .cal-slide-next, .cal-slide-prev").forEach(el => el.classList.remove("slide-r", "slide-l", "soft-pop", "cal-slide-next", "cal-slide-prev"));
       Object.entries(VIEWS).forEach(([k, id]) => document.getElementById(id).classList.toggle("hidden", k !== tab));
       if (window.scrollY > 0) window.scrollTo(0, 0);
       renderActiveTab();
@@ -2563,21 +2601,39 @@
       return (t.elapsedBefore || 0) + (t.running && t.startedAt ? Math.max(0, Math.floor((Date.now() - t.startedAt) / 1000)) : 0);
     }
 
-    // Tihi 1-sekundni WAV (0 amplitude) za održavanje u pozadini + Lockscreen Media kartica
-    let bgAudioEl = null, bgLastNotifKey = "";
+    // Tihi 60-sekundni WAV za održavanje u pozadini + Lockscreen Media kartica + Web Worker ticker
+    let bgAudioEl = null, bgLastNotifKey = "", bgNotifBusy = false, bgLastPosSync = 0, bgLastPosStateKey = "";
+    let bgWorker = null;
+
+    function syncBgTicker(shouldRun) {
+      if (shouldRun && !bgWorker) {
+        try {
+          const blob = new Blob([`let t=setInterval(()=>postMessage(1),1000);`], { type: "application/javascript" });
+          bgWorker = new Worker(URL.createObjectURL(blob));
+          bgWorker.onmessage = () => {
+            if (document.hidden && data.timer.running) updateTimerUI();
+          };
+        } catch (e) { bgWorker = null; }
+      } else if (!shouldRun && bgWorker) {
+        bgWorker.terminate();
+        bgWorker = null;
+      }
+    }
+
     function getSilentAudio() {
       if (bgAudioEl) return bgAudioEl;
-      const buf = new ArrayBuffer(44 + 8000);
+      const samples = 8000 * 60;
+      const buf = new ArrayBuffer(44 + samples);
       const v = new DataView(buf);
       const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-      wr(0, "RIFF"); v.setUint32(4, 36 + 8000, true); wr(8, "WAVE");
+      wr(0, "RIFF"); v.setUint32(4, 36 + samples, true); wr(8, "WAVE");
       wr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
       v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
-      wr(36, "data"); v.setUint32(40, 8000, true);
-      for (let i = 44; i < 44 + 8000; i++) v.setUint8(i, 128);
+      wr(36, "data"); v.setUint32(40, samples, true);
+      for (let i = 44; i < 44 + samples; i++) v.setUint8(i, (i & 1) ? 128 : 129);
       bgAudioEl = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
       bgAudioEl.loop = true;
-      bgAudioEl.volume = 1.0;
+      bgAudioEl.volume = 0.01;
       return bgAudioEl;
     }
 
@@ -2588,6 +2644,8 @@
       const spec = getPomoSpec(t.mode);
       const isPomo = t.mode !== "stopwatch";
       const targetSec = isPomo ? (t.phase === "break" ? spec.brk : spec.focus) : 0;
+
+      syncBgTicker(!!t.running);
 
       // 1. MediaSession Lockscreen kartica
       if (cfg.lockscreenTimer && "mediaSession" in navigator) {
@@ -2605,40 +2663,50 @@
           }
 
           if (t.running || elapsed > 0) {
+            const stateKey = `${t.running?1:0}_${t.mode}_${t.phase}_${sub?.id||""}`;
             const title = (isPomo && t.phase === "break")
               ? `Pauza (${Math.round(spec.brk / 60)} min)`
               : `${sub ? sub.name : "Fokus"} • ${spec.label}`;
-            navigator.mediaSession.metadata = new MediaMetadata({
-              title,
-              artist: "Studija • Fokus OS",
-              album: t.running ? "U toku" : "Pauzirano",
-              artwork: [{ src: "studija-icon.svg", sizes: "512x512", type: "image/svg+xml" }]
-            });
-            if ("setPositionState" in navigator.mediaSession) {
-              const dur = isPomo ? Math.max(1, targetSec) : Math.max(3600, Math.ceil((elapsed + 1) / 3600) * 3600);
+
+            if (stateKey !== bgLastPosStateKey || userGesture) {
+              navigator.mediaSession.metadata = new MediaMetadata({
+                title,
+                artist: "Studija • Fokus OS",
+                album: t.running ? "U toku" : "Pauzirano",
+                artwork: [{ src: "studija-icon.svg", sizes: "512x512", type: "image/svg+xml" }]
+              });
+              navigator.mediaSession.setActionHandler("play", () => {
+                if (!data.timer.running) document.getElementById("btnPlayPause").click();
+              });
+              navigator.mediaSession.setActionHandler("pause", () => {
+                if (data.timer.running) document.getElementById("btnPlayPause").click();
+              });
+            }
+
+            if ("setPositionState" in navigator.mediaSession && (stateKey !== bgLastPosStateKey || userGesture || Date.now() - bgLastPosSync >= 20000)) {
+              bgLastPosStateKey = stateKey;
+              bgLastPosSync = Date.now();
+              const dur = isPomo ? Math.max(1, targetSec) : Math.max(3600, Math.ceil((elapsed + 60) / 3600) * 3600);
               const pos = Math.min(dur, Math.max(0, elapsed));
               navigator.mediaSession.setPositionState({ duration: dur, playbackRate: t.running ? 1 : 0, position: pos });
             }
-            navigator.mediaSession.setActionHandler("play", () => {
-              if (!data.timer.running) document.getElementById("btnPlayPause").click();
-            });
-            navigator.mediaSession.setActionHandler("pause", () => {
-              if (data.timer.running) document.getElementById("btnPlayPause").click();
-            });
+          } else {
+            bgLastPosStateKey = "";
           }
         } catch (e) {}
       } else if (bgAudioEl) {
         bgAudioEl.pause();
+        bgLastPosStateKey = "";
         if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none";
       }
 
-      // 2. Tiha Status Bar notifikacija sa vremenom i dugmetom Pauza / Nastavi
+      // 2. Tiha Status Bar notifikacija sa vremenom (ažuriranje svake 1s bez preklapanja)
       if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
-        const bucket = Math.floor(elapsed / 15);
         const active = t.running || elapsed > 0;
-        const key = active ? `${t.running?1:0}_${t.mode}_${t.phase}_${sub?.id||""}_${bucket}` : "";
-        if (key !== bgLastNotifKey) {
+        const key = active ? `${t.running?1:0}_${t.mode}_${t.phase}_${sub?.id||""}_${elapsed}` : "";
+        if (key !== bgLastNotifKey && !bgNotifBusy) {
           bgLastNotifKey = key;
+          bgNotifBusy = true;
           navigator.serviceWorker.ready.then(reg => {
             if (active) {
               const subName = sub ? sub.name : "Fokus";
@@ -2658,18 +2726,18 @@
                 nTitle = `${iconSt} ${fc.hm}${fc.sec} • ${subName}`;
                 nBody = t.running ? `Od ${new Date(startMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Pauzirano";
               }
-              reg.showNotification(nTitle, {
+              return reg.showNotification(nTitle, {
                 body: nBody,
                 tag: "studija-active",
                 icon: "studija-icon.svg",
                 silent: true,
                 renotify: false,
                 actions: [{ action: "toggle", title: t.running ? "⏸ Pauziraj" : "▶ Nastavi" }]
-              }).catch(() => {});
+              });
             } else {
-              reg.getNotifications({ tag: "studija-active" }).then(list => list.forEach(n => n.close())).catch(() => {});
+              return reg.getNotifications({ tag: "studija-active" }).then(list => Promise.all(list.map(n => n.close())));
             }
-          }).catch(() => {});
+          }).catch(() => {}).finally(() => { bgNotifBusy = false; });
         }
       }
     }
@@ -2802,7 +2870,9 @@
         if (lim > 0 && getTimerElapsed() >= lim) t.elapsedBefore = 0;
         t.startedAt = Date.now(); t.running = true;
         if ("Notification" in window && Notification.permission === "default") {
-          Notification.requestPermission().catch(() => {});
+          Notification.requestPermission().then(perm => {
+            if (perm === "granted") { bgLastNotifKey = ""; syncBackgroundTimer(false); }
+          }).catch(() => {});
         }
       }
       saveData(); updateTimerUI(); syncWakeLock(); syncBackgroundTimer(true);
@@ -3134,8 +3204,9 @@
         const [yy, mm, dd] = el.dataset.calday.split("-").map(Number);
         openDayModal(yy, mm, dd);
       }));
-      grid.querySelectorAll("[data-wktog], #calWkHead").forEach(el => el.addEventListener("click", () => {
-        tapVib(); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg(); renderCalendar();
+     grid.querySelectorAll("[data-wktog], #calWkHead").forEach(el => el.addEventListener("click", () => {
+        tapVib(); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg();
+        smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "pop", renderCalendar);
       }));
 
       document.getElementById("calMonthTotal").textContent = fmtHM(monthTot);
@@ -3195,11 +3266,26 @@
       }
     }
 
-    document.getElementById("calPrevBtn").addEventListener("click", () => { tapVib(); calOffset--; smoothResize(document.querySelector(".cal-card"), renderCalendar); animEl(document.getElementById("calGrid"), "grid-fade"); animEl(document.getElementById("calExtrasWrap"), "grid-fade"); });
-    document.getElementById("calNextBtn").addEventListener("click", () => { tapVib(); calOffset++; smoothResize(document.querySelector(".cal-card"), renderCalendar); animEl(document.getElementById("calGrid"), "grid-fade"); animEl(document.getElementById("calExtrasWrap"), "grid-fade"); });
-    document.getElementById("calTitleWrap").addEventListener("click", () => { if (calOffset === 0) return; tapVib(); calOffset = 0; smoothResize(document.querySelector(".cal-card"), renderCalendar); animEl(document.getElementById("calGrid"), "grid-fade"); animEl(document.getElementById("calExtrasWrap"), "grid-fade"); });
+    document.getElementById("calPrevBtn").addEventListener("click", () => {
+      tapVib(5); calOffset--;
+      smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "prev", renderCalendar);
+      animEl(document.getElementById("calTitleWrap"), "title-slide-prev");
+    });
+    document.getElementById("calNextBtn").addEventListener("click", () => {
+      tapVib(5); calOffset++;
+      smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "next", renderCalendar);
+      animEl(document.getElementById("calTitleWrap"), "title-slide-next");
+    });
+    document.getElementById("calTitleWrap").addEventListener("click", () => {
+      if (calOffset === 0) return;
+      const dir = calOffset > 0 ? "prev" : "next";
+      tapVib(6); calOffset = 0;
+      smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), dir, renderCalendar);
+      animEl(document.getElementById("calTitleWrap"), `title-slide-${dir}`);
+    });
     document.getElementById("calToggleWeeksBtn").addEventListener("click", () => {
-      tapVib(); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg(); smoothResize(document.querySelector(".cal-card"), renderCalendar); animEl(document.getElementById("calGrid"), "grid-fade");
+      tapVib(5); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg();
+      smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "pop", renderCalendar);
     });
 
     function openDayModal(y, m, d) {
@@ -3722,6 +3808,8 @@
             const item = data.coursework.find(x => x.id === b.dataset.cwfocus);
             if (!item) return;
             data.timer.subjectId = subId;
+            data.timer.phase = "focus";
+            data.timer.elapsedBefore = 0;
             data.timer.pendingNote = item.title;
             data.timer.startedAt = Date.now();
             data.timer.running = true;
@@ -4171,12 +4259,19 @@
       hmMode = hmMode === "monthly" ? "yearly" : "monthly";
       hmOffset = 0;
       e.target.textContent = hmMode === "monthly" ? "Godina" : "Mjesec";
-      tapVib(6); smoothResize(document.querySelector(".heat-card"), renderStats);
-      animEl(document.getElementById("hmGrid"), "grid-fade");
-      animEl(document.getElementById("hmStatsStrip"), "grid-fade");
+      tapVib(6);
+      smoothMorph(document.querySelector(".heat-card"), document.getElementById("hmGrid"), "pop", renderStats);
     });
-    document.getElementById("hmPrev").addEventListener("click", () => { tapVib(5); hmOffset--; smoothResize(document.querySelector(".heat-card"), renderStats); animEl(document.getElementById("hmGrid"), "grid-fade"); animEl(document.getElementById("hmStatsStrip"), "grid-fade"); });
-    document.getElementById("hmNext").addEventListener("click", () => { tapVib(5); hmOffset++; smoothResize(document.querySelector(".heat-card"), renderStats); animEl(document.getElementById("hmGrid"), "grid-fade"); animEl(document.getElementById("hmStatsStrip"), "grid-fade"); });
+    document.getElementById("hmPrev").addEventListener("click", () => {
+      tapVib(5); hmOffset--;
+      smoothMorph(document.querySelector(".heat-card"), document.getElementById("hmGrid"), "prev", renderStats);
+      animEl(document.getElementById("hmTitle"), "title-slide-prev");
+    });
+    document.getElementById("hmNext").addEventListener("click", () => {
+      tapVib(5); hmOffset++;
+      smoothMorph(document.querySelector(".heat-card"), document.getElementById("hmGrid"), "next", renderStats);
+      animEl(document.getElementById("hmTitle"), "title-slide-next");
+    });
     document.getElementById("ghostPrev").addEventListener("click", () => { if (ghostDays < 14) { tapVib(5); ghostDays++; renderStats(); animEl(document.getElementById("anGhostBox"), "slide-l"); } });
     document.getElementById("ghostNext").addEventListener("click", () => { if (ghostDays > 1) { tapVib(5); ghostDays--; renderStats(); animEl(document.getElementById("anGhostBox"), "slide-r"); } });
 
@@ -4319,12 +4414,19 @@
           const item = data.tasks.find(x => x.id === b.dataset.tfocus);
           if (!item || !item.subjectId) return;
           data.timer.subjectId = item.subjectId;
+          data.timer.phase = "focus";
+          data.timer.elapsedBefore = 0;
           data.timer.pendingNote = item.title;
           data.timer.startedAt = Date.now();
           data.timer.running = true;
           saveData(); syncWakeLock(); syncBackgroundTimer(true);
           switchTab("focus");
           showToast(`▶ Fokus: ${item.title}`);
+        }));
+        box.querySelectorAll("[data-tdel]").forEach(b => b.addEventListener("click", e => {
+          e.stopPropagation();
+          data.tasks = data.tasks.filter(x => x.id !== b.dataset.tdel);
+          saveData(); tapVib(8); showToast("Zadatak obrisan"); renderTasks();
         }));
       }
 
@@ -4705,6 +4807,7 @@
     document.getElementById("lockscreenToggle").addEventListener("change", e => { cfg.lockscreenTimer = e.target.checked; saveCfg(); syncBackgroundTimer(false); });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
+        bgLastNotifKey = "";
         updateTimerUI();
         if (activeTab === "focus") renderFocus();
       }
@@ -4842,7 +4945,7 @@
     renderSemSelect();
     renderActiveTab();
     syncDevHud();
-    setInterval(() => { if (activeTab === "focus" || data.timer.running) updateTimerUI(); }, 1000);
+    setInterval(() => { if ((!bgWorker || !document.hidden) && (activeTab === "focus" || data.timer.running)) updateTimerUI(); }, 1000);
 
     (async function initPersistence() {
       try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch (e) {}
