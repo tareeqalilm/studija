@@ -478,6 +478,8 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     }
     .row:last-child { border-bottom: none; }
+    .row, .cw-row { transition: background 0.14s ease, transform 0.12s var(--ease); }
+    .row[style*="cursor:pointer"]:active, .cw-row:active { background: var(--surface-sub); transform: scale(0.988); }
     .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
     .sub-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
     .row-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1086,7 +1088,7 @@
       <div class="glass hero" id="heroCard">
         <div class="hero-head" id="heroSubBadge" role="button" tabindex="0">
           <span class="hero-sub-left" id="heroSubLeft"><span>Izaberi predmet</span></span>
-          <span class="hero-sub-act" id="heroSubAct">Promijeni &#8964;</span>
+          <span class="hero-sub-act" id="heroSubAct">Promijeni <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </div>
         <div class="clock" id="timerClock">00:00:00</div>
         <div class="pomo-track" id="pomoTrack"><div class="pomo-fill" id="pomoFill"></div></div>
@@ -1105,9 +1107,9 @@
       </div>
 
       <div class="timer-actions">
-        <button type="button" class="t-act-btn primary" id="btnPlayPause">▶ Pokreni</button>
-        <button type="button" class="t-act-btn save" id="btnSaveSession" disabled>✓ Sačuvaj</button>
-        <button type="button" class="t-act-btn" id="btnResetTimer" disabled>↺ Reset</button>
+        <button type="button" class="t-act-btn primary" id="btnPlayPause"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>Pokreni</button>
+        <button type="button" class="t-act-btn save" id="btnSaveSession" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sačuvaj</button>
+        <button type="button" class="t-act-btn" id="btnResetTimer" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reset</button>
       </div>
 
       <div class="sec-head" style="margin-top:12px;"><span>Današnje sesije</span><span class="sec-meta" id="todaySessCount">0 sesija</span></div>
@@ -2349,6 +2351,12 @@
       const sub = getSubById(t.subjectId) || subs[0];
       if (sub && t.subjectId !== sub.id) t.subjectId = sub.id;
 
+      const icoPlay = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+      const icoPause = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+      const icoCheck = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+      const icoSkip = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="5" width="2.5" height="14" rx="1"/></svg>`;
+      const icoChev = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+
       const subLeft = document.getElementById("heroSubLeft");
       const subAct = document.getElementById("heroSubAct");
       if (isPomo && t.phase === "break") {
@@ -2356,19 +2364,19 @@
         subAct.textContent = t.running ? "U toku" : "Pauza";
       } else if (!data.semesters.length || !subs.length) {
         subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
-        subAct.textContent = "Postavi ›";
+        subAct.innerHTML = `Postavi ${icoChev}`;
       } else {
-        subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};"></span><span>${escapeHtml(sub.name)}</span>`;
-        subAct.innerHTML = t.running ? "Fokus ●" : "Promijeni &#8964;";
+        subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}</span>`;
+        subAct.innerHTML = t.running ? `<span style="color:var(--accent-light);">●</span> Fokus` : `Promijeni ${icoChev}`;
       }
 
-      document.getElementById("btnPlayPause").innerHTML = t.running ? "⏸ Pauza" : (getTimerElapsed() > 0 ? "▶ Nastavi" : "▶ Pokreni");
+      document.getElementById("btnPlayPause").innerHTML = t.running ? `${icoPause}Pauza` : (getTimerElapsed() > 0 ? `${icoPlay}Nastavi` : `${icoPlay}Pokreni`);
       const saveBtn = document.getElementById("btnSaveSession");
       if (isPomo && t.phase === "break") {
-        saveBtn.textContent = "⏭ Preskoči";
+        saveBtn.innerHTML = `${icoSkip}Preskoči`;
         saveBtn.disabled = false;
       } else {
-        saveBtn.textContent = "✓ Sačuvaj";
+        saveBtn.innerHTML = `${icoCheck}Sačuvaj`;
         saveBtn.disabled = !(getTimerElapsed() >= 5);
       }
       document.getElementById("btnResetTimer").disabled = !t.running && getTimerElapsed() === 0;
@@ -3264,18 +3272,19 @@
 
         const svg = document.getElementById("stDonutSvg"), leg = document.getElementById("stDonutLegend");
         if (!slices.length) {
-          svg.innerHTML = `<circle cx="50" cy="50" r="38" fill="none" stroke="var(--line)" stroke-width="12"/>`;
+          svg.innerHTML = `<circle cx="50" cy="50" r="38" fill="none" stroke="var(--line)" stroke-width="12"/><text x="50" y="53" text-anchor="middle" fill="var(--muted)" font-size="12" font-weight="700">0h</text>`;
           leg.innerHTML = `<div class="empty-msg" style="padding:8px;">Nema zabilježenih sati u semestru.</div>`;
         } else {
           let offset = 0;
           const circ = 2 * Math.PI * 38;
+          const centerBig = totSec >= 3600 ? `${(totSec / 3600).toFixed(1)}h` : `${Math.round(totSec / 60)}m`;
           svg.innerHTML = `<g transform="rotate(-90 50 50)">` + slices.map(sl => {
             const frac = sl.sec / totSec;
             const dash = `${(frac * circ).toFixed(2)} ${circ.toFixed(2)}`;
             const el = `<circle cx="50" cy="50" r="38" fill="none" stroke="${sl.color}" stroke-width="13" stroke-dasharray="${dash}" stroke-dashoffset="${(-offset * circ).toFixed(2)}"/>`;
             offset += frac;
             return el;
-          }).join("") + `</g>`;
+          }).join("") + `</g><text x="50" y="51" text-anchor="middle" fill="var(--text-strong)" font-family="'Barlow Condensed',sans-serif" font-size="18" font-weight="600">${centerBig}</text><text x="50" y="63" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-weight="600">ukupno</text>`;
           leg.innerHTML = slices.map(sl => `<div class="dl-row"><span class="dl-left"><span class="sub-dot" style="background:${sl.color}"></span><span class="dl-name">${escapeHtml(sl.name)}</span></span><span class="dl-val">${Math.round((sl.sec/totSec)*100)}% • ${fmtHM(sl.sec)}</span></div>`).join("");
         }
 
