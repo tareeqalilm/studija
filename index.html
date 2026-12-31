@@ -1026,6 +1026,28 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
     }
     .focus-plan-teaser:active { transform: scale(0.985); }
+    .goal-bar-wrap {
+      width: 100%; height: 4px; border-radius: 99px; background: var(--line);
+      margin-top: 10px; overflow: hidden;
+    }
+    .goal-bar-fill {
+      height: 100%; width: 0%; border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      transition: width 0.5s var(--ease);
+    }
+    .goal-bar-fill.gold { background: linear-gradient(90deg, #f59e0b, #fde68a); }
+    .cw-toolbar .g-toggle { padding: 4px 8.5px; font-size: 10.8px; }
+    .notes-search {
+      width: 100%; background: var(--glass); color: var(--text); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px 12px; font-size: 13px; outline: none; margin-bottom: 10px;
+    }
+    .notes-search::placeholder { color: var(--muted); }
+    .todo-arch-btn {
+      width: 100%; margin-top: 10px; padding: 9px 12px; border-radius: 15px;
+      border: 1px dashed var(--border); background: var(--surface-sub); color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .todo-arch-btn:active { opacity: 0.75; }
   </style>
 </head>
 <body>
@@ -1073,10 +1095,11 @@
             <div class="st-val" id="focusTodayVal">0h 00m</div>
           </div>
           <div class="st-col right">
-            <div class="st-lbl" id="focusRecLbl">Dnevni rekord</div>
+            <div class="st-lbl" id="focusRecLbl">Cilj dana</div>
             <div class="st-val gold" id="focusRecVal">0h 00m</div>
           </div>
         </div>
+        <div class="goal-bar-wrap"><div class="goal-bar-fill" id="focusGoalFill"></div></div>
       </div>
 
       <div class="timer-actions">
@@ -1210,7 +1233,8 @@
 
       <!-- BILJEŠKE -->
       <div id="subNotes" class="gsub hidden">
-        <button type="button" class="gps-btn" id="openAddNoteBtn" style="margin:0 0 12px;padding:10px;">+ Nova bilješka za predmet</button>
+        <button type="button" class="gps-btn" id="openAddNoteBtn" style="margin:0 0 10px;padding:10px;">+ Nova bilješka za predmet</button>
+        <input type="search" class="notes-search hidden" id="notesSearchIn" placeholder="Pretraži bilješke predmeta..." autocomplete="off" />
         <div id="notesListBox"></div>
       </div>
     </div>
@@ -1333,6 +1357,7 @@
 
         <div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px;" id="todoHelperBar"></div>
         <div class="glass list-card" id="todoListBox"></div>
+        <div id="todoArchiveWrap"></div>
       </div>
 
       <!-- RASPORED & RUTINA -->
@@ -1495,15 +1520,20 @@
         <label class="switch"><input type="checkbox" id="amoledToggle" /><span class="slider"></span></label>
       </div>
 
-      <div class="sec-title">Trajanje Pomodora (min)</div>
+      <div class="sec-title">Tajmer i Dnevni cilj</div>
       <div class="field">
-        <label>Pomodoro (Fokus / Pauza)</label>
+        <label>Pomodoro (Fokus / Pauza min)</label>
         <span style="display:flex;gap:6px;"><input type="number" id="pomoFocusIn" min="5" max="180" style="width:58px;text-align:center;" /><input type="number" id="pomoBreakIn" min="1" max="60" style="width:58px;text-align:center;" /></span>
       </div>
       <div class="field">
-        <label>Duboki (Fokus / Pauza)</label>
+        <label>Duboki (Fokus / Pauza min)</label>
         <span style="display:flex;gap:6px;"><input type="number" id="deepFocusIn" min="5" max="240" style="width:58px;text-align:center;" /><input type="number" id="deepBreakIn" min="1" max="60" style="width:58px;text-align:center;" /></span>
       </div>
+      <div class="field">
+        <label for="dailyGoalIn">Bazni dnevni cilj (min)</label>
+        <input type="number" id="dailyGoalIn" min="15" max="720" style="width:76px;text-align:center;" />
+      </div>
+      <div class="sheet-note" style="margin-top:-2px;">Svaki dan u sedmici automatski postavlja rekord tog istog dana iz zadnje 4 sedmice (stariji od 4 sed. se mijenjaju novim). Bazni cilj važi ako nema rekorda.</div>
 
       <div class="sec-title">Semestri i Predmeti</div>
       <div class="s-step" id="setSemBox"></div>
@@ -1549,6 +1579,7 @@
       pomoBreak: 5,
       deepFocus: 50,
       deepBreak: 10,
+      dailyGoalMin: 120,
       devHud: false
     };
 
@@ -1572,7 +1603,8 @@
           running: false,
           startedAt: null,
           elapsedBefore: 0,
-          subjectId: ""
+          subjectId: "",
+          pendingNote: ""
         }
       };
     }
@@ -1902,6 +1934,32 @@
       return { streak, deep };
     }
 
+    function getWeekdayGoalInfo(semSubIds = null) {
+      const now = new Date();
+      const targetDow = now.getDay();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      const winStart = todayMid - 28 * 86400000;
+      const byDay = {};
+      data.sessions.forEach(s => {
+        if (semSubIds && !semSubIds.has(s.subjectId)) return;
+        if (s.timestamp >= winStart && s.timestamp < todayMid) {
+          const dt = new Date(s.timestamp);
+          if (dt.getDay() === targetDow) {
+            const k = toDateKey(dt);
+            byDay[k] = (byDay[k] || 0) + s.durationSec;
+          }
+        }
+      });
+      const best4w = Math.max(0, ...Object.values(byDay));
+      const dayShorts = ["ned.", "pon.", "uto.", "sri.", "čet.", "pet.", "sub."];
+      const baseSec = (Number(cfg.dailyGoalMin) || 120) * 60;
+      return {
+        targetSec: best4w > 0 ? best4w : baseSec,
+        isRecordGoal: best4w > 0,
+        dayShort: dayShorts[targetDow]
+      };
+    }
+
     function addSessionToHours(hrsArr, startTs, durationSec) {
       let rem = Math.max(0, Math.round(durationSec));
       let cur = startTs;
@@ -1967,10 +2025,11 @@
     }
     document.querySelectorAll(".dock-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
-    function setupSubTabs(barId, pillId, attr, orderArr, panelsMap, getCur, setCur, onSwitch) {
+    function setupSubTabs(barId, pillId, attr, orderArr, panelsMap, getCur, setCur, onSwitch, onBefore) {
       const bar = document.getElementById(barId), pill = document.getElementById(pillId);
       const go = next => {
         if (!next || next === getCur()) return;
+        if (onBefore && onBefore(next) === false) return;
         const oldI = orderArr.indexOf(getCur()), newI = orderArr.indexOf(next);
         const dirCls = newI > oldI ? "dir-right" : "dir-left";
         const animCls = newI > oldI ? "anim-right" : "anim-left";
@@ -2221,7 +2280,7 @@
 
       if (isPomo && t.running && elapsed >= targetSec) {
         t.running = false; t.startedAt = null; t.elapsedBefore = targetSec;
-        saveData(); playChime(); tapVib(35); syncWakeLock();
+        saveData(); playChime(); tapVib(35); syncWakeLock(); syncBackgroundTimer(false);
         if ("Notification" in window && Notification.permission === "granted") {
           const msg = t.phase === "focus" ? `${spec.label} završen — vrijeme je da sačuvaš sesiju!` : "Pauza završena — spreman za novi fokus blok!";
           navigator.serviceWorker?.ready.then(reg => reg.showNotification("Studija • Fokus OS", { body: msg, icon: "studija-icon.svg" })).catch(() => {});
@@ -2297,19 +2356,18 @@
     const goFocusSub = setupSubTabs("focusModeTabs", "focusSubPill", "data-fmode", FOCUS_MODES_ORD, null, () => data.timer.mode, (nextMode) => {
       const hero = document.getElementById("heroCard");
       const oldI = FOCUS_MODES_ORD.indexOf(data.timer.mode), newI = FOCUS_MODES_ORD.indexOf(nextMode);
-      if (data.timer.running) { data.timer.elapsedBefore = getTimerElapsed(); data.timer.running = false; data.timer.startedAt = null; }
       data.timer.mode = nextMode; data.timer.phase = "focus"; data.timer.elapsedBefore = 0;
       saveData(); updateTimerUI(); syncBackgroundTimer(false);
       hero.classList.remove("slide-r", "slide-l");
       void hero.offsetWidth;
       hero.classList.add(newI >= oldI ? "slide-r" : "slide-l");
-    });
-    enableSwipe("focusView", FOCUS_MODES_ORD, () => data.timer.mode, (nextMode) => {
+    }, null, () => {
       if (data.timer.running || getTimerElapsed() >= 5) {
-        return showToast("Zaustavi ili sačuvaj tajmer prije promjene moda");
+        showToast("Zaustavi ili sačuvaj tajmer prije promjene moda");
+        return false;
       }
-      goFocusSub(nextMode);
     });
+    enableSwipe("focusView", FOCUS_MODES_ORD, () => data.timer.mode, goFocusSub);
 
     document.getElementById("btnPlayPause").addEventListener("click", () => {
       if (!getSemSubjects().length) return promptFirstSetup();
@@ -2360,7 +2418,7 @@
       if (!subs.some(s => s.id === data.timer.subjectId)) data.timer.subjectId = subs[0].id;
 
       document.getElementById("saveSessSummary").innerHTML = `Trajanje sesije: <strong>${fmtHM(pendingSaveSecs)} (${pendingSaveSecs % 60}s)</strong> — odaberi predmet:`;
-      document.getElementById("saveSessNote").value = "";
+      document.getElementById("saveSessNote").value = data.timer.pendingNote || "";
       const grid = document.getElementById("saveSubGrid");
       grid.innerHTML = subs.map(s => `<button type="button" class="sub-pick-btn ${data.timer.subjectId===s.id?"active":""}" data-selsub="${s.id}"><span class="sub-dot" style="background:${s.color}"></span><span>${escapeHtml(s.name)}</span></button>`).join("");
       grid.querySelectorAll("[data-selsub]").forEach(b => b.addEventListener("click", () => {
@@ -2372,8 +2430,8 @@
 
     document.getElementById("btnSaveSession").addEventListener("click", () => {
       if (data.timer.mode !== "stopwatch" && data.timer.phase === "break") {
-        data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus";
-        saveData(); updateTimerUI(); showToast("Pauza preskočena");
+        data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus"; data.timer.pendingNote = "";
+        saveData(); updateTimerUI(); syncWakeLock(); syncBackgroundTimer(false); showToast("Pauza preskočena");
         return;
       }
       openSaveSessionModal(null, false);
@@ -2389,7 +2447,7 @@
         timestamp: Math.max(0, now - pendingSaveSecs * 1000),
         note: document.getElementById("saveSessNote").value.trim()
       });
-      data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0;
+      data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.pendingNote = "";
       if (pendingSwitchToBreak && data.timer.mode !== "stopwatch") {
         data.timer.phase = "break"; data.timer.startedAt = Date.now(); data.timer.running = true;
       } else {
@@ -2472,10 +2530,18 @@
       const dMap = getDailyTotalsMap(subSet);
       const todayKey = toDateKey(new Date());
       const todaySec = dMap[todayKey] || 0;
-      const recSec = Math.max(todaySec, ...Object.values(dMap), 0);
+      const goalInfo = getWeekdayGoalInfo(subSet);
+      const goalHit = todaySec >= goalInfo.targetSec && todaySec > 0;
+      const goalPct = goalInfo.targetSec > 0 ? Math.min(100, Math.round((todaySec / goalInfo.targetSec) * 100)) : 0;
 
       document.getElementById("focusTodayVal").textContent = fmtHM(todaySec);
-      document.getElementById("focusRecVal").textContent = fmtHM(recSec);
+      document.getElementById("focusRecLbl").textContent = goalInfo.isRecordGoal ? `Rekord ${goalInfo.dayShort} (4s)` : "Dnevni cilj";
+      document.getElementById("focusRecVal").textContent = goalHit ? `🏆 ${fmtHM(todaySec)}` : fmtHM(goalInfo.targetSec);
+      const gFill = document.getElementById("focusGoalFill");
+      if (gFill) {
+        gFill.style.width = `${goalPct}%`;
+        gFill.classList.toggle("gold", goalHit);
+      }
 
       const now = new Date(), dow = (now.getDay() + 6) % 7;
       const mon = new Date(now); mon.setHours(0,0,0,0); mon.setDate(now.getDate() - dow);
@@ -2934,6 +3000,7 @@
                 <div class="cw-ttl">${escapeHtml(it.title)} ${it.isCurrent ? '<span style="color:var(--gold);font-size:10.5px;">• U toku</span>' : ''}</div>
                 ${(it.notes || linkedDl) ? `<div class="cw-note">${linkedDl?`📌 ${escapeHtml(linkedDl.title)}${it.notes?" • ":""}`:""}${escapeHtml(it.notes||"")}</div>` : ""}
               </div>
+              ${it.isCurrent && !it.completed ? `<button type="button" class="todo-play" data-cwfocus="${it.id}" title="Fokusiraj na ovu temu" style="width:24px;height:24px;font-size:10px;">▶</button>` : ""}
               <button type="button" class="mini-del" data-cwedit="${it.id}" title="Uredi" style="font-size:12px;">✎</button>
               <button type="button" class="mini-del" data-cwpin="${it.id}" title="U toku" style="font-size:12px;">★</button>
               <button type="button" class="mini-del" data-cwdiv="${it.id}" title="Parcijala" style="font-size:11px;">―</button>
@@ -2949,6 +3016,20 @@
             item.completed = !item.completed; saveData();
             if (item.completed) { tapVib(12); showNurCelebrate(null, r); }
             renderSubjects();
+          }));
+          card.querySelectorAll("[data-cwfocus]").forEach(b => b.addEventListener("click", e => {
+            e.stopPropagation();
+            if (data.timer.running || getTimerElapsed() >= 5) {
+              return showToast("Zaustavi ili sačuvaj trenutni tajmer prvo");
+            }
+            const item = data.coursework.find(x => x.id === b.dataset.cwfocus);
+            if (!item) return;
+            data.timer.subjectId = subId;
+            data.timer.pendingNote = item.title;
+            data.timer.startedAt = Date.now();
+            data.timer.running = true;
+            saveData(); syncWakeLock(); syncBackgroundTimer(true);
+            switchTab("focus"); showToast(`▶ Fokus: ${item.title}`);
           }));
           card.querySelectorAll("[data-cwedit]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openCwModal(b.dataset.cwedit); }));
           card.querySelectorAll("[data-cwpin]").forEach(b => b.addEventListener("click", e => {
@@ -3046,7 +3127,11 @@
           saveData(); renderSubjects();
         }));
       } else {
-        const notes = data.notes.filter(n => n.subjectId === subId).slice().reverse();
+        const allNotes = data.notes.filter(n => n.subjectId === subId).slice().reverse();
+        const nSearchEl = document.getElementById("notesSearchIn");
+        nSearchEl.classList.toggle("hidden", allNotes.length < 3);
+        const q = (nSearchEl.value || "").trim().toLowerCase();
+        const notes = q ? allNotes.filter(n => (n.title + " " + n.text).toLowerCase().includes(q)) : allNotes;
         const box = document.getElementById("notesListBox");
         box.innerHTML = notes.length ? `<div class="glass list-card">` + notes.map(n => `
           <div class="row" data-opennote="${n.id}" style="cursor:pointer;">
@@ -3094,6 +3179,7 @@
     });
     document.getElementById("cwAddItemBtn").addEventListener("click", () => openCwModal(null));
     document.getElementById("openAddDlBtn").addEventListener("click", () => openDeadlineModal(null));
+    document.getElementById("notesSearchIn").addEventListener("input", () => renderSubjects());
     document.getElementById("openAddNoteBtn").addEventListener("click", () => {
       if (!data.activeSubId) return promptFirstSetup();
       const note = { id: "nt_" + Date.now(), subjectId: data.activeSubId, title: "Nova bilješka", text: "", updatedAt: Date.now() };
@@ -3312,7 +3398,7 @@
     document.getElementById("ghostNext").addEventListener("click", () => { if (ghostDays > 1) { ghostDays--; renderStats(); } });
 
     // === 5. PLAN ZADATAKA (DANAS / SUTRA) & RASPORED ===
-    let activePlanSub = "tasks";
+    let activePlanSub = "tasks", showTodoArch = false;
     let todoDayMode = (new Date().getHours() >= 18) ? "tomorrow" : "today";
     let activeDow = Math.min(5, Math.max(1, new Date().getDay() || 1));
 
@@ -3393,6 +3479,7 @@
               ${sub ? `<div class="row-sub" style="display:flex;align-items:center;gap:5px;margin-top:2px;"><span class="sub-dot" style="width:6px;height:6px;background:${sub.color}"></span>${escapeHtml(sub.name)}</div>` : ""}
             </div>
             ${!t.done && sub ? `<button type="button" class="todo-play" data-tfocus="${t.id}" title="Fokusiraj na ovaj zadatak">▶</button>` : ""}
+            <button type="button" class="mini-del" data-tedit="${t.id}" title="Uredi" style="font-size:12px;">✎</button>
             <button type="button" class="mini-del" data-tdel="${t.id}" title="Obriši">&times;</button>
           </div>`;
         }).join("");
@@ -3414,25 +3501,66 @@
           }
           renderTasks();
         }));
+        box.querySelectorAll("[data-tedit]").forEach(b => b.addEventListener("click", e => {
+          e.stopPropagation();
+          const item = data.tasks.find(x => x.id === b.dataset.tedit);
+          if (!item) return;
+          const subsE = getSemSubjects();
+          const todK2 = getDayKeyOffset(0), tomK2 = getDayKeyOffset(1);
+          document.getElementById("formModalTitle").textContent = "Uredi zadatak";
+          document.getElementById("formModalBody").innerHTML = `
+            <div class="field"><label>Zadatak</label><input type="text" id="fTkTtl" value="${escapeHtml(item.title)}" style="width:190px;" /></div>
+            <div class="field"><label>Dan</label><select id="fTkDay"><option value="${todK2}" ${item.dateKey===todK2?"selected":""}>Danas</option><option value="${tomK2}" ${item.dateKey===tomK2?"selected":""}>Za sutra</option></select></div>
+            <div class="field"><label>Predmet</label><select id="fTkSub"><option value="">Opće</option>${subsE.map(s=>`<option value="${s.id}" ${item.subjectId===s.id?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+            <button type="button" class="gps-btn" id="fTkSave">Sačuvaj izmjene</button>`;
+          document.getElementById("fTkSave").addEventListener("click", () => {
+            const nt = document.getElementById("fTkTtl").value.trim();
+            if (!nt) return showToast("Unesi tekst zadatka");
+            item.title = nt;
+            item.dateKey = document.getElementById("fTkDay").value;
+            item.subjectId = document.getElementById("fTkSub").value || "";
+            saveData(); closeModal(document.getElementById("formModal")); renderTasks();
+          });
+          openModal(document.getElementById("formModal"));
+        }));
         box.querySelectorAll("[data-tfocus]").forEach(b => b.addEventListener("click", e => {
           e.stopPropagation();
+          if (data.timer.running || getTimerElapsed() >= 5) {
+            return showToast("Zaustavi ili sačuvaj trenutni tajmer prvo");
+          }
           const item = data.tasks.find(x => x.id === b.dataset.tfocus);
           if (!item || !item.subjectId) return;
-          if (!data.timer.running && getTimerElapsed() === 0) {
-            data.timer.subjectId = item.subjectId;
-            data.timer.startedAt = Date.now();
-            data.timer.running = true;
-            saveData(); syncWakeLock(); syncBackgroundTimer(true);
-            switchTab("focus");
-            showToast(`▶ Fokus: ${item.title}`);
-          } else {
-            data.timer.subjectId = item.subjectId;
-            saveData(); switchTab("focus");
-          }
+          data.timer.subjectId = item.subjectId;
+          data.timer.pendingNote = item.title;
+          data.timer.startedAt = Date.now();
+          data.timer.running = true;
+          saveData(); syncWakeLock(); syncBackgroundTimer(true);
+          switchTab("focus");
+          showToast(`▶ Fokus: ${item.title}`);
         }));
-        box.querySelectorAll("[data-tdel]").forEach(b => b.addEventListener("click", e => {
-          e.stopPropagation();
-          data.tasks = data.tasks.filter(x => x.id !== b.dataset.tdel);
+      }
+
+      const archWrap = document.getElementById("todoArchiveWrap");
+      const archList = data.tasks.filter(t => t.done && t.dateKey !== targetK).sort((a,b) => (b.doneAt||0) - (a.doneAt||0));
+      if (!archList.length) {
+        archWrap.innerHTML = "";
+      } else {
+        archWrap.innerHTML = `
+          <button type="button" class="todo-arch-btn" id="todoArchTogBtn">
+            <span>✓ Završenih zadnjih 7 dana (${archList.length})</span>
+            <span>${showTodoArch ? "Sakrij ▲" : "Prikaži ▼"}</span>
+          </button>
+          ${showTodoArch ? `<div class="glass list-card" style="margin-top:6px;">${archList.map(t => {
+            const sub = t.subjectId ? getSubById(t.subjectId) : null;
+            const dtStr = new Date(t.doneAt || t.createdAt || Date.now()).toLocaleDateString("bs");
+            return `<div class="row" style="opacity:0.75;">
+              <div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name" style="text-decoration:line-through;">${escapeHtml(t.title)}</div><div class="row-sub">Završeno: ${dtStr}${sub?" • "+escapeHtml(sub.name):""}</div></div></div>
+              <button type="button" class="mini-del" data-archdel="${t.id}">&times;</button>
+            </div>`;
+          }).join("")}</div>` : ""}`;
+        document.getElementById("todoArchTogBtn").addEventListener("click", () => { showTodoArch = !showTodoArch; renderTasks(); });
+        archWrap.querySelectorAll("[data-archdel]").forEach(b => b.addEventListener("click", () => {
+          data.tasks = data.tasks.filter(x => x.id !== b.dataset.archdel);
           saveData(); renderTasks();
         }));
       }
@@ -3527,7 +3655,18 @@
       }));
     }
 
-    document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.addEventListener("click", () => { activeDow = Number(b.dataset.dow); renderSchedule(); }));
+    document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.addEventListener("click", () => {
+      const nextDow = Number(b.dataset.dow);
+      const oldDow = activeDow;
+      activeDow = nextDow;
+      renderSchedule();
+      if (nextDow !== oldDow) {
+        const box = document.getElementById("schListBox");
+        box.classList.remove("slide-r", "slide-l");
+        void box.offsetWidth;
+        box.classList.add(nextDow > oldDow ? "slide-r" : "slide-l");
+      }
+    }));
     document.getElementById("openAddClassBtn").addEventListener("click", () => openClassModal(null));
 
     (function initRoutine() {
@@ -3680,6 +3819,7 @@
       document.getElementById("pomoBreakIn").value = cfg.pomoBreak || 5;
       document.getElementById("deepFocusIn").value = cfg.deepFocus || 50;
       document.getElementById("deepBreakIn").value = cfg.deepBreak || 10;
+      document.getElementById("dailyGoalIn").value = cfg.dailyGoalMin || 120;
       document.getElementById("devHudToggle").checked = !!cfg.devHud;
       const rawBytes = ((safeGet(LS_CFG) || "").length + (safeGet(LS_DATA) || "").length) * 2;
       const sizeStr = rawBytes < 1024 ? `${rawBytes} B` : rawBytes < 1048576 ? `${(rawBytes / 1024).toFixed(1)} KB` : `${(rawBytes / 1048576).toFixed(2)} MB`;
@@ -3741,6 +3881,10 @@
         cfg.deepBreak = Math.max(1, Math.min(60, parseInt(document.getElementById("deepBreakIn").value, 10) || 10));
         saveCfg(); updateTimerUI();
       });
+    });
+    document.getElementById("dailyGoalIn").addEventListener("change", () => {
+      cfg.dailyGoalMin = Math.max(15, Math.min(720, parseInt(document.getElementById("dailyGoalIn").value, 10) || 120));
+      saveCfg(); if (activeTab === "focus") renderFocus();
     });
 
     document.addEventListener("pointerdown", () => {
