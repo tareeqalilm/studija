@@ -1,4 +1,4 @@
-const CACHE = "studija-v4";
+const CACHE = "studija-v4.1";
 const ASSETS = ["./", "./index.html", "./pauza.html", "./manifest.json", "./studija-icon.svg"];
 
 self.addEventListener("install", (e) => {

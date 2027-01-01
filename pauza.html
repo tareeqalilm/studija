@@ -30,7 +30,7 @@
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Outfit", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { min-height: 100%; background: var(--bg-base); color: var(--text); overflow-x: hidden; }
+    html, body { min-height: 100%; background: var(--bg-base); color: var(--text); overflow-x: hidden; overscroll-behavior-x: none; }
     .bg-layer { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-color: var(--bg-base); background-image: var(--bg-grad); }
     html.amoled .bg-layer { background: #000 !important; }
     html.amoled body { --glass: rgba(20, 20, 24, 0.88); }
@@ -41,7 +41,7 @@
       --surface-sub: rgba(0,0,0,0.04); --line: rgba(0,0,0,0.09); --gold: #b45309;
     }
 
-    .app { position: relative; z-index: 1; max-width: 460px; min-height: 100dvh; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); }
+    .app { position: relative; z-index: 1; max-width: 460px; min-height: 100dvh; overflow-x: hidden; touch-action: pan-y; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); }
     .glass { background: var(--glass); border: 1px solid var(--border); border-top-color: var(--border-top); box-shadow: 0 6px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08); }
     html.ui-light .glass { box-shadow: 0 4px 16px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.85); }
 
@@ -75,18 +75,26 @@
     .sub-pill {
       position: absolute; top: 0; bottom: 0; left: 0%; right: 80%; border-radius: 999px;
       background: linear-gradient(180deg, rgba(255,255,255,0.15), transparent), var(--accent-soft);
-      border: 1px solid var(--accent-border); transition: left 0.3s var(--ease), right 0.3s var(--ease);
+      border: 1px solid var(--accent-border); pointer-events: none; will-change: left, right;
+      transition: left 0.30s cubic-bezier(0.22, 1.25, 0.36, 1), right 0.30s cubic-bezier(0.22, 1.25, 0.36, 1);
     }
+    .sub-pill.dir-right { transition: right 0.25s cubic-bezier(0.22, 1.26, 0.36, 1) 0ms, left 0.35s cubic-bezier(0.22, 1.18, 0.36, 1) 0.05s; }
+    .sub-pill.dir-left { transition: left 0.25s cubic-bezier(0.22, 1.26, 0.36, 1) 0ms, right 0.35s cubic-bezier(0.22, 1.18, 0.36, 1) 0.05s; }
     .sub-tabs[data-active="memory"] .sub-pill { left: 20%; right: 60%; }
     .sub-tabs[data-active="nback"] .sub-pill { left: 40%; right: 40%; }
     .sub-tabs[data-active="blocks"] .sub-pill { left: 60%; right: 20%; }
     .sub-tabs[data-active="breath"] .sub-pill { left: 80%; right: 0%; }
-    .sub-tab { position: relative; z-index: 1; background: none; border: none; color: var(--muted); font-size: 10.8px; font-weight: 600; cursor: pointer; padding: 0 2px; }
+    .sub-tab { position: relative; z-index: 1; background: none; border: none; color: var(--muted); font-size: 10.8px; font-weight: 600; cursor: pointer; padding: 0 2px; transition: color 0.2s ease, transform 0.16s var(--ease); }
+    .sub-tab:active { transform: scale(0.94); }
     .sub-tab.active { color: var(--accent-light); }
 
-    .panel { border-radius: 26px; padding: 18px 16px; animation: popIn 0.22s var(--ease); }
+    .panel { border-radius: 26px; padding: 18px 16px; animation: popIn 0.22s var(--ease); will-change: transform, opacity; }
+    .panel.anim-right { animation: subSlideR 0.24s var(--ease) both; }
+    .panel.anim-left { animation: subSlideL 0.24s var(--ease) both; }
     .panel.hidden { display: none; }
     @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes subSlideR { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+    @keyframes subSlideL { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
     .p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .p-ttl { font-size: 18px; font-weight: 700; color: var(--text-strong); }
     .p-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
@@ -418,6 +426,8 @@
       document.documentElement.classList.toggle("amoled", isAmoled);
       document.documentElement.classList.toggle("ui-bright", isBright);
       document.documentElement.classList.toggle("ui-light", isLight);
+      const tc = isAmoled ? "#000000" : getComputedStyle(document.documentElement).getPropertyValue("--bg-base").trim();
+      if (tc) document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tc);
     })();
 
     // Sinhronizacija pauze
@@ -444,16 +454,78 @@
     }
     syncBreakPill(); setInterval(syncBreakPill, 1000);
 
-    // Tabovi
-    let activeM = "schulte";
+    // Tabovi + glatki swipe bez miješanja sa igrom
+    let activeM = "schulte", swipeGuardUntil = 0;
+    window._blkDragActive = false;
+    window._blkHasSel = false;
+    const TAB_ORD = ["schulte", "memory", "nback", "blocks", "breath"];
     const PANELS = { schulte: "pSchulte", memory: "pMemory", nback: "pNback", blocks: "pBlocks", breath: "pBreath" };
-    document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
-      activeM = b.dataset.m; vib(5);
+
+    function switchGameTab(next) {
+      if (!next || next === activeM) return;
+      const oldI = TAB_ORD.indexOf(activeM), newI = TAB_ORD.indexOf(next);
+      const pill = document.querySelector("#modeTabs .sub-pill");
+      if (pill) {
+        pill.classList.remove("dir-right", "dir-left");
+        pill.classList.add(newI > oldI ? "dir-right" : "dir-left");
+      }
+      activeM = next; vib(5);
       if (activeM !== "nback") stopNback();
       document.getElementById("modeTabs").setAttribute("data-active", activeM);
-      document.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("active", x === b));
-      Object.entries(PANELS).forEach(([k, id]) => document.getElementById(id).classList.toggle("hidden", k !== activeM));
-    }));
+      document.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("active", x.dataset.m === activeM));
+      const animCls = newI > oldI ? "anim-right" : "anim-left";
+      Object.entries(PANELS).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        el.classList.remove("anim-right", "anim-left");
+        el.classList.toggle("hidden", k !== activeM);
+        if (k === activeM) { void el.offsetWidth; el.classList.add(animCls); }
+      });
+    }
+
+    document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => switchGameTab(b.dataset.m)));
+
+    document.addEventListener("click", e => {
+      if (Date.now() < swipeGuardUntil) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+
+    (function initPauzaSwipe() {
+      const appEl = document.querySelector(".app");
+      let sx = 0, sy = 0, lx = 0, ly = 0, st = 0, blk = true;
+      appEl.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1 || window._blkDragActive || e.target.closest("#blkTray, input, select, textarea, .top")) {
+          blk = true; return;
+        }
+        if (activeM === "blocks" && window._blkHasSel && e.target.closest("#blkBoard")) {
+          blk = true; return;
+        }
+        blk = false;
+        sx = lx = e.touches[0].clientX;
+        sy = ly = e.touches[0].clientY;
+        st = Date.now();
+      }, { passive: true });
+      appEl.addEventListener("touchmove", e => {
+        if (blk || e.touches.length !== 1) return;
+        if (window._blkDragActive) { blk = true; return; }
+        lx = e.touches[0].clientX;
+        ly = e.touches[0].clientY;
+      }, { passive: true });
+      const endSwipe = e => {
+        if (blk || window._blkDragActive) { blk = true; return; }
+        blk = true;
+        const ex = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : lx;
+        const ey = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientY : ly;
+        const dx = ex - sx, dy = ey - sy, dt = Date.now() - st;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.25 && (dt < 750 || Math.abs(dx) > 65)) {
+          const i = TAB_ORD.indexOf(activeM), ni = dx < 0 ? i + 1 : i - 1;
+          if (ni >= 0 && ni < TAB_ORD.length) {
+            swipeGuardUntil = Date.now() + 320;
+            switchGameTab(TAB_ORD[ni]);
+          }
+        }
+      };
+      appEl.addEventListener("touchend", endSwipe, { passive: true });
+      appEl.addEventListener("touchcancel", endSwipe, { passive: true });
+    })();
 
     // 1. SCHULTE 5x5
     let schNext = 1, schStart = 0, schRaf = null;
@@ -754,7 +826,7 @@
             placedCnt++;
           }
         }
-        tray[idx] = null; selIdx = -1;
+        tray[idx] = null; selIdx = -1; window._blkHasSel = false;
         score += placedCnt;
         vib(7); playTone(placedCnt % 4, 0.08);
 
@@ -823,6 +895,7 @@
         const idx = Number(slot.dataset.ti);
         if (!tray[idx]) return;
         e.preventDefault();
+        window._blkDragActive = true;
         drag = { idx, sx: e.clientX, sy: e.clientY, moved: false, target: null, isTouch: e.pointerType !== "mouse" };
       });
 
@@ -848,10 +921,10 @@
           floatEl.style.top = `${gy}px`;
 
           const br = boardEl.getBoundingClientRect();
-          const cellW = br.width / N;
+          const pad = 8, cellW = (br.width - pad * 2) / N;
           const mat = tray[drag.idx].mat;
-          const r0 = Math.round((gy - (mat.length * cellW) / 2 - br.top) / cellW);
-          const c0 = Math.round((gx - (mat[0].length * cellW) / 2 - br.left) / cellW);
+          const r0 = Math.round((gy - (mat.length * cellW) / 2 - (br.top + pad)) / cellW);
+          const c0 = Math.round((gx - (mat[0].length * cellW) / 2 - (br.left + pad)) / cellW);
           const nextKey = canPlace(mat, r0, c0) ? `${r0},${c0}` : null;
           if (drag.lastKey !== nextKey) {
             drag.lastKey = nextKey;
@@ -868,13 +941,16 @@
       const endDrag = () => {
         if (!drag) return;
         const d = drag; drag = null;
+        window._blkDragActive = false;
         floatEl.classList.add("hidden");
         if (!d.moved) {
           selIdx = (selIdx === d.idx) ? -1 : d.idx;
+          window._blkHasSel = selIdx >= 0;
           vib(5); paintTray();
         } else {
           if (d.target) placePiece(d.idx, d.target[0], d.target[1]);
           else { paintBoard(); paintTray(); }
+          window._blkHasSel = selIdx >= 0;
         }
       };
       window.addEventListener("pointerup", endDrag);

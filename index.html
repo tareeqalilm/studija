@@ -2940,15 +2940,20 @@
       return createEmptyData();
     })();
 
+    const idbTimers = {};
+    const scheduleIdbMirror = (k, val) => {
+      clearTimeout(idbTimers[k]);
+      idbTimers[k] = setTimeout(() => mirrorToIdb(k, val), 450);
+    };
     const saveCfg = () => {
       const s = JSON.stringify(cfg);
       safeSet(LS_CFG, s);
-      mirrorToIdb(LS_CFG, s);
+      scheduleIdbMirror(LS_CFG, s);
     };
     const saveData = () => {
       const s = JSON.stringify(data);
       safeSet(LS_DATA, s);
-      mirrorToIdb(LS_DATA, s);
+      scheduleIdbMirror(LS_DATA, s);
       if (typeof syncBackupDot === "function") syncBackupDot();
     };
 
@@ -3429,7 +3434,7 @@
       const appEl = document.querySelector(".app");
       let sx = 0, sy = 0, lx = 0, ly = 0, st = 0, blk = true;
       appEl.addEventListener("touchstart", e => {
-        if (e.touches.length !== 1 || !SWIPE_REGISTRY[activeTab] || document.querySelector(".modal-backdrop.open") || e.target.closest("input,select,textarea,.k-cats,.topbar")) {
+        if (e.touches.length !== 1 || !SWIPE_REGISTRY[activeTab] || document.querySelector(".modal-backdrop.open") || e.target.closest("input,select,textarea,.k-cats,.sch-flt-bar,.topbar")) {
           blk = true; return;
         }
         blk = false;
@@ -3450,7 +3455,7 @@
         const ex = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientX : lx;
         const ey = e.changedTouches && e.changedTouches.length ? e.changedTouches[0].clientY : ly;
         const dx = ex - sx, dy = ey - sy, dt = Date.now() - st;
-        if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.15 && (dt < 750 || Math.abs(dx) > 60)) {
+        if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy) * 1.3 && (dt < 750 || Math.abs(dx) > 65)) {
           const i = reg.orderArr.indexOf(reg.getCur());
           const ni = dx < 0 ? i + 1 : i - 1;
           if (ni >= 0 && ni < reg.orderArr.length) reg.goFn(reg.orderArr[ni]);
@@ -5497,7 +5502,7 @@
         const dls = data.deadlines.filter(d => dlShowAll ? subSet.has(d.subjectId) : d.subjectId === subId).sort((a,b) => a.completed - b.completed || a.date - b.date);
         const active = dls.filter(d => !d.completed);
         const todayMid = new Date(); todayMid.setHours(0,0,0,0);
-        const daysLeft = dl => Math.floor((new Date(dl.date).setHours(0,0,0,0) - todayMid.getTime()) / 86400000);
+        const daysLeft = dl => Math.round((new Date(dl.date).setHours(0,0,0,0) - todayMid.getTime()) / 86400000);
 
         const urgent = active.filter(d => daysLeft(d) <= 3);
         const thisWeek = active.filter(d => daysLeft(d) > 3 && daysLeft(d) <= 7);
@@ -5639,8 +5644,10 @@
       document.getElementById("formModalBody").innerHTML = `
         <div class="field"><label>Naslov</label><input type="text" id="fNtTtl" value="${escapeHtml(note.title)}" style="width:190px;" /></div>
         <textarea id="fNtTxt" style="width:100%;height:210px;background:var(--surface-sub);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.5;outline:none;resize:vertical;">${escapeHtml(note.text)}</textarea>`;
-      document.getElementById("fNtTtl").addEventListener("input", e => { note.title = e.target.value || "Bilješka"; note.updatedAt = Date.now(); saveData(); renderSubjects(); });
-      document.getElementById("fNtTxt").addEventListener("input", e => { note.text = e.target.value; note.updatedAt = Date.now(); saveData(); renderSubjects(); });
+      let ntUiT = null;
+      const syncNoteUi = () => { clearTimeout(ntUiT); ntUiT = setTimeout(renderSubjects, 350); };
+      document.getElementById("fNtTtl").addEventListener("input", e => { note.title = e.target.value || "Bilješka"; note.updatedAt = Date.now(); saveData(); syncNoteUi(); });
+      document.getElementById("fNtTxt").addEventListener("input", e => { note.text = e.target.value; note.updatedAt = Date.now(); saveData(); syncNoteUi(); });
       openModal(document.getElementById("formModal"));
     }
 
@@ -6498,7 +6505,7 @@
         const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
         const dayDiff = ts => {
           const d = new Date(ts);
-          return Math.floor((todayMid - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+          return Math.round((todayMid - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
         };
 
         const ranked = subs.map(s => {
@@ -6510,7 +6517,7 @@
           const todaySec = sSess.filter(x => x.timestamp >= todayMid).reduce((a, b) => a + b.durationSec, 0);
           const totSec = sSess.reduce((a, b) => a + b.durationSec, 0);
           const dls = data.deadlines.filter(d => d.subjectId === s.id && !d.completed)
-            .map(d => ({ d, left: Math.floor((new Date(d.date).setHours(0,0,0,0) - todayMid) / 86400000) }))
+            .map(d => ({ d, left: Math.round((new Date(d.date).setHours(0,0,0,0) - todayMid) / 86400000) }))
             .filter(x => x.left >= 0).sort((a, b) => a.left - b.left);
           const nextDl = dls[0] || null;
           const curCw = data.coursework.find(c => c.subjectId === s.id && c.isCurrent && !c.completed);
@@ -7107,7 +7114,10 @@
     document.getElementById("lockscreenToggle").addEventListener("change", e => { cfg.lockscreenTimer = e.target.checked; saveCfg(); syncBackgroundTimer(false); });
     document.getElementById("pomoSoundToggle").addEventListener("change", e => { cfg.pomoSound = e.target.checked; saveCfg(); if (cfg.pomoSound) playChime(); });
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        if (idbTimers[LS_CFG]) { clearTimeout(idbTimers[LS_CFG]); delete idbTimers[LS_CFG]; mirrorToIdb(LS_CFG, JSON.stringify(cfg)); }
+        if (idbTimers[LS_DATA]) { clearTimeout(idbTimers[LS_DATA]); delete idbTimers[LS_DATA]; mirrorToIdb(LS_DATA, JSON.stringify(data)); }
+      } else {
         bgLastNotifKey = "";
         updateTimerUI();
         if (activeTab === "focus") renderFocus();
@@ -7421,6 +7431,16 @@
 
     (async function initPersistence() {
       try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch (e) {}
+      if (!safeGet(LS_CFG)) {
+        const idbCfg = await readFromIdb(LS_CFG);
+        if (idbCfg) {
+          try {
+            cfg = { ...DEFAULT_CFG, ...JSON.parse(idbCfg) };
+            safeSet(LS_CFG, JSON.stringify(cfg));
+            applyTheme(); syncDevHud();
+          } catch (e) {}
+        }
+      }
       if (!data.semesters.length && !data.sessions.length) {
         const idbRaw = await readFromIdb(LS_DATA);
         if (idbRaw) {
