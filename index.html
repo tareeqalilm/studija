@@ -150,10 +150,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       margin-bottom: 8px;
     }
-    .city-wrap { position: relative; flex: 1; min-width: 0; }
+    .city-wrap { position: relative; flex: 1; min-width: 0; margin-right: 3px; }
     .city-select {
       width: 100%;
       appearance: none;
@@ -162,9 +162,9 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-top-color: var(--border-top);
-      padding: 10px 32px 10px 14px;
-      border-radius: 16px;
-      font-size: 14px;
+      padding: 9px 26px 9px 11px;
+      border-radius: 15px;
+      font-size: 13.5px;
       font-weight: 600;
       outline: none;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -184,9 +184,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 14px;
+      width: 35px;
+      height: 35px;
+      border-radius: 12px;
       color: var(--accent-light);
       cursor: pointer;
       flex-shrink: 0;
@@ -1459,6 +1459,45 @@
     .ign-ritual-row.done .vird-chk { background: var(--accent); border-color: var(--accent); color: #04120c; animation: chkPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
     html.ui-light .ign-ritual-row.done .vird-chk { color: #fff; }
     .ign-nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 12px; }
+
+    /* Globalna brza pretraga */
+    #searchModal .sheet { display: flex; flex-direction: column; height: 80vh; max-height: 80vh; overflow: hidden; }
+    .gs-wrap { position: relative; margin-bottom: 10px; flex-shrink: 0; }
+    .gs-ico {
+      position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); display: flex; pointer-events: none; transition: color 0.22s, transform 0.24s var(--ease);
+    }
+    .gs-wrap:focus-within .gs-ico { color: var(--accent-light); transform: translateY(-50%) scale(1.12); }
+    .gs-in {
+      width: 100%; background: var(--surface-sub); color: var(--text); border: 1px solid var(--border);
+      border-radius: 15px; padding: 10px 36px; font-size: 13.5px; font-weight: 500; outline: none;
+      transition: border-color 0.22s, box-shadow 0.25s var(--ease);
+    }
+    .gs-in:focus { border-color: var(--accent-border); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .gs-in::placeholder { color: var(--muted); }
+    .gs-clr {
+      position: absolute; right: 9px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px;
+      border-radius: 50%; border: none; background: var(--glass); color: var(--muted); font-size: 14px;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+    }
+    .gs-clr.show { display: inline-flex; }
+    .gs-pills {
+      display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+      max-height: 0; opacity: 0; margin-bottom: 0; transform: translateY(-4px); pointer-events: none;
+      transition: max-height 0.28s var(--ease), opacity 0.2s ease, margin-bottom 0.28s var(--ease), transform 0.26s var(--ease);
+    }
+    .gs-pills::-webkit-scrollbar { display: none; }
+    .gs-pills.open { max-height: 38px; opacity: 1; margin-bottom: 9px; transform: translateY(0); pointer-events: auto; }
+    .gs-pill {
+      flex-shrink: 0; padding: 5px 11px; border-radius: 999px; background: var(--surface-sub);
+      border: 1px solid var(--border); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .gs-pill:active { transform: scale(0.92); background: var(--accent-soft); color: var(--accent-light); border-color: var(--accent-border); }
+    #gsCats { flex-shrink: 0; margin-bottom: 9px; }
+    #gsResults { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+    .gs-row { animation: gsIn 0.26s var(--ease) both; animation-delay: calc(var(--i, 0) * 26ms); cursor: pointer; }
+    @keyframes gsIn { from { opacity: 0; transform: translateY(7px) scale(0.985); } to { opacity: 1; transform: none; } }
+    .gs-hi { background: var(--accent-soft); color: var(--accent-light); padding: 0 3px; border-radius: 5px; }
   </style>
 </head>
 <body>
@@ -1471,16 +1510,19 @@
         <span class="city-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
       </div>
       <button type="button" id="openManualBtn" class="glass icon-btn" title="Ručni unos sesije" aria-label="Ručni unos">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       </button>
       <button type="button" id="openQuickNotesBtn" class="glass icon-btn" title="Brza bilježnica" aria-label="Bilježnica">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+      <button type="button" id="openSearchBtn" class="glass icon-btn" title="Globalna pretraga" aria-label="Pretraga">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       </button>
       <button type="button" id="openIgniteTopBtn" class="glass icon-btn" title="Razbij blokadu (5m start)" aria-label="Razbij blokadu">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </button>
       <button type="button" id="openSettingsBtn" class="glass icon-btn" title="Postavke" aria-label="Postavke">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
 
@@ -1936,6 +1978,28 @@
         <div class="ign-seg"><i></i></div>
       </div>
       <div id="ignBody"></div>
+    </div>
+  </div>
+
+  <!-- GLOBALNA PRETRAGA MODAL -->
+  <div class="modal-backdrop" id="searchModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>Brza pretraga</h2><button type="button" class="close-btn" data-close="searchModal">Zatvori</button></div>
+      <div class="gs-wrap">
+        <span class="gs-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+        <input type="search" class="gs-in" id="gsInput" placeholder="Traži bilješke, gradivo, zadatke, rokove..." autocomplete="off" />
+        <button type="button" class="gs-clr" id="gsClr">&times;</button>
+      </div>
+      <div class="gs-pills" id="gsPills"></div>
+      <div class="k-cats" id="gsCats">
+        <button type="button" class="k-cat active" data-gscat="all">Sve</button>
+        <button type="button" class="k-cat" data-gscat="cw">Gradivo</button>
+        <button type="button" class="k-cat" data-gscat="notes">Bilješke</button>
+        <button type="button" class="k-cat" data-gscat="tasks">Zadaci</button>
+        <button type="button" class="k-cat" data-gscat="dl">Rokovi</button>
+      </div>
+      <div class="glass list-card" id="gsResults"></div>
     </div>
   </div>
 
@@ -5028,6 +5092,169 @@
       openModal(document.getElementById("quickNotesModal"));
     });
     document.getElementById("scratchpadTa").addEventListener("input", e => { data.scratchpad = e.target.value; saveData(); });
+	
+	// === GLOBALNA BRZA PRETRAGA ===
+    (function initGlobalSearch() {
+      const modal = document.getElementById("searchModal");
+      const inp = document.getElementById("gsInput");
+      const clr = document.getElementById("gsClr");
+      const pillsBox = document.getElementById("gsPills");
+      const resBox = document.getElementById("gsResults");
+      let cat = "all";
+
+      const hi = (str, rawQ) => {
+        const safe = escapeHtml(str);
+        const qClean = rawQ.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return qClean ? safe.replace(new RegExp(`(${qClean})`, "gi"), `<span class="gs-hi">$1</span>`) : safe;
+      };
+
+      function buildPills() {
+        const subs = getSemSubjects().slice(0, 3).map(s => s.name);
+        const tags = [...new Set([...subs, "U toku", "Parcijala", "Rokovi", "Bilješke"])];
+        pillsBox.innerHTML = tags.map(t => `<button type="button" class="gs-pill" data-gstag="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("");
+        pillsBox.querySelectorAll("[data-gstag]").forEach(b => {
+          b.addEventListener("mousedown", e => e.preventDefault());
+          b.addEventListener("click", () => { tapVib(); inp.value = b.dataset.gstag; renderResults(); });
+        });
+      }
+
+      function syncPills() {
+        pillsBox.classList.toggle("open", document.activeElement === inp && inp.value.trim().length === 0);
+      }
+
+      function renderResults() {
+        const raw = inp.value.trim();
+        const q = raw.toLowerCase();
+        clr.classList.toggle("show", raw.length > 0);
+        syncPills();
+
+        const subs = getSemSubjects();
+        const subSet = new Set(subs.map(s => s.id));
+        const items = [];
+
+        if (cat === "all" || cat === "cw") {
+          data.coursework.filter(c => subSet.has(c.subjectId)).forEach(c => {
+            const s = getSubById(c.subjectId);
+            const pref = c.type === "lecture" ? "P" : c.type === "tutorial" ? "T" : "ZSR";
+            const code = `${pref}${String(c.index).padStart(2, "0")}`;
+            const hay = `${code} ${c.title} ${c.notes||""} ${s?.name||""} ${c.isCurrent?"u toku":""} ${c.dividerAfter?"parcijala":""}`.toLowerCase();
+            if (!q || hay.includes(q)) {
+              items.push({
+                kind: "cw", id: c.id, subId: c.subjectId, color: s?.color || "var(--accent)",
+                badge: code, bCls: c.type === "lecture" ? "b-p" : c.type === "tutorial" ? "b-t" : "b-z",
+                title: c.title, sub: `${s?.name || ""} • ${c.completed ? "✓ Završeno" : (c.isCurrent ? "★ U toku" : "Gradivo")}`
+              });
+            }
+          });
+        }
+
+        if (cat === "all" || cat === "notes") {
+          data.notes.filter(n => subSet.has(n.subjectId)).forEach(n => {
+            const s = getSubById(n.subjectId);
+            const hay = `bilješke ${n.title} ${n.text} ${s?.name||""}`.toLowerCase();
+            if (!q || hay.includes(q)) {
+              items.push({
+                kind: "note", id: n.id, subId: n.subjectId, color: s?.color || "var(--accent)",
+                badge: "Bilj.", bCls: "b-t",
+                title: n.title, sub: `${s?.name || ""} • ${String(n.text || "Prazna bilješka").slice(0, 42)}`
+              });
+            }
+          });
+          if (data.scratchpad && (!q || `brza bilježnica ${data.scratchpad}`.toLowerCase().includes(q))) {
+            items.push({
+              kind: "scratch", id: "sp", color: "var(--gold)", badge: "Brza", bCls: "b-z",
+              title: "Brza bilježnica", sub: data.scratchpad.slice(0, 52)
+            });
+          }
+        }
+
+        if (cat === "all" || cat === "tasks") {
+          data.tasks.forEach(t => {
+            const s = t.subjectId ? getSubById(t.subjectId) : null;
+            const hay = `zadaci ${t.title} ${s?.name||""}`.toLowerCase();
+            if (!q || hay.includes(q)) {
+              items.push({
+                kind: "task", id: t.id, dateKey: t.dateKey, color: s?.color || "var(--accent)",
+                badge: t.done ? "✓" : "Zadatak", bCls: t.done ? "b-ok" : "b-t",
+                title: t.title, sub: `${t.dateKey}${s ? " • " + s.name : ""}`
+              });
+            }
+          });
+        }
+
+        if (cat === "all" || cat === "dl") {
+          data.deadlines.filter(d => subSet.has(d.subjectId)).forEach(d => {
+            const s = getSubById(d.subjectId);
+            const hay = `rokovi ispit ${d.title} ${s?.name||""}`.toLowerCase();
+            if (!q || hay.includes(q)) {
+              items.push({
+                kind: "dl", id: d.id, subId: d.subjectId, color: "var(--danger)",
+                badge: d.completed ? "✓" : "Rok", bCls: d.completed ? "b-ok" : "b-bad",
+                title: d.title, sub: `${new Date(d.date).toLocaleDateString("bs")} • ${s?.name || ""}`
+              });
+            }
+          });
+        }
+
+        const shown = items.slice(0, 24);
+        if (!shown.length) {
+          resBox.innerHTML = `<div class="empty-msg soft-pop">Nema rezultata${raw ? ` za „${escapeHtml(raw)}“` : ""}.</div>`;
+          return;
+        }
+        resBox.innerHTML = shown.map((it, i) => `
+          <div class="row gs-row" style="--i:${i};" data-gskind="${it.kind}" data-gsid="${escapeHtml(it.id)}" data-gssub="${escapeHtml(it.subId||"")}" data-gsdt="${escapeHtml(it.dateKey||"")}">
+            <div class="row-left">
+              <span class="sub-dot" style="background:${it.color}"></span>
+              <div style="min-width:0;">
+                <div class="row-name">${hi(it.title, raw)}</div>
+                <div class="row-sub">${escapeHtml(it.sub)}</div>
+              </div>
+            </div>
+            <span class="r-badge ${it.bCls}">${it.badge}</span>
+          </div>`).join("");
+
+        resBox.querySelectorAll(".gs-row").forEach(r => r.addEventListener("click", () => {
+          const k = r.dataset.gskind, sid = r.dataset.gssub, id = r.dataset.gsid;
+          closeModal(modal);
+          setTimeout(() => {
+            if (k === "cw") {
+              if (sid) data.activeSubId = sid;
+              saveData(); switchTab("subjects"); goSubjectsSub("cw");
+            } else if (k === "note") {
+              if (sid) data.activeSubId = sid;
+              saveData(); switchTab("subjects"); goSubjectsSub("notes");
+              setTimeout(() => openNoteEditor(id), 160);
+            } else if (k === "scratch") {
+              document.getElementById("openQuickNotesBtn").click();
+            } else if (k === "dl") {
+              if (sid) { data.activeSubId = sid; dlShowAll = false; }
+              saveData(); switchTab("subjects"); goSubjectsSub("deadlines");
+            } else if (k === "task") {
+              todoDayMode = r.dataset.gsdt === getDayKeyOffset(1) ? "tomorrow" : "today";
+              switchTab("schedule"); goPlanSub("tasks");
+            }
+          }, 180);
+        }));
+      }
+
+      document.getElementById("openSearchBtn")?.addEventListener("click", () => {
+        tapVib();
+        buildPills();
+        renderResults();
+        openModal(modal);
+        setTimeout(() => inp.focus(), 230);
+      });
+      document.getElementById("gsCats").querySelectorAll("[data-gscat]").forEach(b => b.addEventListener("click", () => {
+        cat = b.dataset.gscat;
+        document.getElementById("gsCats").querySelectorAll(".k-cat").forEach(x => x.classList.toggle("active", x === b));
+        b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        tapVib(5); renderResults();
+      }));
+      inp.addEventListener("focus", syncPills);
+      inp.addEventListener("blur", () => setTimeout(syncPills, 120));
+      inp.addEventListener("input", renderResults);
+      clr.addEventListener("click", () => { inp.value = ""; renderResults(); inp.focus(); });
+    })();
 
     // === POSTAVKE, SEMESTRI I PREDMETI (SA EDITOVANJEM I CASCADE DELETE) ===
     function renderSemSelect() {
