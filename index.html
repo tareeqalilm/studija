@@ -472,7 +472,7 @@
       align-items: center;
       gap: 15px;
       cursor: pointer;
-      background: radial-gradient(ellipse 58% 100% at 10% 50%, var(--accent-soft), transparent 72%), var(--glass);
+      background: radial-gradient(circle 54px at 46px 50%, hsla(var(--h), 72%, 56%, 0.07), transparent 100%), var(--glass);
       transition: transform 0.14s var(--ease), border-color 0.25s ease;
     }
     .focus-ring-card:active { transform: scale(0.985); }
@@ -495,14 +495,14 @@
     .fr-bg { fill: none; stroke: var(--line); stroke-width: 4.8; }
     .fr-live {
       fill: none; stroke: var(--accent); stroke-opacity: 0.28; stroke-width: 4.8;
-      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
-      transition: stroke-dashoffset 0.55s var(--ease);
+      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
+      transition: stroke-dashoffset 0.55s var(--ease), opacity 0.2s ease;
     }
     .fr-fill {
       fill: none; stroke: var(--accent-light); stroke-width: 4.8;
-      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
       filter: drop-shadow(0 0 5px var(--accent-soft));
-      transition: stroke-dashoffset 0.65s var(--ease), stroke 0.3s ease;
+      transition: stroke-dashoffset 0.65s var(--ease), stroke 0.3s ease, opacity 0.2s ease;
     }
     .focus-ring-card.hit .fr-fill { stroke: var(--gold); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55)); }
     .fr-tip-rot {
@@ -1673,7 +1673,7 @@
         <span>Današnje sesije</span>
         <span style="display:inline-flex;align-items:center;gap:8px;">
           <span class="sec-meta" id="todaySessCount">0 sesija</span>
-          <button type="button" class="g-toggle" id="openManualBtn" style="padding:3px 9px;font-size:11px;">+ Ručno</button>
+          <button type="button" class="g-toggle active" id="openManualBtn" style="padding:3.5px 10px;font-size:11px;">+ Dodaj</button>
         </span>
       </div>
       <div class="glass list-card">
@@ -3228,8 +3228,8 @@
         const gFill = document.getElementById("focusGoalFill");
         const gPct = document.getElementById("focusGoalPct");
         const gTip = document.getElementById("focusRingTipRot");
-        if (gLive) gLive.style.strokeDashoffset = (100 - totPct).toFixed(1);
-        if (gFill) gFill.style.strokeDashoffset = (100 - savedPct).toFixed(1);
+        if (gLive) { gLive.style.strokeDashoffset = (100 - totPct).toFixed(1); gLive.style.opacity = totPct > 0 ? "1" : "0"; }
+        if (gFill) { gFill.style.strokeDashoffset = (100 - savedPct).toFixed(1); gFill.style.opacity = savedPct > 0 ? "1" : "0"; }
         if (gPct) gPct.textContent = hit ? "✓" : `${Math.round((totNow / gSt.targetSec) * 100)}%`;
         if (gTip) {
           gTip.classList.toggle("show", totPct > 0 && totPct < 100);
@@ -3516,7 +3516,7 @@
         listEl.innerHTML = `<div class="empty-msg">Nemaš dodanih predmeta.<br><button type="button" class="gps-btn" id="emptySetupBtn" style="margin-top:10px;">+ Kreiraj semestar i prvi predmet</button></div>`;
         document.getElementById("emptySetupBtn")?.addEventListener("click", promptFirstSetup);
       } else if (!todayList.length) {
-        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili dodaj na <strong>+ Ručno</strong>.</div>`;
+        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili dodaj na <strong style="white-space:nowrap;color:var(--accent-light);">+ Dodaj</strong>.</div>`;
       } else {
         listEl.innerHTML = todayList.map(s => {
           const sub = getSubById(s.subjectId);
