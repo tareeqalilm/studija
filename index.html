@@ -793,9 +793,16 @@
     .cw-ttl { font-size: 13px; font-weight: 600; color: var(--text); }
     .cw-note { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
     .cw-div {
-      display: flex; align-items: center; gap: 10px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer;
       font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px;
-      color: var(--accent-light); opacity: 0.78; padding: 7px 10px; margin: 2px 0;
+      color: var(--accent-light); opacity: 0.82; padding: 7px 10px; margin: 2px 0; border-radius: 10px;
+    }
+    .cw-div:active { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+    .mini-del.on { color: var(--gold); background: rgba(251, 191, 36, 0.15); }
+    .icon-btn.spark-glow {
+      color: var(--gold);
+      border-color: rgba(251, 191, 36, 0.36);
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.18), var(--glass));
     }
     .cw-div::before, .cw-div::after {
       content: ""; flex: 1; height: 1px;
@@ -1365,6 +1372,93 @@
       font-size: 12px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
     }
     .todo-arch-btn:active { opacity: 0.75; }
+
+    /* Razbij blokadu — Posebna aurora kartica & interaktivni protokol */
+    .ign-banner {
+      position: relative; overflow: hidden; margin-top: 9px; padding: 12px 14px;
+      border-radius: 20px; display: flex; align-items: center; justify-content: space-between; gap: 11px;
+      cursor: pointer; text-align: left; width: 100%; color: var(--text);
+      background: radial-gradient(ellipse 85% 110% at 8% 15%, rgba(251, 191, 36, 0.16), transparent 62%),
+                  radial-gradient(ellipse 90% 100% at 92% 85%, hsla(var(--h), 82%, 56%, 0.18), transparent 64%),
+                  var(--glass);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-top-color: rgba(253, 230, 138, 0.44);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: transform 0.15s var(--ease), border-color 0.2s;
+    }
+    .ign-banner::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(105deg, transparent 25%, rgba(253, 230, 138, 0.09) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: eePulse 4.8s ease-in-out infinite;
+    }
+    .ign-banner:active { transform: scale(0.98); }
+    html.ui-light .ign-banner {
+      background: radial-gradient(ellipse 85% 110% at 8% 15%, rgba(217, 119, 6, 0.14), transparent 62%), rgba(255, 255, 255, 0.88);
+      border-color: rgba(180, 83, 9, 0.26);
+    }
+    .ign-ico {
+      width: 36px; height: 36px; border-radius: 12px; flex-shrink: 0;
+      background: rgba(251, 191, 36, 0.15); border: 1px solid rgba(251, 191, 36, 0.36);
+      color: var(--gold); display: inline-flex; align-items: center; justify-content: center;
+    }
+    .ign-ttl { font-size: 13.5px; font-weight: 700; color: var(--text-strong); line-height: 1.25; }
+    .ign-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .ign-pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.36);
+      color: var(--gold); flex-shrink: 0; white-space: nowrap;
+    }
+
+    #ignitionModal .sheet {
+      background: radial-gradient(ellipse 90% 45% at 85% 0%, rgba(251, 191, 36, 0.13), transparent 65%),
+                  radial-gradient(ellipse 90% 45% at 10% 15%, hsla(var(--h), 80%, 54%, 0.14), transparent 65%),
+                  var(--glass-solid);
+    }
+    .ign-prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+    .ign-seg { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .ign-seg i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--accent-light)); transition: width 0.38s var(--ease); }
+    .ign-seg.on i { width: 100%; }
+    #ignBody { position: relative; will-change: height; }
+    .ign-hero-card {
+      padding: 15px 14px; border-radius: 18px; background: var(--surface-sub); border: 1px solid var(--line); margin-bottom: 10px;
+    }
+    .ign-step-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    .ign-h { font-size: 17px; font-weight: 800; color: var(--text-strong); letter-spacing: -0.25px; line-height: 1.25; margin-bottom: 6px; }
+    .ign-p { font-size: 12.5px; line-height: 1.52; color: var(--muted); }
+    .ign-p strong { color: var(--text); }
+    .ign-feel-grid { display: flex; flex-direction: column; gap: 7px; margin-top: 11px; }
+    .ign-feel-btn {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px;
+      background: var(--glass); border: 1px solid var(--border); color: var(--text);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      transition: transform 0.14s var(--ease), border-color 0.2s, background 0.2s;
+    }
+    .ign-feel-btn:active { transform: scale(0.975); }
+    .ign-feel-btn.active { background: rgba(251, 191, 36, 0.13); border-color: rgba(251, 191, 36, 0.45); color: var(--gold); }
+    .ign-reply {
+      margin-top: 9px; padding: 10px 12px; border-left: 2.5px solid var(--gold);
+      background: rgba(251, 191, 36, 0.08); border-radius: 0 13px 13px 0;
+      font-size: 12.2px; line-height: 1.5; color: var(--text);
+    }
+    .ign-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .ign-chip {
+      padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--glass); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
+      transition: transform 0.13s var(--ease), background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .ign-chip:active { transform: scale(0.94); }
+    .ign-chip.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+    .ign-ritual-row {
+      display: flex; align-items: center; gap: 10px; padding: 10px 11px; border-radius: 14px;
+      background: var(--glass); border: 1px solid var(--line); margin-bottom: 7px; cursor: pointer;
+      transition: background 0.18s, border-color 0.2s;
+    }
+    .ign-ritual-row.done { background: var(--accent-soft); border-color: var(--accent-border); }
+    .ign-ritual-row.done .vird-chk { background: var(--accent); border-color: var(--accent); color: #04120c; animation: chkPop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    html.ui-light .ign-ritual-row.done .vird-chk { color: #fff; }
+    .ign-nav { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -1381,6 +1475,9 @@
       </button>
       <button type="button" id="openQuickNotesBtn" class="glass icon-btn" title="Brza bilježnica" aria-label="Bilježnica">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </button>
+      <button type="button" id="openIgniteTopBtn" class="glass icon-btn" title="Razbij blokadu (5m start)" aria-label="Razbij blokadu">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       </button>
       <button type="button" id="openSettingsBtn" class="glass icon-btn" title="Postavke" aria-label="Postavke">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1827,6 +1924,20 @@
       </div>
     </div>
   </div>
+  
+  <!-- PROBIJ BLOKADU MODAL -->
+  <div class="modal-backdrop" id="ignitionModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>Razbij blokadu</h2><button type="button" class="close-btn" data-close="ignitionModal">Zatvori</button></div>
+      <div class="ign-prog" id="ignProg">
+        <div class="ign-seg on"><i></i></div>
+        <div class="ign-seg"><i></i></div>
+        <div class="ign-seg"><i></i></div>
+      </div>
+      <div id="ignBody"></div>
+    </div>
+  </div>
 
   <!-- POSTAVKE MODAL -->
   <div class="modal-backdrop" id="settingsModal">
@@ -1899,6 +2010,10 @@
         <label class="switch"><input type="checkbox" id="lockscreenToggle" /><span class="slider"></span></label>
       </div>
       <div class="field">
+        <label for="pomoSoundToggle">Tihi puls-alarm (kraj Pomodora)</label>
+        <label class="switch"><input type="checkbox" id="pomoSoundToggle" /><span class="slider"></span></label>
+      </div>
+      <div class="field">
         <label for="amoledToggle">AMOLED (čisto crna)</label>
         <label class="switch"><input type="checkbox" id="amoledToggle" /><span class="slider"></span></label>
       </div>
@@ -1957,6 +2072,7 @@
       showSeconds: true,
       keepAwake: false,
       lockscreenTimer: true,
+      pomoSound: true,
       showCalWeeks: false,
       pomoFocus: 25,
       pomoBreak: 5,
@@ -1987,7 +2103,8 @@
           startedAt: null,
           elapsedBefore: 0,
           subjectId: "",
-          pendingNote: ""
+          pendingNote: "",
+          customFocusSec: 0
         }
       };
     }
@@ -2309,15 +2426,24 @@
       setTimeout(() => burst.remove(), 800);
     }
     function playChime() {
+      if (cfg.pomoSound === false) return;
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.46);
+        [0, 0.22, 0.44].forEach((off, idx) => {
+          const t0 = ctx.currentTime + off;
+          const osc = ctx.createOscillator(), flt = ctx.createBiquadFilter(), gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(idx === 2 ? 780 : 620, t0);
+          osc.frequency.exponentialRampToValueAtTime(280, t0 + 0.065);
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(1100, t0);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.11, t0 + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+          osc.connect(flt); flt.connect(gain); gain.connect(ctx.destination);
+          osc.start(t0); osc.stop(t0 + 0.10);
+        });
+        setTimeout(() => ctx.close().catch(() => {}), 850);
       } catch (e) {}
     }
 
@@ -2641,6 +2767,9 @@
 
     // === 1. FOKUS TAJMER ===
     function getPomoSpec(mode) {
+      if (mode === "pomodoro" && data.timer.customFocusSec > 0) {
+        return { focus: data.timer.customFocusSec, brk: (Number(cfg.pomoBreak)||5)*60, label: "5m Start blok" };
+      }
       if (mode === "pomodoro") return { focus: (Number(cfg.pomoFocus)||25)*60, brk: (Number(cfg.pomoBreak)||5)*60, label: `Pomodoro ${cfg.pomoFocus}/${cfg.pomoBreak}` };
       if (mode === "deep") return { focus: (Number(cfg.deepFocus)||50)*60, brk: (Number(cfg.deepBreak)||10)*60, label: `Duboki ${cfg.deepFocus}/${cfg.deepBreak}` };
       return { focus: 0, brk: 0, label: "Štoperica" };
@@ -2658,7 +2787,7 @@
     function syncBgTicker(shouldRun) {
       if (shouldRun && !bgWorker) {
         try {
-          const blob = new Blob([`let t=setInterval(()=>postMessage(1),1000);`], { type: "application/javascript" });
+          const blob = new Blob([`let t=setInterval(()=>postMessage(1),15000);`], { type: "application/javascript" });
           bgWorker = new Worker(URL.createObjectURL(blob));
           bgWorker.onmessage = () => {
             if (document.hidden && data.timer.running) updateTimerUI();
@@ -2753,7 +2882,8 @@
       // 2. Tiha Status Bar notifikacija sa vremenom (ažuriranje svake 1s bez preklapanja)
       if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
         const active = t.running || elapsed > 0;
-        const key = active ? `${t.running?1:0}_${t.mode}_${t.phase}_${sub?.id||""}_${elapsed}` : "";
+        const bucket = t.running ? Math.floor(elapsed / 15) : elapsed;
+        const key = active ? `${t.running?1:0}_${t.mode}_${t.phase}_${sub?.id||""}_${bucket}` : "";
         if (key !== bgLastNotifKey) {
           if (bgNotifBusy) { bgNotifQueued = true; return; }
           bgLastNotifKey = key;
@@ -2824,8 +2954,15 @@
           navigator.serviceWorker?.ready.then(reg => reg.showNotification("Studija • Fokus OS", { body: msg, icon: "studija-icon.svg" })).catch(() => {});
         }
         if (t.phase === "focus") {
-          showNurCelebrate(`✓ ${spec.label} završen!`, document.getElementById("heroCard"));
-          openSaveSessionModal(targetSec, true);
+          if (t.customFocusSec > 0) {
+            const doneSec = t.customFocusSec;
+            t.customFocusSec = 0; saveData();
+            showNurCelebrate("🔥 Blokada probijena! Prvih 5 min gotovo!", document.getElementById("heroCard"));
+            openIgnitionDonePrompt(doneSec);
+          } else {
+            showNurCelebrate(`✓ ${spec.label} završen!`, document.getElementById("heroCard"));
+            openSaveSessionModal(targetSec, true);
+          }
         } else {
           t.phase = "focus"; t.elapsedBefore = 0; saveData();
           showToast("✓ Pauza završena — spreman za fokus!");
@@ -2881,7 +3018,8 @@
         subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
         subAct.innerHTML = `Postavi ${icoChev}`;
       } else {
-        subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}</span>`;
+        const sparkTag = t.customFocusSec > 0 ? `<span style="color:var(--gold);font-size:11px;margin-left:4px;">• 5m Start</span>` : "";
+        subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}${sparkTag}</span>`;
         subAct.innerHTML = t.running ? `<span style="color:var(--accent-light);">●</span> Fokus` : `Promijeni ${icoChev}`;
       }
 
@@ -2924,7 +3062,7 @@
       const oldMode = data.timer.mode;
       const fromSec = oldMode === "stopwatch" ? getTimerElapsed() : getPomoSpec(oldMode).focus;
       const toSec = nextMode === "stopwatch" ? 0 : getPomoSpec(nextMode).focus;
-      data.timer.mode = nextMode; data.timer.phase = "focus"; data.timer.elapsedBefore = 0;
+      data.timer.mode = nextMode; data.timer.phase = "focus"; data.timer.elapsedBefore = 0; data.timer.customFocusSec = 0;
       saveData(); updateTimerUI(); syncBackgroundTimer(false);
       animateClockRoll(fromSec, toSec);
     }, null, () => {
@@ -2957,7 +3095,7 @@
     document.getElementById("btnResetTimer").addEventListener("click", () => {
       if (getTimerElapsed() > 120 && data.timer.phase !== "break" && !confirm("Poništiti trenutni tajmer bez čuvanja?")) return;
       tapVib();
-      data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus";
+      data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.phase = "focus"; data.timer.customFocusSec = 0;
       saveData(); updateTimerUI(); syncWakeLock(); syncBackgroundTimer(false);
     });
 
@@ -3189,6 +3327,185 @@
           teaserEl.innerHTML = "";
         }
       }
+
+      document.getElementById("openIgniteTopBtn")?.classList.toggle("spark-glow", todaySec === 0 && subs.length > 0);
+    }
+    document.getElementById("openIgniteTopBtn")?.addEventListener("click", () => { tapVib(); openIgnitionModal(); });
+
+    // === PROBIJ BLOKADU (METODA PROTIV OTPORA I STRAHA) ===
+    const IGN_FEELS = {
+      overwhelm: {
+        lbl: "Previše gradiva — ne znam odakle početi",
+        msg: "<strong>Paralizovan si jer gledaš cijelu planinu.</strong> Ne trebaš danas riješiti planinu, nego samo <strong>jedan kamen ispred nogu</strong>. Mozak se smiri čim zadatak postane toliko mali da ga ne može odbiti."
+      },
+      lazy: {
+        lbl: "Mrsko mi je — nula volje i energije",
+        msg: "<strong>Motivacija ne dolazi prije rada — ona nastaje tek nakon 3–4 minute rada.</strong> Ne čekaj da ti se „da“. Dogovor je samo 5 minuta mehaničkog početka; poslije 5 minuta možeš stati bez grižnje savjesti."
+      },
+      guilt: {
+        lbl: "Fulio sam dane — strah me da sam zakasnio",
+        msg: "<strong>Pravilo nule:</strong> Propušteni dani su već zaključani u prošlosti. Najgora greška je da iz straha od jučerašnjeg minusa pokvariš i današnji dan. <strong>Danas ne nadoknađuješ dug — samo pališ motor.</strong>"
+      }
+    };
+    const IGN_MICROS = [
+      "Samo pročitaj 1 stranicu / slajd",
+      "Riješi samo 1 najlakši zadatak",
+      "Napiši samo grube naslove na papir",
+      "Prepiši 3 ključne formule / definicije"
+    ];
+
+    let ignState = { step: 0, feel: "guilt", subId: "", micro: IGN_MICROS[0], checks: [false, false, false] };
+
+    function openIgnitionDonePrompt(doneSec) {
+      document.getElementById("formModalTitle").textContent = "Blokada probijena! 🔥";
+      document.getElementById("formModalBody").innerHTML = `
+        <div class="sheet-note">Uradio si prvih <strong>5 minuta</strong> i probio najteži dio — trenje starta. Kako želiš dalje?</div>
+        <button type="button" class="gps-btn" id="ignContBtn" style="margin-bottom:8px;">▶ Ušao sam u ritam — Nastavi učiti (Štoperica)</button>
+        <button type="button" class="close-btn" id="ignSaveOnlyBtn" style="width:100%;padding:11px;">✓ Dovoljno za sad — Sačuvaj 5 min pobjedu</button>`;
+      document.getElementById("ignContBtn").addEventListener("click", () => {
+        closeModal(document.getElementById("formModal"));
+        data.timer.mode = "stopwatch";
+        data.timer.phase = "focus";
+        data.timer.customFocusSec = 0;
+        data.timer.elapsedBefore = doneSec;
+        data.timer.startedAt = Date.now();
+        data.timer.running = true;
+        saveData(); syncWakeLock(); syncBackgroundTimer(true); renderFocus();
+        showToast("▶ Nastavljeno sa 5m u štoperici!");
+      });
+      document.getElementById("ignSaveOnlyBtn").addEventListener("click", () => {
+        closeModal(document.getElementById("formModal"));
+        setTimeout(() => openSaveSessionModal(doneSec, false), 200);
+      });
+      openModal(document.getElementById("formModal"));
+    }
+
+    function renderIgnitionStep(dir) {
+      const subs = getSemSubjects();
+      if (!subs.some(s => s.id === ignState.subId)) ignState.subId = data.timer.subjectId || subs[0]?.id || "";
+      document.querySelectorAll("#ignProg .ign-seg").forEach((el, i) => el.classList.toggle("on", i <= ignState.step));
+
+      const box = document.getElementById("ignBody");
+      const paint = () => {
+        if (ignState.step === 0) {
+          box.innerHTML = `
+            <div class="ign-hero-card">
+              <div class="ign-step-lbl">Korak 1 / 3 • Skidanje pritiska</div>
+              <div class="ign-h">Šta te tačno koči u ovom trenutku?</div>
+              <div class="ign-p">Odaberi iskreno — ne tražimo od tebe „sat vremena“, nego samo pravi ugao da kreneš:</div>
+              <div class="ign-feel-grid">
+                ${Object.entries(IGN_FEELS).map(([k, v]) => `
+                  <button type="button" class="ign-feel-btn ${ignState.feel===k?"active":""}" data-ifeel="${k}">
+                    <span>${v.lbl}</span><span>${ignState.feel===k?"✓":""}</span>
+                  </button>`).join("")}
+              </div>
+              <div class="ign-reply" id="ignReplyBox">${IGN_FEELS[ignState.feel].msg}</div>
+            </div>
+            <button type="button" class="gps-btn" id="ignNext0">Dalje: Odaberi mikro-korak &#8250;</button>`;
+
+          box.querySelectorAll("[data-ifeel]").forEach(b => b.addEventListener("click", () => {
+            ignState.feel = b.dataset.ifeel;
+            tapVib();
+            box.querySelectorAll("[data-ifeel]").forEach(x => {
+              const on = x.dataset.ifeel === ignState.feel;
+              x.classList.toggle("active", on);
+              x.lastElementChild.textContent = on ? "✓" : "";
+            });
+            const rep = document.getElementById("ignReplyBox");
+            morphHeight(box.querySelector(".ign-hero-card"), () => { rep.innerHTML = IGN_FEELS[ignState.feel].msg; });
+            animEl(rep, "soft-pop");
+          }));
+          document.getElementById("ignNext0").addEventListener("click", () => { tapVib(); ignState.step = 1; renderIgnitionStep("next"); });
+        } else if (ignState.step === 1) {
+          box.innerHTML = `
+            <div class="ign-hero-card">
+              <div class="ign-step-lbl">Korak 2 / 3 • Pravilo 5 minuta</div>
+              <div class="ign-h">Smiješno mali prvi korak</div>
+              <div class="ign-p">Dogovor je samo <strong>5 minuta</strong>. Nakon toga imaš pravo stati — ali kad probiješ start, mozak obično sam nastavi (<em>Zeigarnik efekat</em>).</div>
+              <div class="field" style="margin-top:10px;"><label>Predmet</label><select id="ignSubSel">${subs.map(s => `<option value="${s.id}" ${s.id===ignState.subId?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
+              <div class="ign-chips">
+                ${IGN_MICROS.map(m => `<button type="button" class="ign-chip ${ignState.micro===m?"active":""}" data-imicro="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("")}
+              </div>
+              <div class="field" style="margin-top:9px;margin-bottom:0;"><label>Moj korak</label><input type="text" id="ignMicroIn" value="${escapeHtml(ignState.micro)}" style="width:185px;" /></div>
+            </div>
+            <div class="ign-nav">
+              <button type="button" class="close-btn" id="ignPrev1" style="padding:11px;">&#8249; Nazad</button>
+              <button type="button" class="gps-btn" id="ignNext1" style="margin:0;">Dalje: Brza priprema &#8250;</button>
+            </div>`;
+
+          document.getElementById("ignSubSel").addEventListener("change", e => { ignState.subId = e.target.value; });
+          const mIn = document.getElementById("ignMicroIn");
+          mIn.addEventListener("input", () => { ignState.micro = mIn.value; });
+          box.querySelectorAll("[data-imicro]").forEach(b => b.addEventListener("click", () => {
+            ignState.micro = b.dataset.imicro;
+            mIn.value = ignState.micro;
+            tapVib();
+            box.querySelectorAll("[data-imicro]").forEach(x => x.classList.toggle("active", x === b));
+          }));
+          document.getElementById("ignPrev1").addEventListener("click", () => { tapVib(); ignState.step = 0; renderIgnitionStep("prev"); });
+          document.getElementById("ignNext1").addEventListener("click", () => { tapVib(); ignState.step = 2; renderIgnitionStep("next"); });
+        } else {
+          const rItems = [
+            "Telefon na tiho ili van dohvata ruke",
+            "Otvori knjigu / PDF tačno na stranici",
+            "1 dubok udah — bez gledanja koliko još ima"
+          ];
+          const sub = getSubById(ignState.subId);
+          box.innerHTML = `
+            <div class="ign-hero-card">
+              <div class="ign-step-lbl">Korak 3 / 3 • Fizički rez (15 sek)</div>
+              <div class="ign-h">Pripremi teren i kreni odmah</div>
+              <div class="ign-p" style="margin-bottom:10px;">Meta: <strong style="color:${sub?sub.color:"var(--accent-light)"}">${escapeHtml(sub?sub.name:"Predmet")}</strong> • ${escapeHtml(ignState.micro || IGN_MICROS[0])}</div>
+              ${rItems.map((txt, i) => `
+                <div class="ign-ritual-row ${ignState.checks[i]?"done":""}" data-irit="${i}">
+                  <span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+                  <span style="font-size:12.5px;font-weight:600;color:var(--text);">${txt}</span>
+                </div>`).join("")}
+            </div>
+            <div class="ign-nav">
+              <button type="button" class="close-btn" id="ignPrev2" style="padding:11px;">&#8249; Nazad</button>
+              <button type="button" class="gps-btn" id="ignGoBtn" style="margin:0;">▶ Pokreni 5:00 start</button>
+            </div>`;
+
+          box.querySelectorAll("[data-irit]").forEach(r => r.addEventListener("click", () => {
+            const idx = Number(r.dataset.irit);
+            ignState.checks[idx] = !ignState.checks[idx];
+            r.classList.toggle("done", ignState.checks[idx]);
+            if (ignState.checks[idx]) { tapVib(12); showNurCelebrate(null, r.querySelector(".vird-chk")); }
+            else tapVib();
+          }));
+          document.getElementById("ignPrev2").addEventListener("click", () => { tapVib(); ignState.step = 1; renderIgnitionStep("prev"); });
+          document.getElementById("ignGoBtn").addEventListener("click", () => {
+            if (data.timer.running || getTimerElapsed() >= 5) {
+              return showToast("Zaustavi ili sačuvaj trenutni tajmer prvo");
+            }
+            closeModal(document.getElementById("ignitionModal"));
+            data.timer.subjectId = ignState.subId;
+            data.timer.mode = "pomodoro";
+            data.timer.phase = "focus";
+            data.timer.customFocusSec = 300;
+            data.timer.elapsedBefore = 0;
+            data.timer.pendingNote = ignState.micro || IGN_MICROS[0];
+            data.timer.startedAt = Date.now();
+            data.timer.running = true;
+            saveData(); syncWakeLock(); syncBackgroundTimer(true);
+            renderFocus();
+            showNurCelebrate("🔥 Idemo! Samo prvih 5 minuta", document.getElementById("heroCard"));
+          });
+        }
+      };
+      if (dir) smoothMorph(box, null, dir, paint);
+      else paint();
+    }
+
+    function openIgnitionModal() {
+      ignState.step = 0;
+      ignState.checks = [false, false, false];
+      const subs = getSemSubjects();
+      if (!subs.length) return promptFirstSetup();
+      ignState.subId = data.timer.subjectId || subs[0].id;
+      renderIgnitionStep();
+      openModal(document.getElementById("ignitionModal"));
     }
 
     // === 2. KALENDAR ===
@@ -3888,10 +4205,10 @@
               ${it.isCurrent && !it.completed ? `<button type="button" class="todo-play" data-cwfocus="${it.id}" title="Fokusiraj na ovu temu" style="width:24px;height:24px;font-size:10px;">▶</button>` : ""}
               <button type="button" class="mini-del" data-cwedit="${it.id}" title="Uredi" style="font-size:12px;">✎</button>
               <button type="button" class="mini-del" data-cwpin="${it.id}" title="U toku" style="font-size:12px;">★</button>
-              <button type="button" class="mini-del" data-cwdiv="${it.id}" title="Parcijala" style="font-size:11px;">―</button>
+              <button type="button" class="mini-del ${it.dividerAfter?"on":""}" data-cwdiv="${it.id}" title="Uključi/ukloni II Parcijalu" style="font-size:11px;">―</button>
               <button type="button" class="mini-del" data-cwdel="${it.id}" title="Obriši">&times;</button>
             </div>`;
-            if (it.dividerAfter) html += `<div class="cw-div">II Parcijala</div>`;
+            if (it.dividerAfter) html += `<div class="cw-div" data-cwdivoff="${it.id}" title="Dodirni za uklanjanje">II Parcijala &times;</div>`;
           });
           card.innerHTML = html;
           card.querySelectorAll(".cw-row").forEach(r => r.addEventListener("click", e => {
@@ -3934,6 +4251,11 @@
             const next = !item.dividerAfter;
             data.coursework.filter(x => x.subjectId === subId && x.type === item.type).forEach(x => x.dividerAfter = false);
             item.dividerAfter = next; saveData(); renderSubjects();
+          }));
+          card.querySelectorAll("[data-cwdivoff]").forEach(d => d.addEventListener("click", () => {
+            const item = data.coursework.find(x => x.id === d.dataset.cwdivoff);
+            if (!item) return;
+            item.dividerAfter = false; saveData(); showToast("Razdjelnik II Parcijale uklonjen"); renderSubjects();
           }));
           card.querySelectorAll("[data-cwdel]").forEach(b => b.addEventListener("click", e => {
             e.stopPropagation();
@@ -4493,7 +4815,7 @@
           if (item.done) {
             tapVib(15);
             const allDoneNow = data.tasks.filter(x => x.dateKey === targetK).every(x => x.done);
-            if (allDoneNow) { playChime(); showNurCelebrate("🎉 Bravo! Sve sa liste završeno!", row); }
+            if (allDoneNow) { showNurCelebrate("🎉 Bravo! Sve sa liste završeno!", row); }
             else showNurCelebrate(null, row.querySelector(".todo-chk"));
           } else {
             tapVib(6);
@@ -4692,7 +5014,7 @@
         if (state[r.dataset.rut]) {
           tapVib(14);
           const doneAll = [...rows].every(x => !!state[x.dataset.rut]);
-          if (doneAll) { playChime(); showNurCelebrate("🏆 Svih 6 principa učenja ispunjeno!", r); }
+          if (doneAll) { showNurCelebrate("🏆 Svih 6 principa učenja ispunjeno!", r); }
           else showNurCelebrate(null, r.querySelector(".vird-chk"));
         }
         paint();
@@ -4862,6 +5184,7 @@
       document.getElementById("showSecToggle").checked = cfg.showSeconds !== false;
       document.getElementById("wakeLockToggle").checked = !!cfg.keepAwake;
       document.getElementById("lockscreenToggle").checked = cfg.lockscreenTimer !== false;
+      document.getElementById("pomoSoundToggle").checked = cfg.pomoSound !== false;
       document.getElementById("amoledToggle").checked = !!cfg.amoled;
       document.getElementById("pomoFocusIn").value = cfg.pomoFocus || 25;
       document.getElementById("pomoBreakIn").value = cfg.pomoBreak || 5;
@@ -4921,6 +5244,7 @@
     document.getElementById("showSecToggle").addEventListener("change", e => { cfg.showSeconds = e.target.checked; saveCfg(); updateTimerUI(); });
     document.getElementById("wakeLockToggle").addEventListener("change", e => { cfg.keepAwake = e.target.checked; saveCfg(); syncWakeLock(); });
     document.getElementById("lockscreenToggle").addEventListener("change", e => { cfg.lockscreenTimer = e.target.checked; saveCfg(); syncBackgroundTimer(false); });
+    document.getElementById("pomoSoundToggle").addEventListener("change", e => { cfg.pomoSound = e.target.checked; saveCfg(); if (cfg.pomoSound) playChime(); });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
         bgLastNotifKey = "";
