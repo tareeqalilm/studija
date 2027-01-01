@@ -135,7 +135,7 @@
       overflow-x: hidden;
       touch-action: pan-y;
       margin: 0 auto;
-      padding: calc(10px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom));
     }
 
     .glass {
@@ -1788,6 +1788,12 @@
     html.ui-light .wg-line { background: rgba(0, 0, 0, 0.055); }
     .wg-slot { position: absolute; left: 0; right: 0; z-index: 1; cursor: pointer; border-radius: 8px; }
     .wg-slot:active { background: var(--accent-soft); }
+    .sch-flt-bar {
+      display: flex; align-items: center; gap: 6px; margin: 0 4px 9px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .sch-flt-bar::-webkit-scrollbar { display: none; }
+    .sch-flt-bar .g-toggle { flex-shrink: 0; padding: 4px 10px; font-size: 11px; }
     .wg-ev {
       position: absolute; z-index: 2; padding: 5px 5px 5px 10px; border-radius: 12px;
       overflow: hidden; cursor: pointer; text-align: left;
@@ -1795,7 +1801,18 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 3px 10px rgba(0, 0, 0, 0.16);
-      transition: transform 0.14s var(--ease), filter 0.15s ease;
+      will-change: transform, opacity;
+      transition: transform 0.28s var(--ease), opacity 0.26s var(--ease), filter 0.26s ease, box-shadow 0.26s ease;
+    }
+    .wg-ev.is-dim {
+      opacity: 0.14;
+      transform: scale(0.94);
+      filter: saturate(0.2);
+      pointer-events: none;
+    }
+    .wg-ev.is-match {
+      z-index: 3;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 16px var(--ev-glow, rgba(0, 0, 0, 0.26));
     }
     .wg-ev::before {
       content: ""; position: absolute; left: 4px; top: 7px; bottom: 7px; width: 2.5px;
@@ -2304,7 +2321,13 @@
         </button>
         <div class="glass list-card" id="schListBox"></div>
 
-        <div class="sec-head" style="margin-top:16px;"><span>Sedmični pregled</span><span class="sec-meta" id="wgMeta">--</span></div>
+        <div class="sec-head" style="margin-top:16px;margin-bottom:7px;"><span>Sedmični pregled</span><span class="sec-meta" id="wgMeta">--</span></div>
+        <div class="sch-flt-bar" id="schTypeFilters">
+          <button type="button" class="g-toggle active" data-scht="all">Sve</button>
+          <button type="button" class="g-toggle" data-scht="P">P • Pred.</button>
+          <button type="button" class="g-toggle" data-scht="T">T • Tut.</button>
+          <button type="button" class="g-toggle" data-scht="L">L • Lab</button>
+        </div>
         <div class="glass wg-card" id="wgCard"></div>
       </div>
 
@@ -5470,7 +5493,7 @@
     });
 
     // === 5. PLAN ZADATAKA (DANAS / SUTRA) & RASPORED ===
-    let activePlanSub = "tasks", showTodoArch = false;
+    let activePlanSub = "tasks", showTodoArch = false, schTypeFilter = "all";
     let todoDayMode = (new Date().getHours() >= 18) ? "tomorrow" : "today";
     let activeDow = Math.min(5, Math.max(1, new Date().getDay() || 1));
 
@@ -5763,8 +5786,7 @@
       if (!card) return;
       const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
       const allCls = data.timetable.filter(c => subSet.has(c.subjectId) && Number(c.dayOfWeek) >= 1 && Number(c.dayOfWeek) <= 5);
-      const totMins = allCls.reduce((a, c) => a + calcDiffMins(c.startTime, c.endTime || calcEndTime(c.startTime, c.durationMins)), 0);
-      if (meta) meta.textContent = allCls.length ? `${fmtHM(totMins * 60)} • ${allCls.length} č.` : "Prazan";
+      updateSchMeta();
 
       let minH = 8, maxH = 16;
       const toMin = str => { const [h, m] = (str || "09:00").split(":").map(Number); return (h || 0) * 60 + (m || 0); };
@@ -5832,13 +5854,15 @@
             ? `linear-gradient(180deg, hsla(${hsl.h}, ${Math.max(52, hsl.s)}%, 56%, ${isNow ? 0.26 : 0.17}), hsla(${hsl.h}, ${Math.max(48, hsl.s)}%, 50%, ${isNow ? 0.15 : 0.10}))`
             : `linear-gradient(180deg, hsla(${hsl.h}, ${Math.max(54, hsl.s)}%, 54%, ${isNow ? 0.25 : 0.16}), hsla(${hsl.h}, ${Math.max(46, hsl.s)}%, 42%, ${isNow ? 0.13 : 0.08}))`;
           const bCol = `hsla(${hsl.h},${Math.max(54, hsl.s)}%,${isLight ? 48 : 68}%,${isNow ? 0.46 : 0.20})`;
-          const nowGlow = isNow ? `;--ev-glow:hsla(${hsl.h},${Math.max(58, hsl.s)}%,56%,${isLight ? 0.18 : 0.22})` : "";
+          const evGlow = `;--ev-glow:hsla(${hsl.h},${Math.max(58,hsl.s)}%,56%,${isLight ? 0.18 : 0.24})`;
+          const isMatch = schTypeFilter === "all" || ev.c.type === schTypeFilter;
+          const fltCls = schTypeFilter === "all" ? "" : (isMatch ? "is-match" : "is-dim");
           const top = Math.max(0, ((ev.s - minH * 60) / 60) * pxPerHr + 1.5);
           const height = Math.max(24, (ev.dur / 60) * pxPerHr - 3);
           const w = `calc(${(100 / ev.cols).toFixed(2)}% - 4px)`;
           const l = `calc(${((ev.col * 100) / ev.cols).toFixed(2)}% + 2px)`;
           const tp = ev.c.type ? `<span class="wg-ev-tp">${escapeHtml(ev.c.type)}</span>` : "";
-          return `<button type="button" class="wg-ev ${isNow ? "is-now" : ""}" data-wgev="${ev.c.id}" style="--ev-col:${col};top:${top.toFixed(1)}px;height:${height.toFixed(1)}px;left:${l};width:${w};background:${bg};border-color:${bCol}${nowGlow};">
+          return `<button type="button" class="wg-ev ${isNow ? "is-now" : ""} ${fltCls}" data-wgev="${ev.c.id}" data-evtype="${escapeHtml(ev.c.type || "")}" style="--ev-col:${col};top:${top.toFixed(1)}px;height:${height.toFixed(1)}px;left:${l};width:${w};background:${bg};border-color:${bCol}${evGlow};">
             <span class="wg-ev-top"><span class="wg-ev-n">${escapeHtml(sub ? sub.name : "Čas")}</span>${tp}</span>
             ${height >= 34 ? `<span class="wg-ev-t">${ev.c.startTime}${isNow ? '<span class="wg-ev-nowdot"></span>' : ""}</span>` : ""}
             ${height >= 50 && ev.c.location ? `<span class="wg-ev-loc">${escapeHtml(ev.c.location)}</span>` : ""}
@@ -5878,7 +5902,7 @@
       }));
     }
 
-    function renderSchedule() {
+    function renderSchedule(skipGrid) {
       if (activePlanSub === "tasks") { renderTasks(); return; }
       if (activePlanSub === "habits") { return; }
       document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.classList.toggle("active", Number(b.dataset.dow) === activeDow));
@@ -5924,7 +5948,7 @@
           saveData(); renderSchedule(); showToast("✓ Čas vraćen");
         });
       }));
-      renderWeeklyGrid();
+      if (!skipGrid) renderWeeklyGrid();
     }
 
     document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.addEventListener("click", () => {
@@ -5935,6 +5959,38 @@
       smoothMorph(document.getElementById("schListBox"), null, nextDow > oldDow ? "next" : "prev", renderSchedule);
     }));
     document.getElementById("openAddClassBtn").addEventListener("click", () => openClassModal(null));
+
+    function updateSchMeta() {
+      const meta = document.getElementById("wgMeta");
+      if (!meta) return;
+      const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
+      const allCls = data.timetable.filter(c => subSet.has(c.subjectId) && Number(c.dayOfWeek) >= 1 && Number(c.dayOfWeek) <= 5);
+      const shown = schTypeFilter === "all" ? allCls : allCls.filter(c => c.type === schTypeFilter);
+      const totMins = shown.reduce((a, c) => a + calcDiffMins(c.startTime, c.endTime || calcEndTime(c.startTime, c.durationMins)), 0);
+      if (!allCls.length) { meta.textContent = "Prazan"; return; }
+      meta.textContent = schTypeFilter === "all"
+        ? `${fmtHM(totMins * 60)} • ${shown.length} č.`
+        : `${fmtHM(totMins * 60)} • ${shown.length} č. (${schTypeFilter})`;
+    }
+
+    function applyWeeklyFilter() {
+      document.querySelectorAll("#wgCard [data-wgev]").forEach(el => {
+        const match = schTypeFilter === "all" || el.dataset.evtype === schTypeFilter;
+        el.classList.toggle("is-dim", schTypeFilter !== "all" && !match);
+        el.classList.toggle("is-match", schTypeFilter !== "all" && match);
+      });
+      updateSchMeta();
+      animEl(document.getElementById("wgMeta"), "soft-pop");
+    }
+
+    document.querySelectorAll("#schTypeFilters [data-scht]").forEach(b => b.addEventListener("click", () => {
+      const next = b.dataset.scht;
+      if (next === schTypeFilter) return;
+      schTypeFilter = next;
+      tapVib(5);
+      document.querySelectorAll("#schTypeFilters [data-scht]").forEach(x => x.classList.toggle("active", x === b));
+      applyWeeklyFilter();
+    }));
 
     (function initRoutine() {
       const rKey = `studija_rut_${toDateKey(new Date())}`;
