@@ -1,5 +1,5 @@
-const CACHE = "studija-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./studija-icon.svg"];
+const CACHE = "studija-v3";
+const ASSETS = ["./", "./index.html", "./pauza.html", "./manifest.json", "./studija-icon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(() => {}));
@@ -36,16 +36,17 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
 
   if (req.mode === "navigate" || (url.origin === self.location.origin && url.pathname.endsWith(".html"))) {
+    const cacheKey = url.pathname.endsWith("pauza.html") ? "./pauza.html" : "./index.html";
     e.respondWith(
       fetch(req.url, { cache: "no-cache" })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put("./index.html", copy));
+            caches.open(CACHE).then((c) => c.put(cacheKey, copy));
           }
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match("./index.html")))
+        .catch(() => caches.match(cacheKey).then((r) => r || caches.match("./index.html")))
     );
     return;
   }

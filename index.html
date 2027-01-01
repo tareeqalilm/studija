@@ -3509,7 +3509,7 @@
     // === 1. FOKUS TAJMER ===
     function getPomoSpec(mode) {
       if (mode === "pomodoro" && data.timer.customFocusSec > 0) {
-        return { focus: data.timer.customFocusSec, brk: (Number(cfg.pomoBreak)||5)*60, label: "5m Start blok" };
+        return { focus: data.timer.customFocusSec, brk: (Number(cfg.pomoBreak)||5)*60, label: `${Math.max(1, Math.round(data.timer.customFocusSec / 60))}m Start blok` };
       }
       if (mode === "pomodoro") return { focus: (Number(cfg.pomoFocus)||25)*60, brk: (Number(cfg.pomoBreak)||5)*60, label: `Pomodoro ${cfg.pomoFocus}/${cfg.pomoBreak}` };
       if (mode === "deep") return { focus: (Number(cfg.deepFocus)||50)*60, brk: (Number(cfg.deepBreak)||10)*60, label: `Duboki ${cfg.deepFocus}/${cfg.deepBreak}` };
@@ -3698,7 +3698,7 @@
           if (t.customFocusSec > 0) {
             const doneSec = t.customFocusSec;
             t.customFocusSec = 0; saveData();
-            showNurCelebrate("🔥 Blokada probijena! Prvih 5 min gotovo!", document.getElementById("heroCard"));
+            showNurCelebrate(`🔥 Blokada probijena! Prvih ${Math.max(1, Math.round(doneSec / 60))} min gotovo!`, document.getElementById("heroCard"));
             openIgnitionDonePrompt(doneSec);
           } else {
             showNurCelebrate(`✓ ${spec.label} završen!`, document.getElementById("heroCard"));

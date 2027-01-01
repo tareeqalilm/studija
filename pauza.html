@@ -71,16 +71,17 @@
       background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), var(--glass);
       border: 1px solid var(--border); border-top-color: var(--border-top);
     }
-    .sub-inner { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .sub-inner { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); }
     .sub-pill {
-      position: absolute; top: 0; bottom: 0; left: 0%; right: 75%; border-radius: 999px;
+      position: absolute; top: 0; bottom: 0; left: 0%; right: 80%; border-radius: 999px;
       background: linear-gradient(180deg, rgba(255,255,255,0.15), transparent), var(--accent-soft);
       border: 1px solid var(--accent-border); transition: left 0.3s var(--ease), right 0.3s var(--ease);
     }
-    .sub-tabs[data-active="memory"] .sub-pill { left: 25%; right: 50%; }
-    .sub-tabs[data-active="nback"] .sub-pill { left: 50%; right: 25%; }
-    .sub-tabs[data-active="breath"] .sub-pill { left: 75%; right: 0%; }
-    .sub-tab { position: relative; z-index: 1; background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .sub-tabs[data-active="memory"] .sub-pill { left: 20%; right: 60%; }
+    .sub-tabs[data-active="nback"] .sub-pill { left: 40%; right: 40%; }
+    .sub-tabs[data-active="blocks"] .sub-pill { left: 60%; right: 20%; }
+    .sub-tabs[data-active="breath"] .sub-pill { left: 80%; right: 0%; }
+    .sub-tab { position: relative; z-index: 1; background: none; border: none; color: var(--muted); font-size: 10.8px; font-weight: 600; cursor: pointer; padding: 0 2px; }
     .sub-tab.active { color: var(--accent-light); }
 
     .panel { border-radius: 26px; padding: 18px 16px; animation: popIn 0.22s var(--ease); }
@@ -134,22 +135,78 @@
     }
     .nb-cell.on {
       background: radial-gradient(circle, var(--accent-light) 0%, var(--accent-soft) 72%);
-      border-color: var(--accent-border);
-      box-shadow: 0 0 22px var(--accent-soft);
-      transform: scale(1.04);
+      border-color: var(--accent-border); box-shadow: 0 0 22px var(--accent-soft); transform: scale(1.04);
     }
     .nb-track { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 10px auto 12px; max-width: 244px; }
     .nb-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.3s var(--ease); }
     .nb-match-btn {
       width: 100%; padding: 13px; border-radius: 16px; border: 1px solid var(--accent-border);
-      background: var(--accent-soft); color: var(--accent-light);
-      font-size: 14px; font-weight: 700; cursor: pointer;
+      background: var(--accent-soft); color: var(--accent-light); font-size: 14px; font-weight: 700; cursor: pointer;
       transition: transform 0.12s var(--ease), background 0.18s, border-color 0.18s;
     }
     .nb-match-btn:active { transform: scale(0.96); }
     .nb-match-btn:disabled { opacity: 0.42; pointer-events: none; }
     .nb-match-btn.is-hit { background: rgba(16,185,129,0.28); border-color: #34d399; color: #6ee7b7; }
     .nb-match-btn.is-miss { background: rgba(251,146,60,0.22); border-color: #fb923c; color: #fdba74; }
+
+    /* 7x7 Zen Blokovi */
+    .blk-board {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+      max-width: 294px; margin: 8px auto 14px; padding: 8px;
+      border-radius: 20px; background: var(--surface-sub); border: 1px solid var(--line);
+      touch-action: none; user-select: none;
+    }
+    .blk-cell {
+      aspect-ratio: 1; border-radius: 8px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.045);
+      transition: transform 0.16s var(--ease), background 0.16s, border-color 0.16s, box-shadow 0.16s;
+    }
+    html.ui-light .blk-cell { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.05); }
+    .blk-cell.filled {
+      background: linear-gradient(155deg, var(--bc-l, var(--accent-light)), var(--bc, var(--accent)));
+      border-color: rgba(255,255,255,0.28);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 2px 8px rgba(0,0,0,0.22);
+    }
+    .blk-cell.placed { animation: blkPop 0.24s var(--ease); }
+    @keyframes blkPop { 0% { transform: scale(0.65); } 65% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    .blk-cell.ghost {
+      background: var(--accent-soft); border-color: var(--accent-border);
+      box-shadow: inset 0 0 8px var(--accent-soft);
+    }
+    .blk-cell.clearing {
+      animation: blkClear 0.30s var(--ease) forwards;
+    }
+    @keyframes blkClear {
+      0% { transform: scale(1); filter: brightness(1.6); }
+      40% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(0.15); opacity: 0; }
+    }
+    .blk-tray {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin: 4px 0 10px; min-height: 76px; touch-action: none; user-select: none;
+    }
+    .blk-slot {
+      border-radius: 16px; background: var(--surface-sub); border: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: center; padding: 10px; cursor: grab;
+      transition: transform 0.14s var(--ease), border-color 0.18s, background 0.18s, opacity 0.18s;
+    }
+    .blk-slot.sel { background: var(--accent-soft); border-color: var(--accent-border); transform: scale(1.03); }
+    .blk-slot.used { opacity: 0; pointer-events: none; }
+    .blk-slot.dragging { opacity: 0.28; transform: scale(0.92); }
+    .blk-mini { display: grid; gap: 3px; pointer-events: none; }
+    .blk-mcell {
+      width: 12px; height: 12px; border-radius: 3.5px;
+    }
+    .blk-mcell.on {
+      background: linear-gradient(155deg, var(--bc-l, var(--accent-light)), var(--bc, var(--accent)));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32);
+    }
+    .blk-float {
+      position: fixed; z-index: 99; pointer-events: none; display: grid; gap: 4px;
+      transform: translate(-50%, -50%) scale(1.04); opacity: 0.92;
+      filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45));
+    }
+    .blk-float.hidden { display: none; }
 
     /* Disanje */
     .br-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 0 16px; }
@@ -203,6 +260,7 @@
         <button type="button" class="sub-tab active" data-m="schulte">Schulte</button>
         <button type="button" class="sub-tab" data-m="memory">Matrica</button>
         <button type="button" class="sub-tab" data-m="nback">N-Back</button>
+        <button type="button" class="sub-tab" data-m="blocks">Blokovi</button>
         <button type="button" class="sub-tab" data-m="breath">Disanje</button>
       </div>
     </div>
@@ -259,7 +317,22 @@
       <div class="tip-foot" id="nbMsg">Naučno dokazan trening radne memorije — idealna zamjena za Reels.</div>
     </div>
 
-    <!-- 4. 4-4-4-4 DISANJE -->
+    <!-- 4. ZEN BLOKOVI (7x7) -->
+    <div class="glass panel hidden" id="pBlocks">
+      <div class="p-head">
+        <div>
+          <div class="p-ttl">Zen Blokovi</div>
+          <div class="p-sub">Prevuci oblik na mrežu ili tapni — popuni cijeli red ili kolonu.</div>
+        </div>
+        <div class="p-stat">Skor <strong id="blkScore">0</strong><span id="blkBest">Rekord: 0</span></div>
+      </div>
+      <div class="blk-board" id="blkBoard"></div>
+      <div class="blk-tray" id="blkTray"></div>
+      <button type="button" class="cta" id="blkReset">Nova igra</button>
+      <div class="tip-foot" id="blkMsg">Miran taktilni fokus bez stresa i odbrojavanja.</div>
+    </div>
+
+    <!-- 5. 4-4-4-4 DISANJE -->
     <div class="glass panel hidden" id="pBreath">
       <div class="p-head">
         <div>
@@ -280,6 +353,7 @@
       <button type="button" class="cta" id="brBtn">Pokreni 1 min reset</button>
     </div>
   </div>
+  <div class="blk-float hidden" id="blkFloat"></div>
 
   <script>
     const cfg = (() => { try { return JSON.parse(localStorage.getItem("studija_cfg_v1") || "{}"); } catch (e) { return {}; } })();
@@ -288,7 +362,6 @@
     const saveP = () => { try { localStorage.setItem("studija_pauza_v1", JSON.stringify(pStore)); } catch (e) {} };
     const vib = (ms = 8) => { if (navigator.vibrate) navigator.vibrate(ms); };
 
-    // Tihi pentatonski stakleni tonovi
     let audioCtx = null;
     const NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
     function playTone(idx = 0, dur = 0.14) {
@@ -373,15 +446,13 @@
 
     // Tabovi
     let activeM = "schulte";
+    const PANELS = { schulte: "pSchulte", memory: "pMemory", nback: "pNback", blocks: "pBlocks", breath: "pBreath" };
     document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
       activeM = b.dataset.m; vib(5);
       if (activeM !== "nback") stopNback();
       document.getElementById("modeTabs").setAttribute("data-active", activeM);
       document.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("active", x === b));
-      document.getElementById("pSchulte").classList.toggle("hidden", activeM !== "schulte");
-      document.getElementById("pMemory").classList.toggle("hidden", activeM !== "memory");
-      document.getElementById("pNback").classList.toggle("hidden", activeM !== "nback");
-      document.getElementById("pBreath").classList.toggle("hidden", activeM !== "breath");
+      Object.entries(PANELS).forEach(([k, id]) => document.getElementById(id).classList.toggle("hidden", k !== activeM));
     }));
 
     // 1. SCHULTE 5x5
@@ -445,7 +516,6 @@
       g.querySelectorAll(".mem-cell").forEach(cell => cell.addEventListener("click", () => {
         if (memPhase !== "play") return;
         const idx = Number(cell.dataset.i);
-
         if (memMode === "pattern") {
           if (memFound.has(idx)) return;
           if (memSeq.includes(idx)) {
@@ -492,7 +562,6 @@
       while (chosen.size < memLvl) chosen.add(Math.floor(Math.random() * 16));
       memSeq = [...chosen]; memFound = new Set(); memStepIdx = 0; memPhase = "show";
       const cells = document.getElementById("memGrid").children;
-
       if (memMode === "pattern") {
         memSeq.forEach(i => cells[i].classList.add("lit"));
         playTone(2, 0.14);
@@ -595,7 +664,233 @@
     });
     syncNbMeta();
 
-    // 4. 4-4-4-4 DISANJE
+    // 4. ZEN BLOKOVI (7x7 TACTILE BLOCK PUZZLE)
+    (function initZenBlocks() {
+      const N = 7;
+      const SHAPES = [
+        [[1]],
+        [[1,1]], [[1],[1]],
+        [[1,1,1]], [[1],[1],[1]],
+        [[1,1],[1,1]],
+        [[1,0],[1,1]], [[0,1],[1,1]], [[1,1],[1,0]], [[1,1],[0,1]],
+        [[1,1,1],[0,1,0]], [[0,1],[1,1],[0,1]],
+        [[1,1,1,1]], [[1],[1],[1],[1]],
+        [[1,0],[1,0],[1,1]], [[1,1,1],[1,0,0]]
+      ];
+      const TINTS = [
+        ["var(--accent)", "var(--accent-light)"],
+        ["#38bdf8", "#bae6fd"],
+        ["#a78bfa", "#ddd6fe"],
+        ["#fbbf24", "#fef08a"],
+        ["#2dd4bf", "#99f6e4"]
+      ];
+
+      let board = [], tray = [], selIdx = -1, score = 0, locked = false;
+      const boardEl = document.getElementById("blkBoard");
+      const trayEl = document.getElementById("blkTray");
+      const floatEl = document.getElementById("blkFloat");
+
+      const canPlace = (mat, r0, c0) => {
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[0].length; c++) {
+            if (!mat[r][c]) continue;
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= N || cc < 0 || cc >= N || board[rr][cc]) return false;
+          }
+        }
+        return true;
+      };
+      const anyMovesLeft = () => tray.some(p => {
+        if (!p) return false;
+        for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (canPlace(p.mat, r, c)) return true;
+        return false;
+      });
+      const refillTray = () => {
+        tray = Array.from({ length: 3 }, () => ({
+          mat: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+          tint: TINTS[Math.floor(Math.random() * TINTS.length)]
+        }));
+        selIdx = -1;
+      };
+
+      function paintBoard(ghostCoords = null) {
+        let html = "";
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            const v = board[r][c];
+            const isG = ghostCoords && ghostCoords.has(`${r},${c}`);
+            const st = v ? `style="--bc:${v[0]};--bc-l:${v[1]};"` : "";
+            html += `<div class="blk-cell ${v ? "filled" : ""} ${isG ? "ghost" : ""}" data-br="${r}" data-bc="${c}" ${st}></div>`;
+          }
+        }
+        boardEl.innerHTML = html;
+      }
+
+      function paintTray() {
+        trayEl.innerHTML = tray.map((p, idx) => {
+          if (!p) return `<div class="blk-slot used"></div>`;
+          const cols = p.mat[0].length;
+          const cells = p.mat.flat().map(on => `<span class="blk-mcell ${on ? "on" : ""}"></span>`).join("");
+          return `<div class="blk-slot ${selIdx === idx ? "sel" : ""}" data-ti="${idx}" style="--bc:${p.tint[0]};--bc-l:${p.tint[1]};"><div class="blk-mini" style="grid-template-columns:repeat(${cols},12px);">${cells}</div></div>`;
+        }).join("");
+      }
+
+      function syncScore() {
+        document.getElementById("blkScore").textContent = String(score);
+        if (score > (pStore.blkBest || 0)) { pStore.blkBest = score; saveP(); }
+        document.getElementById("blkBest").textContent = `Rekord: ${pStore.blkBest || 0}`;
+      }
+
+      function placePiece(idx, r0, c0) {
+        const p = tray[idx];
+        if (!p || locked || !canPlace(p.mat, r0, c0)) return false;
+        let placedCnt = 0;
+        const justPlaced = [];
+        for (let r = 0; r < p.mat.length; r++) {
+          for (let c = 0; c < p.mat[0].length; c++) {
+            if (!p.mat[r][c]) continue;
+            board[r0 + r][c0 + c] = p.tint;
+            justPlaced.push(`${r0 + r},${c0 + c}`);
+            placedCnt++;
+          }
+        }
+        tray[idx] = null; selIdx = -1;
+        score += placedCnt;
+        vib(7); playTone(placedCnt % 4, 0.08);
+
+        const fullRows = [], fullCols = [];
+        for (let r = 0; r < N; r++) if (board[r].every(Boolean)) fullRows.push(r);
+        for (let c = 0; c < N; c++) if (board.every(row => !!row[c])) fullCols.push(c);
+
+        if (fullRows.length || fullCols.length) {
+          locked = true;
+          paintBoard();
+          justPlaced.forEach(k => {
+            const [rr, cc] = k.split(",");
+            boardEl.querySelector(`[data-br="${rr}"][data-bc="${cc}"]`)?.classList.add("placed");
+          });
+          const clearSet = new Set();
+          fullRows.forEach(r => { for (let c = 0; c < N; c++) clearSet.add(`${r},${c}`); });
+          fullCols.forEach(c => { for (let r = 0; r < N; r++) clearSet.add(`${r},${c}`); });
+          clearSet.forEach(k => {
+            const [rr, cc] = k.split(",");
+            const el = boardEl.querySelector(`[data-br="${rr}"][data-bc="${cc}"]`);
+            if (el) { el.style.animationDelay = `${(Number(rr) + Number(cc)) * 18}ms`; el.classList.add("clearing"); }
+            board[Number(rr)][Number(cc)] = null;
+          });
+          const lines = fullRows.length + fullCols.length;
+          score += lines * 12 + (lines > 1 ? lines * 6 : 0);
+          syncScore(); paintTray();
+          vib(18); playTone(3, 0.14); setTimeout(() => playTone(5, 0.22), 70);
+          document.getElementById("blkMsg").textContent = lines > 1 ? `✦ Combo ×${lines}! (+${lines * 12 + lines * 6})` : "✦ Linija očišćena!";
+          setTimeout(() => {
+            locked = false;
+            if (tray.every(x => !x)) refillTray();
+            paintBoard(); paintTray();
+            if (!anyMovesLeft()) document.getElementById("blkMsg").textContent = `Nema više poteza • Skor: ${score}`;
+          }, 320);
+        } else {
+          if (tray.every(x => !x)) refillTray();
+          syncScore(); paintBoard(); paintTray();
+          justPlaced.forEach(k => {
+            const [rr, cc] = k.split(",");
+            boardEl.querySelector(`[data-br="${rr}"][data-bc="${cc}"]`)?.classList.add("placed");
+          });
+          if (!anyMovesLeft()) document.getElementById("blkMsg").textContent = `Nema više poteza • Skor: ${score}`;
+          else document.getElementById("blkMsg").textContent = "Miran taktilni fokus bez stresa i odbrojavanja.";
+        }
+        return true;
+      }
+
+      // Tap na mrežu (ako je selektovan oblik)
+      boardEl.addEventListener("click", e => {
+        if (selIdx < 0 || locked) return;
+        const cell = e.target.closest("[data-br]");
+        if (!cell) return;
+        const r = Number(cell.dataset.br), c = Number(cell.dataset.bc);
+        const mat = tray[selIdx]?.mat;
+        if (!mat) return;
+        const r0 = Math.max(0, Math.min(N - mat.length, r - Math.floor(mat.length / 2)));
+        const c0 = Math.max(0, Math.min(N - mat[0].length, c - Math.floor(mat[0].length / 2)));
+        placePiece(selIdx, r0, c0);
+      });
+
+      // Fluidni touch/pointer drag sa pomakom iznad prsta
+      let drag = null;
+      trayEl.addEventListener("pointerdown", e => {
+        const slot = e.target.closest("[data-ti]");
+        if (!slot || locked) return;
+        const idx = Number(slot.dataset.ti);
+        if (!tray[idx]) return;
+        e.preventDefault();
+        drag = { idx, sx: e.clientX, sy: e.clientY, moved: false, target: null, isTouch: e.pointerType !== "mouse" };
+      });
+
+      window.addEventListener("pointermove", e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+        if (!drag.moved && Math.hypot(dx, dy) > 8) {
+          drag.moved = true;
+          const p = tray[drag.idx];
+          const br = boardEl.getBoundingClientRect();
+          const cellSz = Math.max(26, Math.round((br.width - 40) / N));
+          floatEl.style.gridTemplateColumns = `repeat(${p.mat[0].length}, ${cellSz}px)`;
+          floatEl.style.setProperty("--bc", p.tint[0]);
+          floatEl.style.setProperty("--bc-l", p.tint[1]);
+          floatEl.innerHTML = p.mat.flat().map(on => `<span class="blk-mcell ${on ? "on" : ""}" style="width:${cellSz}px;height:${cellSz}px;border-radius:7px;"></span>`).join("");
+          floatEl.classList.remove("hidden");
+          trayEl.querySelector(`[data-ti="${drag.idx}"]`)?.classList.add("dragging");
+        }
+        if (drag.moved) {
+          const offY = drag.isTouch ? -48 : 0;
+          const gx = e.clientX, gy = e.clientY + offY;
+          floatEl.style.left = `${gx}px`;
+          floatEl.style.top = `${gy}px`;
+
+          const br = boardEl.getBoundingClientRect();
+          const cellW = br.width / N;
+          const mat = tray[drag.idx].mat;
+          const r0 = Math.round((gy - (mat.length * cellW) / 2 - br.top) / cellW);
+          const c0 = Math.round((gx - (mat[0].length * cellW) / 2 - br.left) / cellW);
+          const nextKey = canPlace(mat, r0, c0) ? `${r0},${c0}` : null;
+          if (drag.lastKey !== nextKey) {
+            drag.lastKey = nextKey;
+            drag.target = nextKey ? [r0, c0] : null;
+            const gSet = new Set();
+            if (drag.target) {
+              for (let r = 0; r < mat.length; r++) for (let c = 0; c < mat[0].length; c++) if (mat[r][c]) gSet.add(`${r0 + r},${c0 + c}`);
+            }
+            paintBoard(gSet.size ? gSet : null);
+          }
+        }
+      });
+
+      const endDrag = () => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        floatEl.classList.add("hidden");
+        if (!d.moved) {
+          selIdx = (selIdx === d.idx) ? -1 : d.idx;
+          vib(5); paintTray();
+        } else {
+          if (d.target) placePiece(d.idx, d.target[0], d.target[1]);
+          else { paintBoard(); paintTray(); }
+        }
+      };
+      window.addEventListener("pointerup", endDrag);
+      window.addEventListener("pointercancel", endDrag);
+
+      function resetBlocks() {
+        board = Array.from({ length: N }, () => Array(N).fill(null));
+        score = 0; locked = false; refillTray();
+        syncScore(); paintBoard(); paintTray();
+        document.getElementById("blkMsg").textContent = "Miran taktilni fokus bez stresa i odbrojavanja.";
+      }
+      document.getElementById("blkReset").addEventListener("click", () => { vib(6); resetBlocks(); });
+      resetBlocks();
+    })();
+
+    // 5. 4-4-4-4 DISANJE
     let brTimer = null, brRunning = false;
     function stopBreath() {
       brRunning = false; clearInterval(brTimer);
