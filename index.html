@@ -409,20 +409,35 @@
       font-variant-numeric: tabular-nums;
       line-height: 0.96;
       color: var(--text-strong);
+      transition: transform 0.35s var(--ease);
+    }
+    .hero.running .clock { transform: scale(1.025); }
+    .clock.is-morph { animation: clockMorph 0.30s var(--ease); }
+    @keyframes clockMorph {
+      0% { transform: scale(0.94); opacity: 0.72; }
+      55% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
     }
     .clock-sec { font-size: 0.56em; font-weight: 500; color: var(--muted); margin-left: 3px; letter-spacing: 0.5px; }
     .clock-sec.hidden { display: none; }
 
     .pomo-track {
       width: 78%;
-      height: 4px;
+      height: 0;
+      opacity: 0;
       border-radius: 99px;
       background: var(--line);
-      margin-top: 11px;
+      margin-top: 0;
       overflow: hidden;
-      display: none;
+      transform: scaleX(0.65);
+      transition: height 0.28s var(--ease), margin-top 0.28s var(--ease), opacity 0.22s ease, transform 0.30s var(--ease);
     }
-    .pomo-track.show { display: block; }
+    .pomo-track.show {
+      height: 4px;
+      opacity: 1;
+      margin-top: 11px;
+      transform: scaleX(1);
+    }
     .pomo-fill {
       height: 100%;
       width: 0%;
@@ -472,6 +487,9 @@
     }
     .t-act-btn:active { transform: scale(0.95); }
     .t-act-btn.primary { background: var(--accent); border-color: transparent; color: #04120c; }
+    .hero.running + .timer-actions .t-act-btn.primary { box-shadow: 0 4px 18px var(--accent-soft); }
+    .k-cat, .g-toggle, .todo-day-btn { transition: transform 0.14s var(--ease), background 0.18s, border-color 0.18s, color 0.18s; }
+    .k-cat:active, .g-toggle:active, .todo-day-btn:active { transform: scale(0.95); }
     .t-act-btn.save { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
     .t-act-btn:disabled { opacity: 0.36; pointer-events: none; }
 
@@ -1229,21 +1247,25 @@
     .slide-l { animation: subSlideL 0.24s var(--ease) both; }
     .soft-pop { animation: softPop 0.22s var(--ease) both; }
     .cal-card, .heat-card { position: relative; will-change: height; }
-    .morph-ghost { position: absolute; pointer-events: none; margin: 0; z-index: 1; will-change: transform, opacity; }
-    .morph-in-next { animation: morphInNext 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .morph-in-prev { animation: morphInPrev 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .morph-in-pop  { animation: morphInPop 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .morph-out-next { animation: morphOutNext 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .morph-out-prev { animation: morphOutPrev 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .morph-out-pop  { animation: morphOutPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .morph-ghost {
+      position: absolute; pointer-events: none; margin: 0; z-index: 1;
+      will-change: transform, opacity;
+      border: none !important; background: transparent !important; box-shadow: none !important;
+    }
+    .morph-in-next { animation: morphInNext 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-in-prev { animation: morphInPrev 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-in-pop  { animation: morphInPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-out-next { animation: morphOutNext 0.18s ease-out both; }
+    .morph-out-prev { animation: morphOutPrev 0.18s ease-out both; }
+    .morph-out-pop  { animation: morphOutPop 0.18s ease-out both; }
     .title-slide-next { animation: titleInNext 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .title-slide-prev { animation: titleInPrev 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    @keyframes morphInNext  { from { opacity: 0; transform: translateX(26px) scale(0.975); } to { opacity: 1; transform: translateX(0) scale(1); } }
-    @keyframes morphOutNext { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(-26px) scale(0.975); } }
-    @keyframes morphInPrev  { from { opacity: 0; transform: translateX(-26px) scale(0.975); } to { opacity: 1; transform: translateX(0) scale(1); } }
-    @keyframes morphOutPrev { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(26px) scale(0.975); } }
-    @keyframes morphInPop   { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-    @keyframes morphOutPop  { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
+    @keyframes morphInNext  { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes morphOutNext { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-16px); } }
+    @keyframes morphInPrev  { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes morphOutPrev { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(16px); } }
+    @keyframes morphInPop   { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+    @keyframes morphOutPop  { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.97); } }
     @keyframes titleInNext  { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes titleInPrev  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes softPop { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
@@ -2090,32 +2112,47 @@
       el.addEventListener("animationend", () => el.classList.remove("slide-r", "slide-l", "soft-pop", "title-slide-next", "title-slide-prev"), { once: true });
     }
     function smoothMorph(cardEl, gridEl, dir, renderFn) {
-      if (!cardEl || !gridEl) { renderFn(); return; }
+      if (!cardEl) { renderFn(); return; }
+      const isSelf = !gridEl || gridEl === cardEl;
       clearTimeout(cardEl._rhTimer);
       cardEl.querySelectorAll(":scope > .morph-ghost").forEach(g => g.remove());
 
       const prevH = cardEl.getBoundingClientRect().height;
-      const gTop = gridEl.offsetTop, gLeft = gridEl.offsetLeft;
-      const gW = gridEl.offsetWidth, gH = gridEl.offsetHeight;
-      const ghost = gridEl.cloneNode(true);
-      ghost.removeAttribute("id");
-      ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
-      ghost.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+      const cs = getComputedStyle(cardEl);
+      let ghost;
+      if (isSelf) {
+        ghost = document.createElement("div");
+        ghost.innerHTML = cardEl.innerHTML;
+        ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        ghost.querySelectorAll(".glass, .list-card").forEach(n => n.classList.remove("glass", "list-card"));
+        ghost.style.top = cs.paddingTop;
+        ghost.style.left = cs.paddingLeft;
+        ghost.style.width = `${cardEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)}px`;
+      } else {
+        ghost = gridEl.cloneNode(true);
+        ghost.removeAttribute("id");
+        ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+        ghost.classList.remove("glass", "list-card", "cw-card", "cal-card", "heat-card", "morph-in-next", "morph-in-prev", "morph-in-pop");
+        ghost.style.top = `${gridEl.offsetTop}px`;
+        ghost.style.left = `${gridEl.offsetLeft}px`;
+        ghost.style.width = `${gridEl.offsetWidth}px`;
+        ghost.style.height = `${gridEl.offsetHeight}px`;
+      }
       ghost.classList.add("morph-ghost", `morph-out-${dir}`);
-      ghost.style.top = `${gTop}px`;
-      ghost.style.left = `${gLeft}px`;
-      ghost.style.width = `${gW}px`;
-      ghost.style.height = `${gH}px`;
 
+      cardEl.style.position = "relative";
       cardEl.style.transition = "none";
       cardEl.style.height = "";
       renderFn();
       const nextH = cardEl.getBoundingClientRect().height;
 
-      cardEl.appendChild(ghost);
-      gridEl.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
-      void gridEl.offsetWidth;
-      gridEl.classList.add(`morph-in-${dir}`);
+      const inTargets = isSelf ? [...cardEl.children] : [gridEl];
+      inTargets.forEach(el => {
+        el.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+        void el.offsetWidth;
+        el.classList.add(`morph-in-${dir}`);
+      });
+      cardEl.prepend(ghost);
 
       cardEl.style.overflow = "hidden";
       cardEl.style.height = `${prevH}px`;
@@ -2125,7 +2162,7 @@
 
       cardEl._rhTimer = setTimeout(() => {
         ghost.remove();
-        gridEl.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+        inTargets.forEach(el => el.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop"));
         cardEl.style.height = "";
         cardEl.style.overflow = "";
         cardEl.style.transition = "";
@@ -2602,7 +2639,7 @@
     }
 
     // Tihi 60-sekundni WAV za održavanje u pozadini + Lockscreen Media kartica + Web Worker ticker
-    let bgAudioEl = null, bgLastNotifKey = "", bgNotifBusy = false, bgLastPosSync = 0, bgLastPosStateKey = "";
+    let bgAudioEl = null, bgLastNotifKey = "", bgNotifBusy = false, bgNotifQueued = false, bgLastPosSync = 0, bgLastPosStateKey = "";
     let bgWorker = null;
 
     function syncBgTicker(shouldRun) {
@@ -2704,7 +2741,8 @@
       if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
         const active = t.running || elapsed > 0;
         const key = active ? `${t.running?1:0}_${t.mode}_${t.phase}_${sub?.id||""}_${elapsed}` : "";
-        if (key !== bgLastNotifKey && !bgNotifBusy) {
+        if (key !== bgLastNotifKey) {
+          if (bgNotifBusy) { bgNotifQueued = true; return; }
           bgLastNotifKey = key;
           bgNotifBusy = true;
           navigator.serviceWorker.ready.then(reg => {
@@ -2737,7 +2775,10 @@
             } else {
               return reg.getNotifications({ tag: "studija-active" }).then(list => Promise.all(list.map(n => n.close())));
             }
-          }).catch(() => {}).finally(() => { bgNotifBusy = false; });
+          }).catch(() => {}).finally(() => {
+            bgNotifBusy = false;
+            if (bgNotifQueued) { bgNotifQueued = false; syncBackgroundTimer(false); }
+          });
         }
       }
     }
@@ -2780,7 +2821,9 @@
 
       const shownSec = isPomo ? Math.max(0, targetSec - getTimerElapsed()) : getTimerElapsed();
       const c = fmtClock(shownSec);
-      document.getElementById("timerClock").innerHTML = `${c.hm}<span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}">${c.sec}</span>`;
+      if (typeof clockAnimRaf === "undefined" || !clockAnimRaf) {
+        document.getElementById("timerClock").innerHTML = `${c.hm}<span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}">${c.sec}</span>`;
+      }
 
       const hero = document.getElementById("heroCard");
       hero.classList.toggle("running", !!t.running);
@@ -2842,15 +2885,35 @@
       document.title = t.running ? `▶ ${c.hm} • Studija` : "Studija • Fokus OS";
     }
 
+    let clockAnimRaf = null;
+    function animateClockRoll(fromSec, toSec) {
+      if (clockAnimRaf) cancelAnimationFrame(clockAnimRaf);
+      const clockEl = document.getElementById("timerClock");
+      clockEl.classList.remove("is-morph");
+      void clockEl.offsetWidth;
+      clockEl.classList.add("is-morph");
+
+      const start = performance.now(), dur = 260;
+      const step = ts => {
+        const p = Math.min(1, (ts - start) / dur);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const rawMin = Math.round((fromSec + (toSec - fromSec) * eased) / 60) * 60;
+        const c = fmtClock(p >= 1 ? toSec : rawMin);
+        clockEl.innerHTML = `${c.hm}<span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}">${c.sec}</span>`;
+        if (p < 1) clockAnimRaf = requestAnimationFrame(step);
+        else { clockAnimRaf = null; updateTimerUI(); }
+      };
+      clockAnimRaf = requestAnimationFrame(step);
+    }
+
     const FOCUS_MODES_ORD = ["stopwatch", "pomodoro", "deep"];
     const goFocusSub = setupSubTabs("focusModeTabs", "focusSubPill", "data-fmode", FOCUS_MODES_ORD, null, () => data.timer.mode, (nextMode) => {
-      const hero = document.getElementById("heroCard");
-      const oldI = FOCUS_MODES_ORD.indexOf(data.timer.mode), newI = FOCUS_MODES_ORD.indexOf(nextMode);
+      const oldMode = data.timer.mode;
+      const fromSec = oldMode === "stopwatch" ? getTimerElapsed() : getPomoSpec(oldMode).focus;
+      const toSec = nextMode === "stopwatch" ? 0 : getPomoSpec(nextMode).focus;
       data.timer.mode = nextMode; data.timer.phase = "focus"; data.timer.elapsedBefore = 0;
       saveData(); updateTimerUI(); syncBackgroundTimer(false);
-      hero.classList.remove("slide-r", "slide-l");
-      void hero.offsetWidth;
-      hero.classList.add(newI >= oldI ? "slide-r" : "slide-l");
+      animateClockRoll(fromSec, toSec);
     }, null, () => {
       if (data.timer.running || getTimerElapsed() >= 5) {
         showToast("Zaustavi ili sačuvaj tajmer prije promjene moda");
@@ -3266,27 +3329,47 @@
       }
     }
 
+    const animCalStrip = dir => {
+      animEl(document.getElementById("calTitleWrap"), `title-slide-${dir}`);
+      animEl(document.getElementById("calMonthTotal"), "soft-pop");
+      animEl(document.getElementById("calBestDay"), "soft-pop");
+    };
     document.getElementById("calPrevBtn").addEventListener("click", () => {
       tapVib(5); calOffset--;
       smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "prev", renderCalendar);
-      animEl(document.getElementById("calTitleWrap"), "title-slide-prev");
+      animCalStrip("prev");
     });
     document.getElementById("calNextBtn").addEventListener("click", () => {
       tapVib(5); calOffset++;
       smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "next", renderCalendar);
-      animEl(document.getElementById("calTitleWrap"), "title-slide-next");
+      animCalStrip("next");
     });
     document.getElementById("calTitleWrap").addEventListener("click", () => {
       if (calOffset === 0) return;
       const dir = calOffset > 0 ? "prev" : "next";
       tapVib(6); calOffset = 0;
       smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), dir, renderCalendar);
-      animEl(document.getElementById("calTitleWrap"), `title-slide-${dir}`);
+      animCalStrip(dir);
     });
     document.getElementById("calToggleWeeksBtn").addEventListener("click", () => {
       tapVib(5); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg();
       smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "pop", renderCalendar);
     });
+    (function initCalSwipe() {
+      const card = document.querySelector(".cal-card");
+      if (!card) return;
+      let sx = 0, sy = 0, st = 0;
+      card.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }
+      }, { passive: true });
+      card.addEventListener("touchend", e => {
+        if (!e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25 && Date.now() - st < 700) {
+          document.getElementById(dx < 0 ? "calNextBtn" : "calPrevBtn").click();
+        }
+      }, { passive: true });
+    })();
 
     function openDayModal(y, m, d) {
       const subs = getSemSubjects();
@@ -3632,25 +3715,31 @@
       const subs = getSemSubjects();
       if (!subs.some(s => s.id === data.activeSubId)) data.activeSubId = subs[0]?.id || "";
       const box = document.getElementById("subjectChips");
+      const prevScroll = box.scrollLeft;
       const allChip = activeSubTab === "deadlines"
         ? `<button type="button" class="k-cat ${dlShowAll?"active":""}" id="dlAllChip">Svi</button>`
         : "";
       box.innerHTML = allChip + subs.map(s => `<button type="button" class="k-cat ${(activeSubTab==="deadlines" && dlShowAll)?"":(data.activeSubId===s.id?"active":"")}" data-subchip="${s.id}"><span class="sub-dot" style="background:${s.color};width:7px;height:7px;"></span>${escapeHtml(s.name)}</button>`).join("") +
         `<button type="button" class="k-cat" id="quickAddSubChip">+ Predmet</button>`;
-      const getSubPanel = () => document.getElementById(activeSubTab === "cw" ? "subCw" : activeSubTab === "deadlines" ? "subDeadlines" : "subNotes");
+      box.scrollLeft = prevScroll;
+      box.querySelector(".k-cat.active")?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+      const getMorphCard = () => document.getElementById(activeSubTab === "cw" ? "cwListCard" : activeSubTab === "deadlines" ? "dlListBox" : "notesListBox");
       document.getElementById("dlAllChip")?.addEventListener("click", () => {
         if (dlShowAll) return;
-        dlShowAll = true; tapVib(6); renderSubjects(); animEl(getSubPanel(), "slide-l");
+        dlShowAll = true; tapVib(6);
+        smoothMorph(getMorphCard(), null, "prev", renderSubjects);
       });
       box.querySelectorAll("[data-subchip]").forEach(b => b.addEventListener("click", () => {
         const nextId = b.dataset.subchip;
+        const wasAll = activeSubTab === "deadlines" && dlShowAll;
+        if (!wasAll && nextId === data.activeSubId) return;
         const oldIdx = subs.findIndex(s => s.id === data.activeSubId);
         const newIdx = subs.findIndex(s => s.id === nextId);
-        const wasAll = activeSubTab === "deadlines" && dlShowAll;
         data.activeSubId = nextId;
         if (activeSubTab === "deadlines") dlShowAll = false;
-        saveData(); tapVib(6); renderSubjects();
-        if (wasAll || newIdx !== oldIdx) animEl(getSubPanel(), newIdx >= oldIdx ? "slide-r" : "slide-l");
+        saveData(); tapVib(6);
+        smoothMorph(getMorphCard(), null, (wasAll || newIdx >= oldIdx) ? "next" : "prev", renderSubjects);
       }));
       document.getElementById("quickAddSubChip")?.addEventListener("click", () => {
         if (!data.semesters.length) return promptFirstSetup();
@@ -3918,7 +4007,8 @@
         const q = (nSearchEl.value || "").trim().toLowerCase();
         const notes = q ? allNotes.filter(n => (n.title + " " + n.text).toLowerCase().includes(q)) : allNotes;
         const box = document.getElementById("notesListBox");
-        box.innerHTML = notes.length ? `<div class="glass list-card">` + notes.map(n => `
+        box.className = "glass list-card";
+        box.innerHTML = notes.length ? notes.map(n => `
           <div class="row" data-opennote="${n.id}" style="cursor:pointer;">
             <div class="row-left">
               <span class="sub-dot" style="background:${getSubById(subId)?.color||"var(--accent)"}"></span>
@@ -3928,7 +4018,7 @@
               </div>
             </div>
             <button type="button" class="mini-del" data-delnote="${n.id}">&times;</button>
-          </div>`).join("") + `</div>` : `<div class="glass list-card"><div class="empty-msg">Nema bilješki za ovaj predmet.</div></div>`;
+          </div>`).join("") : `<div class="empty-msg">Nema bilješki za ovaj predmet.</div>`;
 
         box.querySelectorAll("[data-opennote]").forEach(r => r.addEventListener("click", e => {
           if (e.target.closest("button")) return;
@@ -3940,15 +4030,20 @@
       }
     }
 
+    const CW_FLT_ORD = ["all", "lecture", "tutorial", "assignment"];
     document.querySelectorAll("[data-cwflt]").forEach(b => b.addEventListener("click", () => {
-      if (cwFilter === b.dataset.cwflt) return;
-      cwFilter = b.dataset.cwflt;
+      const next = b.dataset.cwflt;
+      if (cwFilter === next) return;
+      const dir = CW_FLT_ORD.indexOf(next) >= CW_FLT_ORD.indexOf(cwFilter) ? "next" : "prev";
+      cwFilter = next;
       document.querySelectorAll("[data-cwflt]").forEach(x => x.classList.toggle("active", x === b));
-      tapVib(5); renderSubjects(); animEl(document.getElementById("cwListCard"), "soft-pop");
+      tapVib(5);
+      smoothMorph(document.getElementById("cwListCard"), null, dir, renderSubjects);
     }));
     document.getElementById("cwHideDoneBtn").addEventListener("click", e => {
       hideDoneCw = !hideDoneCw; e.currentTarget.classList.toggle("active", hideDoneCw);
-      tapVib(5); renderSubjects(); animEl(document.getElementById("cwListCard"), "soft-pop");
+      tapVib(5);
+      smoothMorph(document.getElementById("cwListCard"), null, "pop", renderSubjects);
     });
     document.getElementById("cwQuick10Btn").addEventListener("click", () => {
       if (!data.activeSubId) return promptFirstSetup();
@@ -4158,7 +4253,11 @@
         const filtersEl = document.getElementById("anChronoFilters");
         filtersEl.innerHTML = `<button type="button" class="k-cat ${chronoSubFilter==="all"?"active":""}" data-csub="all">Sve</button>` +
           subs.map(s => `<button type="button" class="k-cat ${chronoSubFilter===s.id?"active":""}" data-csub="${s.id}"><span class="sub-dot" style="background:${s.color};width:7px;height:7px;"></span>${escapeHtml(s.name)}</button>`).join("");
-        filtersEl.querySelectorAll("[data-csub]").forEach(b => b.addEventListener("click", () => { chronoSubFilter = b.dataset.csub; renderStats(); }));
+        filtersEl.querySelectorAll("[data-csub]").forEach(b => b.addEventListener("click", () => {
+          if (chronoSubFilter === b.dataset.csub) return;
+          chronoSubFilter = b.dataset.csub; tapVib(5); renderStats();
+          animEl(document.getElementById("anPeakHour"), "soft-pop");
+        }));
 
         // Precizna 24h Chrono podjela po minutama kroz sve sate koje sesija obuhvata
         const hrs = new Array(24).fill(0);
@@ -4272,8 +4371,12 @@
       smoothMorph(document.querySelector(".heat-card"), document.getElementById("hmGrid"), "next", renderStats);
       animEl(document.getElementById("hmTitle"), "title-slide-next");
     });
-    document.getElementById("ghostPrev").addEventListener("click", () => { if (ghostDays < 14) { tapVib(5); ghostDays++; renderStats(); animEl(document.getElementById("anGhostBox"), "slide-l"); } });
-    document.getElementById("ghostNext").addEventListener("click", () => { if (ghostDays > 1) { tapVib(5); ghostDays--; renderStats(); animEl(document.getElementById("anGhostBox"), "slide-r"); } });
+    document.getElementById("ghostPrev").addEventListener("click", () => {
+      if (ghostDays < 14) { tapVib(5); ghostDays++; smoothMorph(document.getElementById("anGhostBox"), null, "prev", renderStats); }
+    });
+    document.getElementById("ghostNext").addEventListener("click", () => {
+      if (ghostDays > 1) { tapVib(5); ghostDays--; smoothMorph(document.getElementById("anGhostBox"), null, "next", renderStats); }
+    });
 
     // === 5. PLAN ZADATAKA (DANAS / SUTRA) & RASPORED ===
     let activePlanSub = "tasks", showTodoArch = false;
@@ -4448,7 +4551,10 @@
               <button type="button" class="mini-del" data-archdel="${t.id}">&times;</button>
             </div>`;
           }).join("")}</div>` : ""}`;
-        document.getElementById("todoArchTogBtn").addEventListener("click", () => { showTodoArch = !showTodoArch; renderTasks(); });
+        document.getElementById("todoArchTogBtn").addEventListener("click", () => {
+          showTodoArch = !showTodoArch; tapVib(5); renderTasks();
+          if (showTodoArch) animEl(document.querySelector("#todoArchiveWrap .list-card"), "soft-pop");
+        });
         archWrap.querySelectorAll("[data-archdel]").forEach(b => b.addEventListener("click", () => {
           data.tasks = data.tasks.filter(x => x.id !== b.dataset.archdel);
           saveData(); renderTasks();
@@ -4477,15 +4583,10 @@
     document.querySelectorAll("[data-tday]").forEach(b => b.addEventListener("click", () => {
       const next = b.dataset.tday;
       if (next === todoDayMode) return;
-      todoDayMode = next; tapVib(6); renderTasks();
-      const cls = next === "tomorrow" ? "slide-r" : "slide-l";
-      [
-        document.getElementById("todoProgCard"),
-        document.querySelector(".todo-add-bar"),
-        document.getElementById("todoHelperBar"),
-        document.getElementById("todoListBox"),
-        document.getElementById("todoArchiveWrap")
-      ].forEach(el => animEl(el, cls));
+      todoDayMode = next; tapVib(6);
+      const dir = next === "tomorrow" ? "next" : "prev";
+      smoothMorph(document.getElementById("todoListBox"), null, dir, renderTasks);
+      animEl(document.getElementById("todoProgTitle"), `title-slide-${dir}`);
     }));
 
     function openClassModal(editId) {
@@ -4558,11 +4659,9 @@
     document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.addEventListener("click", () => {
       const nextDow = Number(b.dataset.dow);
       const oldDow = activeDow;
-      activeDow = nextDow;
-      renderSchedule();
-      if (nextDow !== oldDow) {
-        animEl(document.getElementById("schListBox"), nextDow > oldDow ? "slide-r" : "slide-l");
-      }
+      if (nextDow === oldDow) return;
+      activeDow = nextDow; tapVib(5);
+      smoothMorph(document.getElementById("schListBox"), null, nextDow > oldDow ? "next" : "prev", renderSchedule);
     }));
     document.getElementById("openAddClassBtn").addEventListener("click", () => openClassModal(null));
 
@@ -4655,7 +4754,7 @@
           showToast("Semestar obrisan");
         });
       }
-      document.getElementById("addSemBtn").addEventListener("click", () => {
+      const submitNewSem = () => {
         const name = document.getElementById("newSemIn").value.trim();
         if (!name) return showToast("Unesi naziv semestra");
         const id = "sem_" + Date.now();
@@ -4663,7 +4762,9 @@
         data.activeSemId = id; data.activeSubId = ""; data.timer.subjectId = "";
         saveData(); renderSemSelect(); renderSettingsManagers(); renderActiveTab();
         showToast(`✓ Dodan semestar: ${name}`);
-      });
+      };
+      document.getElementById("addSemBtn").addEventListener("click", submitNewSem);
+      document.getElementById("newSemIn").addEventListener("keydown", e => { if (e.key === "Enter") submitNewSem(); });
 
       const subs = getSemSubjects();
       const autoPalette = ["#34d399","#38bdf8","#a78bfa","#fbbf24","#fb7185","#2dd4bf","#818cf8","#fb923c","#a3e635","#f472b6"];
@@ -4699,7 +4800,7 @@
         saveData(); renderSettingsManagers(); renderActiveTab();
         showToast("Predmet obrisan");
       }));
-      document.getElementById("addSubBtn").addEventListener("click", () => {
+      const submitNewSub = () => {
         if (!data.activeSemId) return showToast("Prvo dodaj semestar iznad");
         const name = document.getElementById("newSubIn").value.trim();
         if (!name) return showToast("Unesi naziv predmeta");
@@ -4708,7 +4809,9 @@
         data.activeSubId = id; data.timer.subjectId = id;
         saveData(); renderSettingsManagers(); renderActiveTab();
         showToast(`✓ Dodan predmet: ${name}`);
-      });
+      };
+      document.getElementById("addSubBtn").addEventListener("click", submitNewSub);
+      document.getElementById("newSubIn").addEventListener("keydown", e => { if (e.key === "Enter") submitNewSub(); });
     }
 
     const semSelEl = document.getElementById("semSelect");
