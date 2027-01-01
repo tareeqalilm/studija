@@ -1252,20 +1252,20 @@
       will-change: transform, opacity;
       border: none !important; background: transparent !important; box-shadow: none !important;
     }
-    .morph-in-next { animation: morphInNext 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .morph-in-prev { animation: morphInPrev 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .morph-in-pop  { animation: morphInPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-    .morph-out-next { animation: morphOutNext 0.18s ease-out both; }
-    .morph-out-prev { animation: morphOutPrev 0.18s ease-out both; }
-    .morph-out-pop  { animation: morphOutPop 0.18s ease-out both; }
+    .morph-in-next  { animation: morphInNext 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-in-prev  { animation: morphInPrev 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-out-next { animation: morphOutNext 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-out-prev { animation: morphOutPrev 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
+    .morph-in-pop   { animation: morphInPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; will-change: transform, opacity; }
+    .morph-out-pop  { animation: morphOutPop 0.11s ease-out both; will-change: transform, opacity; }
     .title-slide-next { animation: titleInNext 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .title-slide-prev { animation: titleInPrev 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    @keyframes morphInNext  { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes morphOutNext { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-16px); } }
-    @keyframes morphInPrev  { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
-    @keyframes morphOutPrev { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(16px); } }
-    @keyframes morphInPop   { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
-    @keyframes morphOutPop  { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.97); } }
+    @keyframes morphInNext  { from { opacity: 0.25; transform: translateX(104%); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes morphOutNext { from { opacity: 1; transform: translateX(0); } to { opacity: 0.15; transform: translateX(-104%); } }
+    @keyframes morphInPrev  { from { opacity: 0.25; transform: translateX(-104%); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes morphOutPrev { from { opacity: 1; transform: translateX(0); } to { opacity: 0.15; transform: translateX(104%); } }
+    @keyframes morphInPop   { from { opacity: 0; transform: scale(0.975); } to { opacity: 1; transform: scale(1); } }
+    @keyframes morphOutPop  { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.975); } }
     @keyframes titleInNext  { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes titleInPrev  { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
     @keyframes softPop { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
@@ -2115,7 +2115,7 @@
       if (!cardEl) { renderFn(); return; }
       const isSelf = !gridEl || gridEl === cardEl;
       clearTimeout(cardEl._rhTimer);
-      cardEl.querySelectorAll(":scope > .morph-ghost").forEach(g => g.remove());
+      if (cardEl._finishMorph) cardEl._finishMorph();
 
       const prevH = cardEl.getBoundingClientRect().height;
       const cs = getComputedStyle(cardEl);
@@ -2146,12 +2146,18 @@
       renderFn();
       const nextH = cardEl.getBoundingClientRect().height;
 
-      const inTargets = isSelf ? [...cardEl.children] : [gridEl];
-      inTargets.forEach(el => {
-        el.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
-        void el.offsetWidth;
-        el.classList.add(`morph-in-${dir}`);
-      });
+      let inWrap = null;
+      if (isSelf) {
+        inWrap = document.createElement("div");
+        while (cardEl.firstChild) inWrap.appendChild(cardEl.firstChild);
+        cardEl.appendChild(inWrap);
+        void inWrap.offsetWidth;
+        inWrap.classList.add(`morph-in-${dir}`);
+      } else {
+        gridEl.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+        void gridEl.offsetWidth;
+        gridEl.classList.add(`morph-in-${dir}`);
+      }
       cardEl.prepend(ghost);
 
       cardEl.style.overflow = "hidden";
@@ -2160,13 +2166,20 @@
       cardEl.style.transition = "height 0.34s cubic-bezier(0.22, 1, 0.36, 1)";
       cardEl.style.height = `${nextH}px`;
 
-      cardEl._rhTimer = setTimeout(() => {
+      cardEl._finishMorph = () => {
+        cardEl._finishMorph = null;
         ghost.remove();
-        inTargets.forEach(el => el.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop"));
+        if (inWrap && inWrap.parentNode === cardEl) {
+          while (inWrap.firstChild) cardEl.insertBefore(inWrap.firstChild, inWrap);
+          inWrap.remove();
+        } else if (!isSelf && gridEl) {
+          gridEl.classList.remove("morph-in-next", "morph-in-prev", "morph-in-pop");
+        }
         cardEl.style.height = "";
         cardEl.style.overflow = "";
         cardEl.style.transition = "";
-      }, 360);
+      };
+      cardEl._rhTimer = setTimeout(cardEl._finishMorph, 360);
     }
 
     // === TEME I ŠARE ===
