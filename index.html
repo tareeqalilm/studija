@@ -878,7 +878,7 @@
     }
     .bs-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
     .bs-eyebrow { font-size: 10.5px; font-weight: 700; color: var(--muted); }
-    .bs-val { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 23px; font-weight: 600; color: var(--text-strong); line-height: 1.05; }
+    .bs-val { font-family: "Outfit", system-ui, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; color: var(--text-strong); line-height: 1.12; }
     .bs-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .r-badge {
@@ -5493,7 +5493,7 @@
     });
 
     // === 5. PLAN ZADATAKA (DANAS / SUTRA) & RASPORED ===
-    let activePlanSub = "tasks", showTodoArch = false, schTypeFilter = "all";
+    let activePlanSub = "tasks", showTodoArch = false, schTypeFilter = "all", schUserPickedDow = false;
     let todoDayMode = (new Date().getHours() >= 18) ? "tomorrow" : "today";
     let activeDow = Math.min(5, Math.max(1, new Date().getDay() || 1));
 
@@ -5765,6 +5765,7 @@
         };
         if (cls) Object.assign(cls, payload);
         else data.timetable.push({ id: "tt_" + Date.now(), ...payload });
+        schUserPickedDow = true;
         activeDow = payload.dayOfWeek;
         saveData(); closeModal(document.getElementById("formModal")); renderSchedule();
       });
@@ -5890,6 +5891,7 @@
         const nextDow = Number(b.dataset.wgday);
         if (nextDow === activeDow) return;
         const dir = nextDow > activeDow ? "next" : "prev";
+        schUserPickedDow = true;
         activeDow = nextDow; tapVib(5);
         smoothMorph(document.getElementById("schListBox"), null, dir, renderSchedule);
       }));
@@ -5902,9 +5904,34 @@
       }));
     }
 
+    function getSmartDefaultDow() {
+      const now = new Date(), d = now.getDay(), nowMin = now.getHours() * 60 + now.getMinutes();
+      const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
+      const weekCls = data.timetable.filter(c => subSet.has(c.subjectId) && Number(c.dayOfWeek) >= 1 && Number(c.dayOfWeek) <= 5);
+      const nextDayWithCls = fromDow => {
+        for (let step = 1; step <= 5; step++) {
+          const cand = ((fromDow - 1 + step) % 5) + 1;
+          if (weekCls.some(c => Number(c.dayOfWeek) === cand)) return cand;
+        }
+        return (fromDow % 5) + 1;
+      };
+      if (!weekCls.length) return (d === 0 || d === 6) ? 1 : d;
+      if (d === 0 || d === 6) return nextDayWithCls(5);
+      const todayCls = weekCls.filter(c => Number(c.dayOfWeek) === d);
+      if (todayCls.length) {
+        const lastEnd = Math.max(...todayCls.map(c => {
+          const [h, m] = (c.startTime || "09:00").split(":").map(Number);
+          return (h || 0) * 60 + (m || 0) + calcDiffMins(c.startTime, c.endTime || calcEndTime(c.startTime, c.durationMins));
+        }));
+        return nowMin >= lastEnd ? nextDayWithCls(d) : d;
+      }
+      return nextDayWithCls(d);
+    }
+
     function renderSchedule(skipGrid) {
       if (activePlanSub === "tasks") { renderTasks(); return; }
       if (activePlanSub === "habits") { return; }
+      if (!schUserPickedDow) activeDow = getSmartDefaultDow();
       document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.classList.toggle("active", Number(b.dataset.dow) === activeDow));
       const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
       const classes = data.timetable.filter(c => Number(c.dayOfWeek) === activeDow && subSet.has(c.subjectId)).sort((a,b) => a.startTime.localeCompare(b.startTime));
@@ -5955,6 +5982,7 @@
       const nextDow = Number(b.dataset.dow);
       const oldDow = activeDow;
       if (nextDow === oldDow) return;
+      schUserPickedDow = true;
       activeDow = nextDow; tapVib(5);
       smoothMorph(document.getElementById("schListBox"), null, nextDow > oldDow ? "next" : "prev", renderSchedule);
     }));
@@ -5983,14 +6011,23 @@
       animEl(document.getElementById("wgMeta"), "soft-pop");
     }
 
-    document.querySelectorAll("#schTypeFilters [data-scht]").forEach(b => b.addEventListener("click", () => {
-      const next = b.dataset.scht;
+    function setSchFilter(next) {
       if (next === schTypeFilter) return;
       schTypeFilter = next;
       tapVib(5);
-      document.querySelectorAll("#schTypeFilters [data-scht]").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("#schTypeFilters [data-scht]").forEach(x => x.classList.toggle("active", x.dataset.scht === next));
       applyWeeklyFilter();
+    }
+
+    document.querySelectorAll("#schTypeFilters [data-scht]").forEach(b => b.addEventListener("click", () => {
+      setSchFilter(b.dataset.scht);
     }));
+
+    document.getElementById("planTimetable")?.addEventListener("click", e => {
+      if (e.target.closest("button, a, input, select, #schListBox, .wg-ev, .wg-dh, .wg-slot, .k-cats, .sch-flt-bar")) return;
+      const ord = ["all", "P", "T", "L"];
+      setSchFilter(ord[(ord.indexOf(schTypeFilter) + 1) % ord.length]);
+    });
 
     (function initRoutine() {
       const rKey = `studija_rut_${toDateKey(new Date())}`;
