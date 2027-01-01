@@ -181,6 +181,7 @@
     }
 
     .icon-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -191,6 +192,26 @@
       cursor: pointer;
       flex-shrink: 0;
       transition: transform 0.14s var(--ease);
+    }
+    .icon-btn.has-badge::after {
+      content: ""; position: absolute; top: 5px; right: 5px;
+      width: 7.5px; height: 7.5px; border-radius: 50%;
+      background: var(--warn);
+      border: 1.5px solid var(--bg-base);
+      box-shadow: 0 0 8px rgba(251, 146, 60, 0.75);
+    }
+    .icon-btn.has-badge.is-soft::after {
+      background: var(--gold);
+      box-shadow: 0 0 7px rgba(251, 191, 36, 0.65);
+    }
+    .bk-highlight {
+      animation: bkFlash 4s var(--ease) forwards;
+    }
+    @keyframes bkFlash {
+      0% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0); }
+      12% { box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.36), 0 0 20px rgba(251, 146, 60, 0.30); border-color: var(--warn); }
+      82% { box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.22), 0 0 14px rgba(251, 146, 60, 0.16); border-color: var(--warn); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0); }
     }
     .icon-btn:active { transform: scale(0.92); }
 
@@ -461,7 +482,7 @@
     .st-col { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 8px; min-width: 0; }
     .st-col.right { border-left: 1px solid var(--line); }
     .st-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .st-val { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.6px; margin-top: 3px; line-height: 1.05; color: var(--accent-light); }
+    .st-val { font-family: "Outfit", system-ui, sans-serif; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.25px; margin-top: 3px; line-height: 1.12; color: var(--accent-light); }
     .st-val.gold { color: var(--gold); }
     .st-val.warn { color: var(--warn); }
 
@@ -679,7 +700,7 @@
     .row-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
     .row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .row-time { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent-light); line-height: 1; }
+    .row-time { font-family: "Outfit", system-ui, sans-serif; font-size: 15.5px; font-weight: 700; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; color: var(--accent-light); line-height: 1.1; }
     .mini-del {
       width: 24px; height: 24px; border-radius: 8px; border: none;
       background: none; color: var(--muted); font-size: 14px; cursor: pointer;
@@ -695,7 +716,7 @@
       grid-template-columns: 1fr 1fr;
       align-items: center;
     }
-    .night-strip .st-val { color: var(--text); font-size: 20px; }
+    .night-strip .st-val { color: var(--text); font-size: 17.5px; }
     .night-dur-row {
       grid-column: 1 / -1;
       margin-top: 8px;
@@ -1057,6 +1078,57 @@
     .vird-row:active { background: var(--surface-sub); }
     .vird-txt { flex: 1; font-size: 12.8px; font-weight: 600; color: var(--text); }
     .vird-row.done .vird-txt { opacity: 0.56; text-decoration: line-through; }
+
+    .rut-smart-card {
+      margin-top: 10px; border-radius: 22px; padding: 12px 13px; cursor: pointer;
+      background: radial-gradient(ellipse 85% 95% at 95% 15%, var(--rs-glow, var(--accent-soft)), transparent 65%), var(--glass);
+      transition: transform 0.14s var(--ease);
+    }
+    .rut-smart-card:active { transform: scale(0.985); }
+    .rut-smart-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .rut-smart-eye { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .rut-smart-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .rut-smart-sub { font-size: 14px; font-weight: 700; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rut-smart-why { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .rut-smart-foot {
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line);
+      font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .rut-tools-card { margin-top: 10px; border-radius: 22px; padding: 5px; }
+    .rut-tool-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 11px;
+      padding: 10px; border: none; border-bottom: 1px solid var(--line);
+      background: none; color: var(--text); text-align: left; cursor: pointer; border-radius: 16px;
+      transition: background 0.14s ease, transform 0.14s var(--ease);
+    }
+    .rut-tool-row:last-child { border-bottom: none; }
+    .rut-tool-row:active { background: var(--surface-sub); transform: scale(0.988); }
+    .break-lab-card {
+      position: relative; overflow: hidden; margin-top: 12px; padding: 13px 14px;
+      border-radius: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-decoration: none; color: var(--text);
+      background: radial-gradient(circle 130px at 14% 50%, hsla(var(--h), 78%, 54%, 0.16), transparent 70%),
+                  radial-gradient(ellipse 75% 100% at 92% 15%, rgba(56, 189, 248, 0.10), transparent 65%),
+                  var(--glass);
+      transition: transform 0.15s var(--ease), border-color 0.2s;
+    }
+    .break-lab-card:active { transform: scale(0.982); border-color: var(--accent-border); }
+    .bl-orb {
+      position: relative; width: 40px; height: 40px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bl-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 1.5px dashed var(--accent-border);
+      animation: reSpinSlow 18s linear infinite;
+    }
+    .bl-core {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      color: var(--accent-light); display: flex; align-items: center; justify-content: center;
+    }
+    .bl-eye { font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--accent-light); }
 
     /* Bottom Sheet Modali */
     .modal-backdrop {
@@ -1443,7 +1515,7 @@
     .rc-tile:nth-child(3) { animation-delay: 1s; }
     .rc-tile:nth-child(4) { animation-delay: 1.5s; }
     @keyframes rcFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3px); } }
-    .rc-tile-v { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 24px; font-weight: 600; color: var(--accent-light); line-height: 1.05; }
+    .rc-tile-v { font-family: "Outfit", system-ui, sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; color: var(--accent-light); line-height: 1.12; }
     .rc-tile-l { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-top: 3px; }
     .rc-mix-bar { width: 100%; max-width: 300px; height: 9px; border-radius: 99px; overflow: hidden; display: flex; margin-top: 14px; background: var(--line); }
     .rc-foot { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
@@ -1657,6 +1729,10 @@
                   radial-gradient(ellipse 90% 45% at 10% 15%, hsla(var(--h), 80%, 54%, 0.14), transparent 65%),
                   var(--glass-solid);
     }
+    #ignitionModal .sheet:not(.is-scrolled) .sheet-head { background: transparent; }
+    .ign-field-col { flex-direction: column; align-items: stretch; gap: 6px; }
+    .ign-field-col input[type="text"], .ign-field-col select { width: 100%; }
+    .gps-btn.ign-ready { box-shadow: 0 4px 20px var(--accent-soft), 0 0 0 2px var(--accent-border); }
     .ign-prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
     .ign-seg { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
     .ign-seg i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--accent-light)); transition: width 0.38s var(--ease); }
@@ -2153,13 +2229,19 @@
             <div class="bs-sub" id="dlNextTitle">Nema aktivnih</div>
           </div>
         </div>
-        <button type="button" class="gps-btn" id="openAddDlBtn" style="margin:0 0 12px;padding:10px;">+ Dodaj novi rok / ispit</button>
+        <button type="button" class="glass-cta" id="openAddDlBtn" style="margin:0 0 12px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Dodaj novi rok / ispit
+        </button>
         <div class="glass list-card" id="dlListBox"></div>
       </div>
 
       <!-- BILJEŠKE -->
       <div id="subNotes" class="gsub hidden">
-        <button type="button" class="gps-btn" id="openAddNoteBtn" style="margin:0 0 10px;padding:10px;">+ Nova bilješka za predmet</button>
+        <button type="button" class="glass-cta" id="openAddNoteBtn" style="margin:0 0 10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova bilješka za predmet
+        </button>
         <input type="search" class="notes-search hidden" id="notesSearchIn" placeholder="Pretraži bilješke predmeta..." autocomplete="off" />
         <div id="notesListBox"></div>
       </div>
@@ -2341,6 +2423,7 @@
             </div>
             <span class="vird-badge" id="rutBadge">0 / 6</span>
           </div>
+          <div class="prog-track" style="margin-bottom:8px;"><div class="prog-fill" id="rutProgBar"></div></div>
           <div class="list" id="rutList">
             <div class="vird-row" data-rut="deep"><span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><div class="vird-txt">Najteži predmet prvi (60 min)</div><div class="row-sub">Telefon van sobe • bez prekidanja</div></div></div>
             <div class="vird-row" data-rut="recall"><span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div><div class="vird-txt">Aktivno prisjećanje (Active Recall)</div><div class="row-sub">Zatvori knjigu i napiši sve što znaš iz glave</div></div></div>
@@ -2351,21 +2434,40 @@
           </div>
         </div>
 
-        <button type="button" class="ign-banner" id="openIgnitePlanBtn">
-          <span style="display:flex;align-items:center;gap:11px;min-width:0;">
-            <span class="ign-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-            <span><div class="ign-ttl">Razbij blokadu</div><div class="ign-sub">Kad nemaš volje • protokol za 5 min start</div></span>
-          </span>
-          <span class="ign-pill">Start &#8250;</span>
-        </button>
+        <div id="rutSmartBox"></div>
 
-        <button type="button" class="ign-banner sg-cool" id="openStudyGuideBtn">
-          <span style="display:flex;align-items:center;gap:11px;min-width:0;">
-            <span class="ign-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
-            <span><div class="ign-ttl">Kako učiti pametno</div><div class="ign-sub">Provjerene metode • listaš swipe-om</div></span>
+        <div class="glass rut-tools-card">
+          <button type="button" class="rut-tool-row" id="openIgnitePlanBtn">
+            <span style="display:flex;align-items:center;gap:11px;min-width:0;">
+              <span class="ign-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+              <span><div class="ign-ttl">Razbij blokadu</div><div class="ign-sub">Kad nemaš volje • protokol za 5 min start</div></span>
+            </span>
+            <span class="ign-pill" style="background:rgba(251,191,36,0.09);border-color:rgba(251,191,36,0.24);color:var(--gold);">Start &#8250;</span>
+          </button>
+
+          <button type="button" class="rut-tool-row" id="openStudyGuideBtn">
+            <span style="display:flex;align-items:center;gap:11px;min-width:0;">
+              <span class="ign-ico" style="background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-light);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+              <span><div class="ign-ttl">Kako učiti pametno</div><div class="ign-sub">Provjerene metode • listaš swipe-om</div></span>
+            </span>
+            <span class="ign-pill" style="background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-light);">Otvori &#8250;</span>
+          </button>
+        </div>
+
+        <a href="pauza.html" class="glass break-lab-card" id="openBreakLabLink">
+          <span style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <span class="bl-orb">
+              <span class="bl-ring"></span>
+              <span class="bl-core"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg></span>
+            </span>
+            <span style="min-width:0;">
+              <div class="bl-eye">Mentalna pauza • 2–5 min</div>
+              <div class="ign-ttl">Odmori mozak pametno</div>
+              <div class="ign-sub">Schulte fokus • Memorija • 4-4-4 disanje</div>
+            </span>
           </span>
-          <span class="ign-pill">Otvori &#8250;</span>
-        </button>
+          <span class="ign-pill" style="background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-light);">Uđi &#8250;</span>
+        </a>
       </div>
     </div>
   </div>
@@ -2631,6 +2733,7 @@
         <button type="button" class="close-btn" id="importJsonBtn" style="padding:10px;">Uvezi JSON</button>
       </div>
       <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+      <button type="button" class="reset-btn" id="openSelectiveClearBtn" style="background:rgba(251,146,60,0.10);border-color:rgba(251,146,60,0.28);color:var(--warn);">Očisti historiju (zadrži predmete)</button>
       <button type="button" class="reset-btn" id="resetAllBtn">Vrati na zadane podatke</button>
       <button type="button" class="about-entry" id="openAboutBtn">
         <span>O aplikaciji • Studija Fokus OS</span>
@@ -2826,6 +2929,7 @@
       const s = JSON.stringify(data);
       safeSet(LS_DATA, s);
       mirrorToIdb(LS_DATA, s);
+      if (typeof syncBackupDot === "function") syncBackupDot();
     };
 
     const escapeHtml = s => String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -3701,7 +3805,7 @@
           subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
           subAct.innerHTML = `Postavi ${icoChev}`;
         } else {
-          const sparkTag = t.customFocusSec > 0 ? `<span style="color:var(--gold);font-size:11px;margin-left:4px;">• 5m Start</span>` : "";
+          const sparkTag = t.customFocusSec > 0 ? `<span style="color:var(--gold);font-size:11px;margin-left:4px;">• ${Math.max(1, Math.round(t.customFocusSec / 60))}m Start</span>` : "";
           subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}${sparkTag}</span>`;
           subAct.innerHTML = t.running ? `<span class="live-dot"></span> Fokus` : `Promijeni ${icoChev}`;
         }
@@ -4090,32 +4194,37 @@
     const IGN_FEELS = {
       overwhelm: {
         lbl: "Previše gradiva — ne znam odakle početi",
-        msg: "<strong>Paralizovan si jer gledaš cijelu planinu.</strong> Ne trebaš danas riješiti planinu, nego samo <strong>jedan kamen ispred nogu</strong>. Mozak se smiri čim zadatak postane toliko mali da ga ne može odbiti."
+        msg: "<strong>Paralizovan si jer gledaš cijelu planinu.</strong> Ne trebaš danas riješiti cijeli ispit — samo <strong>jedan kamen ispred nogu</strong>. Čim suziš fokus na jednu sitnu stavku, pritisak u glavi odmah pada."
       },
       lazy: {
         lbl: "Mrsko mi je — nula volje i energije",
-        msg: "<strong>Motivacija ne dolazi prije rada — ona nastaje tek nakon 3–4 minute rada.</strong> Ne čekaj da ti se „da“. Dogovor je samo 5 minuta mehaničkog početka; poslije 5 minuta možeš stati bez grižnje savjesti."
+        msg: "<strong>Motivacija ne dolazi prije rada — ona nastaje tek nakon 3 minute rada.</strong> Ne čekaj da ti se „da“. Dogovori se sa sobom na par minuta mehaničkog početka; poslije toga smiješ stati bez grižnje savjesti."
       },
       guilt: {
         lbl: "Fulio sam dane — strah me da sam zakasnio",
         msg: "<strong>Pravilo nule:</strong> Propušteni dani su već zaključani u prošlosti. Najgora greška je da iz straha od jučerašnjeg minusa pokvariš i današnji dan. <strong>Danas ne nadoknađuješ dug — samo pališ motor.</strong>"
+      },
+      distract: {
+        lbl: "Distrakcije — stalno gledam u telefon",
+        msg: "<strong>Dopaminska zamka:</strong> Telefon nudi brzu nagradu bez napora pa gradivo djeluje teško. Ne treba ti snaga volje za 2 sata — samo <strong>fizički odvoji ekran na par minuta</strong> dok mozak ne prebaci brzinu."
       }
     };
     const IGN_MICROS = [
-      "Samo pročitaj 1 stranicu / slajd",
-      "Riješi samo 1 najlakši zadatak",
-      "Napiši samo grube naslove na papir",
-      "Prepiši 3 ključne formule / definicije"
+      "Pročitaj 1 slajd / stranicu",
+      "Riješi 1 najlakši zadatak",
+      "Prepiši 3 ključne formule",
+      "Napiši grube naslove"
     ];
 
-    let ignState = { step: 0, feel: "guilt", subId: "", micro: IGN_MICROS[0], checks: [false, false, false] };
+    let ignState = { step: 0, feel: "guilt", subId: "", micro: IGN_MICROS[0], mins: 5, checks: [false, false, false] };
 
     function openIgnitionDonePrompt(doneSec) {
+      const doneMin = Math.max(1, Math.round(doneSec / 60));
       document.getElementById("formModalTitle").textContent = "Blokada probijena! 🔥";
       document.getElementById("formModalBody").innerHTML = `
-        <div class="sheet-note">Uradio si prvih <strong>5 minuta</strong> i probio najteži dio — trenje starta. Kako želiš dalje?</div>
+        <div class="sheet-note">Uradio si prvih <strong>${doneMin} min</strong> i probio najteži dio — trenje starta. Kako želiš dalje?</div>
         <button type="button" class="gps-btn" id="ignContBtn" style="margin-bottom:8px;">▶ Ušao sam u ritam — Nastavi učiti (Štoperica)</button>
-        <button type="button" class="close-btn" id="ignSaveOnlyBtn" style="width:100%;padding:11px;">✓ Dovoljno za sad — Sačuvaj 5 min pobjedu</button>`;
+        <button type="button" class="close-btn" id="ignSaveOnlyBtn" style="width:100%;padding:11px;">✓ Dovoljno za sad — Sačuvaj ${doneMin}m pobjedu</button>`;
       document.getElementById("ignContBtn").addEventListener("click", () => {
         closeModal(document.getElementById("formModal"));
         data.timer.mode = "stopwatch";
@@ -4124,8 +4233,10 @@
         data.timer.elapsedBefore = doneSec;
         data.timer.startedAt = Date.now();
         data.timer.running = true;
-        saveData(); syncWakeLock(); syncBackgroundTimer(true); renderFocus();
-        showToast("▶ Nastavljeno sa 5m u štoperici!");
+        saveData(); syncWakeLock(); syncBackgroundTimer(true);
+        if (activeTab !== "focus") switchTab("focus"); else renderFocus();
+        animEl(document.getElementById("heroCard"), "soft-pop");
+        showToast(`▶ Nastavljeno sa ${doneMin}m u štoperici!`);
       });
       document.getElementById("ignSaveOnlyBtn").addEventListener("click", () => {
         closeModal(document.getElementById("formModal"));
@@ -4166,36 +4277,81 @@
               x.lastElementChild.textContent = on ? "✓" : "";
             });
             const rep = document.getElementById("ignReplyBox");
-            morphHeight(box.querySelector(".ign-hero-card"), () => { rep.innerHTML = IGN_FEELS[ignState.feel].msg; });
+            rep.innerHTML = IGN_FEELS[ignState.feel].msg;
             animEl(rep, "soft-pop");
           }));
           document.getElementById("ignNext0").addEventListener("click", () => { tapVib(); ignState.step = 1; renderIgnitionStep("next"); });
         } else if (ignState.step === 1) {
+          const buildCwSelect = sid => {
+            const sel = document.getElementById("ignCwSel");
+            if (!sel) return;
+            const cwOrd = { lecture: 0, tutorial: 1, assignment: 2 };
+            const cwList = data.coursework.filter(c => c.subjectId === sid && !c.completed)
+              .sort((a, b) => Number(!!b.isCurrent) - Number(!!a.isCurrent) || (cwOrd[a.type] ?? 9) - (cwOrd[b.type] ?? 9) || a.index - b.index);
+            const tList = data.tasks.filter(t => t.dateKey === toDateKey(new Date()) && !t.done && t.subjectId === sid);
+            let h = `<option value="">— Slobodno vježbanje / Brzi start —</option>`;
+            if (cwList.length) {
+              h += `<optgroup label="Gradivo (nezavršeno)">${cwList.map(c => {
+                const pr = c.type === "lecture" ? "P" : c.type === "tutorial" ? "T" : "ZSR";
+                const lbl = `${c.isCurrent ? "★ " : ""}${pr}${String(c.index).padStart(2, "0")} • ${c.title}`;
+                return `<option value="${escapeHtml(c.title)}">${escapeHtml(lbl)}</option>`;
+              }).join("")}</optgroup>`;
+            }
+            if (tList.length) {
+              h += `<optgroup label="Današnji zadaci">${tList.map(t => `<option value="${escapeHtml(t.title)}">${escapeHtml(t.title)}</option>`).join("")}</optgroup>`;
+            }
+            sel.innerHTML = h;
+          };
+
           box.innerHTML = `
             <div class="ign-hero-card">
-              <div class="ign-step-lbl">Korak 2 / 3 • Pravilo 5 minuta</div>
+              <div class="ign-step-lbl">Korak 2 / 3 • Pravilo malog starta</div>
               <div class="ign-h">Smiješno mali prvi korak</div>
-              <div class="ign-p">Dogovor je samo <strong>5 minuta</strong>. Nakon toga imaš pravo stati — ali kad probiješ start, mozak obično sam nastavi (<em>Zeigarnik efekat</em>).</div>
+              <div class="ign-p">Dogovor je samo <strong>${ignState.mins} min</strong>. Nakon toga smiješ stati — ali kad probiješ start, mozak obično sam nastavi (<em>Zeigarnik efekat</em>).</div>
               <div class="field" style="margin-top:10px;"><label>Predmet</label><select id="ignSubSel">${subs.map(s => `<option value="${s.id}" ${s.id===ignState.subId?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
-              <div class="ign-chips">
+              <div class="field"><label>Trajanje</label><span style="display:flex;gap:5px;">${[2,5,10].map(m => `<button type="button" class="g-toggle ${ignState.mins===m?"active":""}" data-idur="${m}">${m}m</button>`).join("")}</span></div>
+              <div class="field ign-field-col"><label>Izaberi iz gradiva (opc.)</label><select id="ignCwSel"></select></div>
+              <div class="ign-chips" id="ignChipsBox">
                 ${IGN_MICROS.map(m => `<button type="button" class="ign-chip ${ignState.micro===m?"active":""}" data-imicro="${escapeHtml(m)}">${escapeHtml(m)}</button>`).join("")}
               </div>
-              <div class="field" style="margin-top:9px;margin-bottom:0;"><label>Moj korak</label><input type="text" id="ignMicroIn" value="${escapeHtml(ignState.micro)}" style="width:185px;" /></div>
+              <div class="field ign-field-col" style="margin-top:9px;margin-bottom:0;"><label>Moj prvi korak</label><input type="text" id="ignMicroIn" value="${escapeHtml(ignState.micro)}" placeholder="npr. Vježbanje zadataka..." /></div>
             </div>
             <div class="ign-nav">
               <button type="button" class="close-btn" id="ignPrev1" style="padding:11px;">&#8249; Nazad</button>
               <button type="button" class="gps-btn" id="ignNext1" style="margin:0;">Dalje: Brza priprema &#8250;</button>
             </div>`;
 
-          document.getElementById("ignSubSel").addEventListener("change", e => { ignState.subId = e.target.value; });
+          buildCwSelect(ignState.subId);
           const mIn = document.getElementById("ignMicroIn");
-          mIn.addEventListener("input", () => { ignState.micro = mIn.value; });
+          const cwSel = document.getElementById("ignCwSel");
+          const syncChipActive = () => box.querySelectorAll("[data-imicro]").forEach(x => x.classList.toggle("active", x.dataset.imicro === ignState.micro));
+
+          document.getElementById("ignSubSel").addEventListener("change", e => {
+            ignState.subId = e.target.value;
+            buildCwSelect(ignState.subId);
+          });
+          cwSel.addEventListener("change", () => {
+            if (!cwSel.value) return;
+            ignState.micro = cwSel.value;
+            mIn.value = ignState.micro;
+            syncChipActive();
+            tapVib(5);
+          });
+          box.querySelectorAll("[data-idur]").forEach(b => b.addEventListener("click", () => {
+            ignState.mins = Number(b.dataset.idur);
+            tapVib(5);
+            box.querySelectorAll("[data-idur]").forEach(x => x.classList.toggle("active", x === b));
+            const p = box.querySelector(".ign-p strong");
+            if (p) p.textContent = `${ignState.mins} min`;
+          }));
           box.querySelectorAll("[data-imicro]").forEach(b => b.addEventListener("click", () => {
             ignState.micro = b.dataset.imicro;
             mIn.value = ignState.micro;
+            cwSel.value = "";
             tapVib();
-            box.querySelectorAll("[data-imicro]").forEach(x => x.classList.toggle("active", x === b));
+            syncChipActive();
           }));
+          mIn.addEventListener("input", () => { ignState.micro = mIn.value; syncChipActive(); });
           document.getElementById("ignPrev1").addEventListener("click", () => { tapVib(); ignState.step = 0; renderIgnitionStep("prev"); });
           document.getElementById("ignNext1").addEventListener("click", () => { tapVib(); ignState.step = 2; renderIgnitionStep("next"); });
         } else {
@@ -4218,13 +4374,15 @@
             </div>
             <div class="ign-nav">
               <button type="button" class="close-btn" id="ignPrev2" style="padding:11px;">&#8249; Nazad</button>
-              <button type="button" class="gps-btn" id="ignGoBtn" style="margin:0;">▶ Pokreni 5:00 start</button>
+              <button type="button" class="gps-btn" id="ignGoBtn" style="margin:0;">▶ Pokreni ${ignState.mins}:00 start</button>
             </div>`;
 
+          const syncReady = () => document.getElementById("ignGoBtn")?.classList.toggle("ign-ready", ignState.checks.every(Boolean));
           box.querySelectorAll("[data-irit]").forEach(r => r.addEventListener("click", () => {
             const idx = Number(r.dataset.irit);
             ignState.checks[idx] = !ignState.checks[idx];
             r.classList.toggle("done", ignState.checks[idx]);
+            syncReady();
             if (ignState.checks[idx]) { tapVib(12); showNurCelebrate(null, r.querySelector(".vird-chk")); }
             else tapVib();
           }));
@@ -4233,18 +4391,24 @@
             if (data.timer.running || getTimerElapsed() >= 5) {
               return showToast("Zaustavi ili sačuvaj trenutni tajmer prvo");
             }
-            closeModal(document.getElementById("ignitionModal"));
+            const mins = ignState.mins || 5;
             data.timer.subjectId = ignState.subId;
             data.timer.mode = "pomodoro";
             data.timer.phase = "focus";
-            data.timer.customFocusSec = 300;
+            data.timer.customFocusSec = mins * 60;
             data.timer.elapsedBefore = 0;
             data.timer.pendingNote = ignState.micro || IGN_MICROS[0];
             data.timer.startedAt = Date.now();
             data.timer.running = true;
             saveData(); syncWakeLock(); syncBackgroundTimer(true);
-            renderFocus();
-            showNurCelebrate("🔥 Idemo! Samo prvih 5 minuta", document.getElementById("heroCard"));
+            closeModal(document.getElementById("ignitionModal"));
+            setTimeout(() => {
+              if (activeTab !== "focus") switchTab("focus");
+              else renderFocus();
+              animEl(document.getElementById("heroCard"), "soft-pop");
+              animEl(document.getElementById("timerClock"), "is-morph");
+              showNurCelebrate(`🔥 Idemo! Samo prvih ${mins} min`, document.getElementById("heroCard"));
+            }, 140);
           });
         }
       };
@@ -5930,7 +6094,7 @@
 
     function renderSchedule(skipGrid) {
       if (activePlanSub === "tasks") { renderTasks(); return; }
-      if (activePlanSub === "habits") { return; }
+      if (activePlanSub === "habits") { if (window.renderRoutineExtras) window.renderRoutineExtras(); return; }
       if (!schUserPickedDow) activeDow = getSmartDefaultDow();
       document.querySelectorAll("#schDayPills [data-dow]").forEach(b => b.classList.toggle("active", Number(b.dataset.dow) === activeDow));
       const subs = getSemSubjects(), subSet = new Set(subs.map(s => s.id));
@@ -6030,16 +6194,126 @@
     });
 
     (function initRoutine() {
-      const rKey = `studija_rut_${toDateKey(new Date())}`;
-      let state = {}; try { state = JSON.parse(safeGet(rKey) || "{}"); } catch (e) {}
-      const rows = document.querySelectorAll("#rutList .vird-row"), badge = document.getElementById("rutBadge");
+      const getKey = () => `studija_rut_${toDateKey(new Date())}`;
+      let state = {}; try { state = JSON.parse(safeGet(getKey()) || "{}"); } catch (e) {}
+      const rows = document.querySelectorAll("#rutList .vird-row");
+      const badge = document.getElementById("rutBadge");
+      const progBar = document.getElementById("rutProgBar");
+
+      function renderSmartReview() {
+        const box = document.getElementById("rutSmartBox");
+        if (!box) return;
+        const subs = getSemSubjects();
+        if (!data.semesters.length || !subs.length) { box.innerHTML = ""; return; }
+
+        const now = new Date();
+        const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const dayDiff = ts => {
+          const d = new Date(ts);
+          return Math.floor((todayMid - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400000);
+        };
+
+        const ranked = subs.map(s => {
+          const sSess = data.sessions.filter(x => x.subjectId === s.id);
+          const solidSess = sSess.filter(x => x.durationSec >= 300);
+          const refSess = solidSess.length ? solidSess : sSess;
+          const lastTs = refSess.length ? Math.max(...refSess.map(x => x.timestamp)) : 0;
+          const daysAgo = lastTs ? Math.max(0, dayDiff(lastTs)) : 999;
+          const todaySec = sSess.filter(x => x.timestamp >= todayMid).reduce((a, b) => a + b.durationSec, 0);
+          const totSec = sSess.reduce((a, b) => a + b.durationSec, 0);
+          const dls = data.deadlines.filter(d => d.subjectId === s.id && !d.completed)
+            .map(d => ({ d, left: Math.floor((new Date(d.date).setHours(0,0,0,0) - todayMid) / 86400000) }))
+            .filter(x => x.left >= 0).sort((a, b) => a.left - b.left);
+          const nextDl = dls[0] || null;
+          const curCw = data.coursework.find(c => c.subjectId === s.id && c.isCurrent && !c.completed);
+
+          let score = 0, why = "", bTxt = "", bCls = "b-t", isDl = false, note = curCw ? curCw.title : "Ponavljanje";
+          if (nextDl && nextDl.left <= 5) {
+            score = 120 - nextDl.left * 12 + Math.min(30, daysAgo * 5);
+            why = `Rok „${nextDl.d.title}“ je ${nextDl.left === 0 ? "danas" : nextDl.left === 1 ? "sutra" : `za ${nextDl.left} dana`}${daysAgo >= 2 && daysAgo < 999 ? ` • pauza ${daysAgo}d` : ""}.`;
+            bTxt = nextDl.left === 0 ? "Danas!" : `${nextDl.left}d`;
+            bCls = "b-bad"; isDl = true; note = nextDl.d.title;
+          } else if (daysAgo === 999) {
+            score = 85;
+            why = "Ovaj predmet još nema upisanih sesija — probij led sa 15–25 min.";
+            bTxt = "Novo"; bCls = "b-z";
+          } else if (daysAgo >= 3) {
+            score = 60 + Math.min(35, daysAgo * 6);
+            why = `Zadnji put si učio prije ${daysAgo} dana — idealno za aktivno prisjećanje da ne izblijedi.`;
+            bTxt = `${daysAgo}d pauze`; bCls = daysAgo >= 5 ? "b-bad" : "b-z";
+          } else if (daysAgo === 2) {
+            score = 45;
+            why = "2 dana od zadnje sesije — pravi trenutak za kratko razmaknuto ponavljanje.";
+            bTxt = "2d pauze"; bCls = "b-t";
+          } else if (curCw && todaySec < 1500) {
+            score = 32;
+            why = `Označeno „U toku“: ${curCw.title} — nastavi gdje si stao.`;
+            bTxt = "U toku"; bCls = "b-p";
+          } else {
+            score = Math.max(1, 20 - Math.round(totSec / 3600) - (todaySec > 0 ? 10 : 0));
+            why = todaySec > 0 ? "Sve je svježe! Možeš lagano utvrditi gradivo ili završiti rutinu." : "Dobar ritam — kratka sesija održava kontinuitet.";
+            bTxt = "Svježe ✓"; bCls = "b-ok";
+          }
+          return { s, score, why, bTxt, bCls, isDl, note, daysAgo };
+        }).sort((a, b) => b.score - a.score);
+
+        const top = ranked[0], sec = ranked[1];
+        const hsl = hexToHsl(top.s.color || "#34d399");
+        box.innerHTML = `<div class="glass rut-smart-card" id="rutSmartCard" style="--rs-glow:hsla(${hsl.h},${Math.max(58,hsl.s)}%,54%,0.16);">
+          <div class="rut-smart-top">
+            <span class="rut-smart-eye">Šta ponoviti danas?</span>
+            <span class="r-badge ${top.bCls}">${top.bTxt}</span>
+          </div>
+          <div class="rut-smart-main">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+              <span class="sub-dot" style="background:${top.s.color};box-shadow:0 0 8px ${top.s.color};width:10px;height:10px;"></span>
+              <div style="min-width:0;">
+                <div class="rut-smart-sub">${escapeHtml(top.s.name)}</div>
+                <div class="rut-smart-why">${escapeHtml(top.why)}</div>
+              </div>
+            </div>
+            <button type="button" class="todo-play" id="rutSmartGoBtn" title="Pokreni fokus">▶</button>
+          </div>
+          ${sec && sec.score >= 45 ? `<div class="rut-smart-foot"><span>Također čeka: <strong style="color:var(--text);">${escapeHtml(sec.s.name)}</strong></span><span>${sec.bTxt}</span></div>` : ""}
+        </div>`;
+
+        document.getElementById("rutSmartGoBtn")?.addEventListener("click", e => {
+          e.stopPropagation();
+          if (data.timer.running || getTimerElapsed() >= 5) {
+            return showToast("Zaustavi ili sačuvaj trenutni tajmer prvo");
+          }
+          data.timer.subjectId = top.s.id;
+          data.timer.phase = "focus";
+          data.timer.elapsedBefore = 0;
+          data.timer.pendingNote = top.note;
+          data.timer.startedAt = Date.now();
+          data.timer.running = true;
+          saveData(); syncWakeLock(); syncBackgroundTimer(true);
+          switchTab("focus");
+          showToast(`▶ Fokus: ${top.s.name}`);
+        });
+        document.getElementById("rutSmartCard")?.addEventListener("click", e => {
+          if (e.target.closest("button")) return;
+          data.activeSubId = top.s.id;
+          if (top.isDl) dlShowAll = false;
+          saveData(); switchTab("subjects"); goSubjectsSub(top.isDl ? "deadlines" : "cw");
+        });
+      }
+
       const paint = () => {
         let cnt = 0;
         rows.forEach(r => { const ok = !!state[r.dataset.rut]; r.classList.toggle("done", ok); if (ok) cnt++; });
         badge.textContent = `${cnt} / ${rows.length}`;
+        if (progBar) {
+          const pct = Math.round((cnt / rows.length) * 100);
+          progBar.style.width = `${pct}%`;
+          progBar.classList.toggle("is-full", cnt === rows.length);
+        }
+        renderSmartReview();
       };
+
       rows.forEach(r => r.addEventListener("click", () => {
-        state[r.dataset.rut] = !state[r.dataset.rut]; safeSet(rKey, JSON.stringify(state));
+        state[r.dataset.rut] = !state[r.dataset.rut]; safeSet(getKey(), JSON.stringify(state));
         if (state[r.dataset.rut]) {
           tapVib(14);
           const doneAll = [...rows].every(x => !!state[x.dataset.rut]);
@@ -6048,11 +6322,13 @@
         }
         paint();
       }));
+
+      window.renderRoutineExtras = () => { renderSmartReview(); };
       paint();
       window.autoCheckRoutinePlan = () => {
         if (state.plan) return false;
         state.plan = true;
-        safeSet(rKey, JSON.stringify(state));
+        safeSet(getKey(), JSON.stringify(state));
         paint();
         const planRow = document.querySelector('#rutList .vird-row[data-rut="plan"]');
         if (planRow) animEl(planRow.querySelector(".vird-chk"), "soft-pop");
@@ -6490,8 +6766,29 @@
           if (sp && est.usage != null) sp.textContent = ` • Keš/PWA: ${(est.usage / 1024).toFixed(0)} KB`;
         }).catch(() => {});
       }
+      const bkLvl = getBackupLevel();
+      if (bkLvl === 1) {
+        stBox.innerHTML += `<br><span style="color:var(--gold);font-weight:700;">Podsjetnik (7d+): preporučujemo da preuzmeš JSON backup</span>`;
+      } else if (bkLvl === 2) {
+        stBox.innerHTML += `<br><span style="color:var(--warn);font-weight:700;">Hitno (30d+): sačuvaj JSON backup da ne izgubiš cijeli semestar!</span>`;
+      }
       renderSettingsManagers();
       openModal(document.getElementById("settingsModal"));
+      if (bkLvl > 0 && !backupGuidedOnce) {
+        backupGuidedOnce = true;
+        setTimeout(() => {
+          const exBtn = document.getElementById("exportJsonBtn");
+          const stEl = document.getElementById("setStorageStatus");
+          exBtn?.scrollIntoView({ behavior: "smooth", block: "center" });
+          [stEl, exBtn].forEach(el => {
+            if (!el) return;
+            el.classList.remove("bk-highlight");
+            void el.offsetWidth;
+            el.classList.add("bk-highlight");
+            setTimeout(() => el.classList.remove("bk-highlight"), 4100);
+          });
+        }, 300);
+      }
     });
 
     document.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => { cfg.themeColor = b.dataset.color; applyTheme(); saveCfg(); }));
@@ -6548,13 +6845,31 @@
       if (cfg.screenMode === "fullscreen" && !document.fullscreenElement) applyScreenMode();
     }, { passive: true });
 
+    let backupGuidedOnce = false;
+    function getBackupLevel() {
+      if (data.sessions.length < 20) return 0;
+      const firstTs = Math.min(...data.sessions.map(s => s.timestamp || Date.now()));
+      const daysSince = (Date.now() - (cfg.lastBackupAt || firstTs)) / 86400000;
+      if (!cfg.lastBackupAt) return (data.sessions.length >= 40 || daysSince >= 30) ? 2 : 1;
+      if (daysSince >= 30) return 2;
+      if (daysSince >= 7) return 1;
+      return 0;
+    }
+    function syncBackupDot() {
+      const btn = document.getElementById("openSettingsBtn");
+      if (!btn) return;
+      const lvl = getBackupLevel();
+      btn.classList.toggle("has-badge", lvl > 0);
+      btn.classList.toggle("is-soft", lvl === 1);
+    }
+
     document.getElementById("exportJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify({ cfg, data }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `studija-backup-${toDateKey(new Date())}.json`;
       a.click(); URL.revokeObjectURL(a.href);
-      cfg.lastBackupAt = Date.now(); saveCfg();
+      cfg.lastBackupAt = Date.now(); saveCfg(); syncBackupDot();
       showToast("✓ Backup preuzet");
     });
     document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importJsonFile").click());
@@ -6573,6 +6888,43 @@
       };
       r.readAsText(f); e.target.value = "";
     });
+    document.getElementById("openSelectiveClearBtn")?.addEventListener("click", () => {
+      closeModal(document.getElementById("settingsModal"));
+      setTimeout(() => {
+        const notesCnt = data.notes.length + (data.scratchpad ? 1 : 0);
+        const extraCnt = data.coursework.length + data.deadlines.length + data.tasks.length;
+        document.getElementById("formModalTitle").textContent = "Očisti historiju";
+        document.getElementById("formModalBody").innerHTML = `
+          <div class="sheet-note">Semestri (<strong>${data.semesters.length}</strong>) i predmeti (<strong>${data.subjects.length}</strong>) ostaju sačuvani. Odaberi šta želiš obrisati:</div>
+          <div class="field"><label for="clrSess">Sesije učenja (${data.sessions.length})</label><label class="switch"><input type="checkbox" id="clrSess" checked /><span class="slider"></span></label></div>
+          <div class="field"><label for="clrNotes">Bilješke &amp; brza bilježnica (${notesCnt})</label><label class="switch"><input type="checkbox" id="clrNotes" checked /><span class="slider"></span></label></div>
+          <div class="field"><label for="clrSched">Raspored časova (${data.timetable.length})</label><label class="switch"><input type="checkbox" id="clrSched" checked /><span class="slider"></span></label></div>
+          <div class="field"><label for="clrExtra">Gradivo, rokovi i zadaci (${extraCnt})</label><label class="switch"><input type="checkbox" id="clrExtra" /><span class="slider"></span></label></div>
+          <button type="button" class="reset-btn" id="confirmSelClearBtn">Očisti odabrano</button>`;
+
+        document.getElementById("confirmSelClearBtn").addEventListener("click", () => {
+          const cSess = document.getElementById("clrSess").checked;
+          const cNotes = document.getElementById("clrNotes").checked;
+          const cSched = document.getElementById("clrSched").checked;
+          const cExtra = document.getElementById("clrExtra").checked;
+          if (!cSess && !cNotes && !cSched && !cExtra) return showToast("Odaberi bar jednu stavku");
+          if (!confirm("Obrisati odabrane podatke? Semestri i predmeti ostaju netaknuti.")) return;
+          if (cSess) {
+            data.sessions = [];
+            data.timer = { ...createEmptyData().timer, subjectId: data.activeSubId };
+          }
+          if (cNotes) { data.notes = []; data.scratchpad = ""; }
+          if (cSched) { data.timetable = []; }
+          if (cExtra) { data.coursework = []; data.deadlines = []; data.tasks = []; }
+          saveData(); syncWakeLock(); syncBackgroundTimer(false); syncBackupDot();
+          closeModal(document.getElementById("formModal"));
+          renderActiveTab();
+          showToast("✓ Odabrani podaci očišćeni");
+        });
+        openModal(document.getElementById("formModal"));
+      }, 180);
+    });
+
     document.getElementById("resetAllBtn").addEventListener("click", () => {
       if (!confirm("Obrisati sve semestre, predmete i sesije te vratiti na čisto?")) return;
       cfg = { ...DEFAULT_CFG }; data = createEmptyData();
@@ -6766,6 +7118,7 @@
     renderSemSelect();
     renderActiveTab();
     syncDevHud();
+    syncBackupDot();
     setInterval(() => { if ((!bgWorker || !document.hidden) && (activeTab === "focus" || data.timer.running)) updateTimerUI(); }, 1000);
 
     (async function initPersistence() {
