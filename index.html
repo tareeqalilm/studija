@@ -1172,6 +1172,8 @@
     }
     .dm-chips { display: flex; gap: 6px; margin-bottom: 8px; }
     .dm-chips .g-toggle { flex: 1; text-align: center; padding: 6px 4px; }
+    .save-tags { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .save-tags .g-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 4px; font-size: 11.5px; }
     .sheet-head h2 { font-size: 16.5px; font-weight: 700; }
     .close-btn {
       background: var(--glass); border: 1px solid var(--border); color: var(--text);
@@ -1378,13 +1380,13 @@
       background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-light); flex-shrink: 0;
     }
 
-    #recapModal .sheet { padding: 12px 14px 18px; max-height: 90vh; overflow: hidden; }
+    #recapModal .sheet { padding: 10px 12px 14px; max-height: 92vh; overflow: hidden; }
     .rc-stage {
-      position: relative; height: min(540px, 72vh); border-radius: 24px; overflow: hidden;
-      background: linear-gradient(160deg, hsla(var(--h), 45%, 11%, 0.96), #070e0c 72%);
-      border: 1px solid var(--accent-border);
+      position: relative; height: min(610px, 78vh); border-radius: 24px; overflow: hidden;
+      background: linear-gradient(165deg, hsla(var(--h), 44%, 10%, 0.98), #050a08 76%);
+      border: 1px solid var(--border); border-top-color: var(--border-top);
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 14px 16px 16px; user-select: none;
+      padding: 14px 16px 15px; user-select: none;
     }
     html.ui-light .rc-stage {
       background: linear-gradient(160deg, hsla(var(--h), 45%, 94%, 0.98), #eef6f3 72%);
@@ -1429,7 +1431,7 @@
     .rc-bar.cur i { animation: rcBarFill 5.5s linear forwards; }
     .rc-stage.is-paused .rc-bar.cur i { animation-play-state: paused; }
     @keyframes rcBarFill { from { width: 0%; } to { width: 100%; } }
-    .rc-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .rc-head-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
     .rc-eyebrow { font-size: 10.5px; font-weight: 800; letter-spacing: 0.9px; text-transform: uppercase; color: var(--accent-light); }
     .rc-ctrls { display: inline-flex; gap: 5px; }
     .rc-mini-btn {
@@ -1449,7 +1451,7 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .rc-ring-wrap {
-      position: relative; width: 174px; height: 174px;
+      position: relative; width: 162px; height: 162px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 14px;
     }
     .rc-pulse-ring {
@@ -1475,11 +1477,11 @@
     }
     .rc-big {
       font-family: "Barlow Condensed", system-ui, sans-serif;
-      font-size: 54px; font-weight: 600; line-height: 0.95; color: var(--text-strong);
+      font-size: 60px; font-weight: 600; line-height: 0.95; color: var(--text-strong);
       font-variant-numeric: tabular-nums;
     }
-    .rc-big-sub { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 4px; }
-    .rc-title { font-size: 20px; font-weight: 800; color: var(--text-strong); letter-spacing: -0.3px; margin-bottom: 5px; }
+    .rc-big-sub { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-top: 5px; }
+    .rc-title { font-size: 21px; font-weight: 700; color: var(--text-strong); letter-spacing: -0.35px; margin-bottom: 5px; }
     .rc-desc { font-size: 12.5px; line-height: 1.45; color: var(--muted); max-width: 290px; }
     .rc-pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 14px; }
     .rc-pill {
@@ -1506,9 +1508,8 @@
     @keyframes rcBarBreathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.91); } }
     .rc-grid2 { width: 100%; max-width: 300px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .rc-tile {
-      padding: 12px 10px; border-radius: 16px; background: var(--surface-sub);
+      padding: 13px 10px; border-radius: 18px; background: var(--surface-sub);
       border: 1px solid var(--border); text-align: center;
-      animation: rcFloat 3.8s ease-in-out infinite;
     }
     .rc-tile:nth-child(2) { animation-delay: 0.5s; }
     .rc-tile:nth-child(3) { animation-delay: 1s; }
@@ -1731,14 +1732,29 @@
     #ignitionModal .sheet:not(.is-scrolled) .sheet-head { background: transparent; }
     .ign-field-col { flex-direction: column; align-items: stretch; gap: 6px; }
     .ign-field-col input[type="text"], .ign-field-col select { width: 100%; }
-    .gps-btn.ign-ready { box-shadow: 0 4px 20px var(--accent-soft), 0 0 0 2px var(--accent-border); }
+    .glass-cta.ign-ready {
+      background: linear-gradient(180deg, rgba(255,255,255,0.16), transparent), var(--accent-soft);
+      box-shadow: 0 4px 20px var(--accent-soft), 0 0 0 1.5px var(--accent-border);
+      color: var(--text-strong);
+    }
+    .ign-nav .close-btn { border-radius: 15px; }
     .ign-prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
     .ign-seg { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
     .ign-seg i { display: block; height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--gold), var(--accent-light)); transition: width 0.38s var(--ease); }
     .ign-seg.on i { width: 100%; }
     #ignBody { position: relative; will-change: height; }
     .ign-hero-card {
-      padding: 15px 14px; border-radius: 18px; background: var(--surface-sub); border: 1px solid var(--line); margin-bottom: 10px;
+      padding: 16px 15px; border-radius: 22px; background: var(--surface-sub); border: 1px solid var(--line); margin-bottom: 11px;
+    }
+    #ignitionModal .ign-hero-card .field {
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.055);
+      padding: 9px 11px;
+      margin-bottom: 7px;
+    }
+    html.ui-light #ignitionModal .ign-hero-card .field {
+      background: rgba(0, 0, 0, 0.025);
+      border-color: rgba(0, 0, 0, 0.06);
     }
     .ign-step-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
     .ign-h { font-size: 17px; font-weight: 800; color: var(--text-strong); letter-spacing: -0.25px; line-height: 1.25; margin-bottom: 6px; }
@@ -2500,6 +2516,11 @@
       <div class="sheet-note" id="saveSessSummary">Trajanje: --</div>
       <div class="sub-pick-grid" id="saveSubGrid"></div>
       <div class="field"><label for="saveSessNote">Tema / bilješka (opc.)</label><input type="text" id="saveSessNote" placeholder="npr. P04 ili Vježbe" style="width:170px;" /></div>
+      <div class="save-tags" id="saveSessTags">
+        <button type="button" class="g-toggle" data-stag="Savladano"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Savladano</button>
+        <button type="button" class="g-toggle" data-stag="Ponoviti"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Ponoviti</button>
+        <button type="button" class="g-toggle" data-stag="Zapelo"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Zapelo</button>
+      </div>
       <button type="button" class="gps-btn" id="confirmSaveSessBtn">Spremi u historiju</button>
     </div>
   </div>
@@ -2553,6 +2574,7 @@
           <div class="rc-head-row">
             <span class="rc-eyebrow" id="rcMonthLbl">Mjesečni sažetak</span>
             <span class="rc-ctrls">
+              <button type="button" class="rc-mini-btn" id="rcShareBtn" title="Sačuvaj kao sliku"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
               <button type="button" class="rc-mini-btn" id="rcPauseBtn" title="Pauza / Nastavi">⏸</button>
               <button type="button" class="rc-mini-btn" data-close="recapModal" title="Zatvori">&times;</button>
             </span>
@@ -3909,7 +3931,12 @@
       openModal(document.getElementById("formModal"));
     });
 
-    let pendingSaveSecs = 0, pendingSwitchToBreak = false;
+    let pendingSaveSecs = 0, pendingSwitchToBreak = false, pendingSaveTag = "";
+    document.querySelectorAll("#saveSessTags [data-stag]").forEach(b => b.addEventListener("click", () => {
+      pendingSaveTag = (pendingSaveTag === b.dataset.stag) ? "" : b.dataset.stag;
+      tapVib(5);
+      document.querySelectorAll("#saveSessTags [data-stag]").forEach(x => x.classList.toggle("active", x.dataset.stag === pendingSaveTag));
+    }));
     function openSaveSessionModal(forcedSecs, offerBreak) {
       if (data.timer.running) {
         data.timer.elapsedBefore = getTimerElapsed();
@@ -3922,6 +3949,8 @@
       if (pendingSaveSecs < 5) return showToast("Sesija je prekratka (< 5s)");
       if (!subs.some(s => s.id === data.timer.subjectId)) data.timer.subjectId = subs[0].id;
 
+      pendingSaveTag = "";
+      document.querySelectorAll("#saveSessTags [data-stag]").forEach(x => x.classList.remove("active"));
       document.getElementById("saveSessSummary").innerHTML = `Trajanje sesije: <strong>${fmtHM(pendingSaveSecs)} (${pendingSaveSecs % 60}s)</strong> — odaberi predmet:`;
       document.getElementById("saveSessNote").value = data.timer.pendingNote || "";
       const grid = document.getElementById("saveSubGrid");
@@ -3945,13 +3974,16 @@
     document.getElementById("confirmSaveSessBtn").addEventListener("click", () => {
       if (!data.timer.subjectId) return showToast("Odaberi predmet");
       const now = Date.now();
+      const rawNote = document.getElementById("saveSessNote").value.trim();
+      const fullNote = pendingSaveTag ? (rawNote ? `${rawNote} • ${pendingSaveTag}` : pendingSaveTag) : rawNote;
       data.sessions.push({
         id: "sess_" + now,
         subjectId: data.timer.subjectId,
         durationSec: pendingSaveSecs,
         timestamp: Math.max(0, now - pendingSaveSecs * 1000),
-        note: document.getElementById("saveSessNote").value.trim()
+        note: fullNote
       });
+      pendingSaveTag = "";
       data.timer.running = false; data.timer.startedAt = null; data.timer.elapsedBefore = 0; data.timer.pendingNote = "";
       if (pendingSwitchToBreak && data.timer.mode !== "stopwatch") {
         data.timer.phase = "break"; data.timer.startedAt = Date.now(); data.timer.running = true;
@@ -4221,7 +4253,7 @@
       document.getElementById("formModalTitle").textContent = "Blokada probijena! 🔥";
       document.getElementById("formModalBody").innerHTML = `
         <div class="sheet-note">Uradio si prvih <strong>${doneMin} min</strong> i probio najteži dio — trenje starta. Kako želiš dalje?</div>
-        <button type="button" class="gps-btn" id="ignContBtn" style="margin-bottom:8px;">▶ Ušao sam u ritam — Nastavi učiti (Štoperica)</button>
+        <button type="button" class="glass-cta" id="ignContBtn" style="margin-bottom:8px;padding:11px 14px;">▶ Ušao sam u ritam — Nastavi učiti (Štoperica)</button>
         <button type="button" class="close-btn" id="ignSaveOnlyBtn" style="width:100%;padding:11px;">✓ Dovoljno za sad — Sačuvaj ${doneMin}m pobjedu</button>`;
       document.getElementById("ignContBtn").addEventListener("click", () => {
         closeModal(document.getElementById("formModal"));
@@ -4264,7 +4296,7 @@
               </div>
               <div class="ign-reply" id="ignReplyBox">${IGN_FEELS[ignState.feel].msg}</div>
             </div>
-            <button type="button" class="gps-btn" id="ignNext0">Dalje: Odaberi mikro-korak &#8250;</button>`;
+            <button type="button" class="glass-cta" id="ignNext0" style="padding:11px 14px;">Dalje: Odaberi mikro-korak &#8250;</button>`;
 
           box.querySelectorAll("[data-ifeel]").forEach(b => b.addEventListener("click", () => {
             ignState.feel = b.dataset.ifeel;
@@ -4316,7 +4348,7 @@
             </div>
             <div class="ign-nav">
               <button type="button" class="close-btn" id="ignPrev1" style="padding:11px;">&#8249; Nazad</button>
-              <button type="button" class="gps-btn" id="ignNext1" style="margin:0;">Dalje: Brza priprema &#8250;</button>
+              <button type="button" class="glass-cta" id="ignNext1" style="padding:11px 14px;">Dalje: Brza priprema &#8250;</button>
             </div>`;
 
           buildCwSelect(ignState.subId);
@@ -4372,7 +4404,7 @@
             </div>
             <div class="ign-nav">
               <button type="button" class="close-btn" id="ignPrev2" style="padding:11px;">&#8249; Nazad</button>
-              <button type="button" class="gps-btn" id="ignGoBtn" style="margin:0;">▶ Pokreni ${ignState.mins}:00 start</button>
+              <button type="button" class="glass-cta" id="ignGoBtn" style="padding:11px 14px;">▶ Pokreni ${ignState.mins}:00 start</button>
             </div>`;
 
           const syncReady = () => document.getElementById("ignGoBtn")?.classList.toggle("ign-ready", ignState.checks.every(Boolean));
@@ -4912,16 +4944,16 @@
         const top = r.rankedSubs[0];
         const bdStr = r.bestDay.k ? `${Number(r.bestDay.k.slice(8))}.${Number(r.bestDay.k.slice(5,7))}.` : "--";
         html = `<div class="rc-slide-in" style="width:100%;display:flex;flex-direction:column;align-items:center;">
-          <span class="rc-pill" style="margin-bottom:10px;border-color:rgba(251,191,36,0.38);color:var(--gold);">${r.persona}</span>
-          <div class="rc-title">${r.mName} ${r.y}.</div>
+          <span class="rc-pill" style="margin-bottom:8px;border-color:rgba(251,191,36,0.38);color:var(--gold);">${r.persona}</span>
+          <div style="font-family:'Outfit',sans-serif;font-size:40px;font-weight:700;letter-spacing:-0.8px;color:var(--text-strong);line-height:1.05;">${fmtHM(r.totSec)}</div>
+          <div class="rc-desc" style="margin:4px 0 6px;font-size:11.5px;">${r.mName} ${r.y}. • ${r.sessCnt} sesija • ${r.activeDays} aktivnih dana</div>
           <div class="rc-grid2">
-            <div class="rc-tile"><div class="rc-tile-v">${fmtHM(r.totSec)}</div><div class="rc-tile-l">Ukupno</div></div>
             <div class="rc-tile"><div class="rc-tile-v" style="color:${top?top.color:"var(--accent-light)"};">${top?escapeHtml(top.name):"--"}</div><div class="rc-tile-l">#1 Predmet</div></div>
-            <div class="rc-tile"><div class="rc-tile-v">${r.activeDays}</div><div class="rc-tile-l">Aktivnih dana</div></div>
-            <div class="rc-tile"><div class="rc-tile-v" style="color:var(--gold);">${bdStr}</div><div class="rc-tile-l">Najjači dan</div></div>
+            <div class="rc-tile"><div class="rc-tile-v">${r.maxRun} d</div><div class="rc-tile-l">Najduži niz</div></div>
+            <div class="rc-tile"><div class="rc-tile-v" style="color:var(--gold);">${bdStr}</div><div class="rc-tile-l">Najjači (${fmtHM(r.bestDay.sec)})</div></div>
+            <div class="rc-tile"><div class="rc-tile-v">${String(r.peakH).padStart(2,"0")}:00</div><div class="rc-tile-l">Vrhunac fokusa</div></div>
           </div>
           <div class="rc-mix-bar">${mix}</div>
-          <div class="rc-desc" style="margin-top:8px;font-size:11px;">Studija • Fokus OS</div>
         </div>`;
       }
 
@@ -4957,6 +4989,264 @@
       if (rcState.slide >= 4) { closeModal(recapModal); return; }
       rcState.slide++; renderRecapSlide();
     });
+
+    async function exportRecapPng() {
+      const r = rcState.data;
+      if (!r) return;
+      rcState.paused = true;
+      renderRecapSlide();
+      try { await document.fonts.ready; } catch (e) {}
+
+      const W = 1080, H = 1920;
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+
+      const parsed = hexToHsl(cfg.themeColor || "#34d399");
+      const hue = parsed.h, sat = Math.max(55, Math.min(92, parsed.s));
+      const isLight = (cfg.uiTone || "dark") === "light";
+      const accent = `hsl(${hue}, ${sat}%, ${isLight ? 38 : 58}%)`;
+      const accentL = `hsl(${hue}, ${Math.min(95, sat + 10)}%, ${isLight ? 28 : 78}%)`;
+      const accentSoft = `hsla(${hue}, ${sat}%, 56%, 0.16)`;
+      const accentBdr = `hsla(${hue}, ${sat}%, 64%, 0.42)`;
+      const txtMain = isLight ? "#06120d" : "#ffffff";
+      const txtMuted = isLight ? "rgba(13,28,22,0.62)" : "rgba(232,245,240,0.62)";
+      const cardFill = isLight ? "rgba(255,255,255,0.78)" : "rgba(255,255,255,0.055)";
+      const cardBdr = isLight ? "rgba(0,0,0,0.10)" : "rgba(255,255,255,0.12)";
+      const gold = isLight ? "#b45309" : "#fbbf24";
+
+      const rr = (x, y, w, h, rad) => {
+        const r = Math.max(0, Math.min(rad, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+      const glassBox = (x, y, w, h, rad = 34, bdr = cardBdr, fill = cardFill) => {
+        ctx.save();
+        rr(x, y, w, h, rad);
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = bdr; ctx.stroke();
+        ctx.restore();
+      };
+      const drawPill = (cx, cy, label, col, bg, bdr, font = "700 28px 'Outfit', sans-serif") => {
+        ctx.save();
+        ctx.font = font;
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 56, ph = 56;
+        glassBox(cx - pw / 2, cy - ph / 2, pw, ph, 999, bdr, bg);
+        ctx.fillStyle = col; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(label, cx, cy + 1);
+        ctx.restore();
+      };
+
+      // Pozadina + radijalne aure
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, isLight ? `hsl(${hue}, 38%, 94%)` : `hsl(${hue}, 44%, 10%)`);
+      bgGrad.addColorStop(1, isLight ? "#eaf4f0" : "#050a08");
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+
+      const orbA = ctx.createRadialGradient(180, 260, 20, 180, 260, 620);
+      orbA.addColorStop(0, `hsla(${hue}, 86%, 56%, ${isLight ? 0.22 : 0.30})`);
+      orbA.addColorStop(1, "transparent");
+      ctx.fillStyle = orbA; ctx.fillRect(0, 0, W, H);
+
+      const orbB = ctx.createRadialGradient(920, 1640, 20, 920, 1640, 560);
+      orbB.addColorStop(0, `rgba(251, 191, 36, ${isLight ? 0.14 : 0.20})`);
+      orbB.addColorStop(1, "transparent");
+      ctx.fillStyle = orbB; ctx.fillRect(0, 0, W, H);
+
+      // Gornji header
+      ctx.fillStyle = accentL; ctx.font = "700 28px 'Outfit', sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText("STUDIJA • FOKUS OS", 84, 128);
+      ctx.fillStyle = txtMuted; ctx.textAlign = "right";
+      ctx.fillText(`${r.mName.toUpperCase()} ${r.y}.`, W - 84, 128);
+      ctx.fillStyle = cardBdr; ctx.fillRect(84, 174, W - 168, 2);
+
+      const idx = rcState.slide;
+      const top = r.rankedSubs[0];
+      const bdStr = r.bestDay.k ? `${Number(r.bestDay.k.slice(8))}.${Number(r.bestDay.k.slice(5,7))}.` : "--";
+
+      if (idx === 0) {
+        // Slajd 0: Ukupni fokus
+        ctx.save();
+        ctx.strokeStyle = accentBdr; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(W / 2, 540, 230, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.36)"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(W / 2, 540, 278, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = txtMain; ctx.font = "600 170px 'Barlow Condensed', sans-serif";
+        ctx.fillText(`${(r.totSec / 3600).toFixed(1)}h`, W / 2, 520);
+        ctx.fillStyle = txtMuted; ctx.font = "700 28px 'Outfit', sans-serif";
+        ctx.fillText("UKUPNOG FOKUSA", W / 2, 628);
+
+        ctx.fillStyle = txtMain; ctx.font = "700 56px 'Outfit', sans-serif";
+        ctx.fillText(`${r.mName} u brojkama`, W / 2, 910);
+        drawPill(W / 2, 998, r.persona, gold, "rgba(251,191,36,0.12)", "rgba(251,191,36,0.36)");
+
+        const tiles = [[`${r.activeDays}`, "Aktivnih dana"], [`${r.sessCnt}`, "Sesija"], [fmtHM(r.avgSec), "Prosjek sesije"], [`${r.maxRun} d`, "Najduži niz"]];
+        tiles.forEach(([v, l], i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const bx = 84 + col * 468, by = 1110 + row * 240;
+          glassBox(bx, by, 444, 210);
+          ctx.fillStyle = accentL; ctx.font = "700 56px 'Outfit', sans-serif";
+          ctx.fillText(v, bx + 222, by + 86);
+          ctx.fillStyle = txtMuted; ctx.font = "700 24px 'Outfit', sans-serif";
+          ctx.fillText(l.toUpperCase(), bx + 222, by + 150);
+        });
+      } else if (idx === 1 && top) {
+        // Slajd 1: Šampion predmet
+        const pct = Math.round((top.sec / Math.max(1, r.totSec)) * 100);
+        ctx.save();
+        ctx.setLineDash([18, 14]); ctx.strokeStyle = top.color; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(W / 2, 500, 215, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = top.color; ctx.font = "600 165px 'Barlow Condensed', sans-serif";
+        ctx.fillText(`${pct}%`, W / 2, 485);
+        ctx.fillStyle = txtMuted; ctx.font = "700 26px 'Outfit', sans-serif";
+        ctx.fillText("UDJELA VREMENA", W / 2, 588);
+
+        ctx.fillStyle = txtMain; ctx.font = "700 58px 'Outfit', sans-serif";
+        ctx.fillText(top.name, W / 2, 815);
+        ctx.fillStyle = txtMuted; ctx.font = "600 32px 'Outfit', sans-serif";
+        ctx.fillText(`${fmtHM(top.sec)} fokusa • ${top.cnt} sesija`, W / 2, 885);
+
+        r.rankedSubs.slice(0, 4).forEach((sl, i) => {
+          const y0 = 1010 + i * 165;
+          glassBox(84, y0, W - 168, 136, 28);
+          ctx.textAlign = "left"; ctx.fillStyle = txtMain; ctx.font = "700 32px 'Outfit', sans-serif";
+          ctx.fillText(`${i + 1}. ${sl.name}`, 124, y0 + 48);
+          ctx.textAlign = "right"; ctx.fillStyle = sl.color;
+          ctx.fillText(fmtHM(sl.sec), W - 124, y0 + 48);
+          glassBox(124, y0 + 84, W - 248, 18, 999, "transparent", cardBdr);
+          const fw = Math.max(24, Math.round(((W - 248) * sl.sec) / Math.max(1, top.sec)));
+          glassBox(124, y0 + 84, fw, 18, 999, "transparent", sl.color);
+        });
+      } else if (idx === 2) {
+        // Slajd 2: Ritam dana
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = txtMain; ctx.font = "700 60px 'Outfit', sans-serif";
+        ctx.fillText("Tvoj ritam dana", W / 2, 330);
+        ctx.fillStyle = txtMuted; ctx.font = "600 34px 'Outfit', sans-serif";
+        ctx.fillText(`Najjači sat ti je oko ${String(r.peakH).padStart(2, "0")}:00`, W / 2, 405);
+
+        const mx = Math.max(1, r.morn, r.day, r.night);
+        const cols = [["Jutro", r.morn, accentL], ["Dan", r.day, accent], ["Noć", r.night, gold]];
+        cols.forEach(([lbl, sec, col], i) => {
+          const cx = 230 + i * 310;
+          glassBox(cx - 86, 540, 172, 540, 42);
+          const fh = Math.max(60, Math.round((sec / mx) * 520));
+          glassBox(cx - 76, 1070 - fh, 152, fh, 34, "transparent", col);
+          ctx.fillStyle = txtMain; ctx.font = "700 32px 'Outfit', sans-serif";
+          ctx.fillText(lbl, cx, 1138);
+          ctx.fillStyle = txtMuted; ctx.font = "600 26px 'Outfit', sans-serif";
+          ctx.fillText(fmtHM(sec), cx, 1185);
+        });
+        drawPill(W / 2, 1340, `Najbolji dan: ${bdStr} (${fmtHM(r.bestDay.sec)})`, accentL, accentSoft, accentBdr, "700 30px 'Outfit', sans-serif");
+      } else if (idx === 3) {
+        // Slajd 3: Kontinuitet
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = txtMain; ctx.font = "700 60px 'Outfit', sans-serif";
+        ctx.fillText("Kontinuitet & pobjede", W / 2, 340);
+        ctx.fillStyle = txtMuted; ctx.font = "600 32px 'Outfit', sans-serif";
+        ctx.fillText("Male dnevne pobjede grade velike rezultate.", W / 2, 415);
+
+        const tiles = [[`${r.maxRun} d`, "Najduži niz", accentL], [`${r.deepDays}`, "Dana 3h+", gold], [`${r.tasksDone}`, "Zadataka ✓", accentL], [`${r.dlsDone}`, "Rokova ✓", accentL]];
+        tiles.forEach(([v, l, c], i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const bx = 84 + col * 468, by = 540 + row * 340;
+          glassBox(bx, by, 444, 300);
+          ctx.fillStyle = c; ctx.font = "700 84px 'Outfit', sans-serif";
+          ctx.fillText(v, bx + 222, by + 122);
+          ctx.fillStyle = txtMuted; ctx.font = "700 28px 'Outfit', sans-serif";
+          ctx.fillText(l.toUpperCase(), bx + 222, by + 218);
+        });
+      } else {
+        // Slajd 4: Kompletan "Wrapped" Poster
+        drawPill(W / 2, 275, r.persona.toUpperCase(), gold, "rgba(251,191,36,0.12)", "rgba(251,191,36,0.38)");
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = txtMain; ctx.font = "700 132px 'Outfit', sans-serif";
+        ctx.fillText(fmtHM(r.totSec), W / 2, 410);
+        ctx.fillStyle = txtMuted; ctx.font = "600 30px 'Outfit', sans-serif";
+        ctx.fillText(`${r.mName} ${r.y}. • ${r.sessCnt} sesija • ${r.activeDays} aktivnih dana`, W / 2, 502);
+
+        const tiles = [
+          [top ? top.name : "--", "#1 Predmet", top ? top.color : accentL],
+          [`${r.maxRun} d`, "Najduži niz", accentL],
+          [bdStr, `Najjači (${fmtHM(r.bestDay.sec)})`, gold],
+          [`${String(r.peakH).padStart(2, "0")}:00`, "Vrhunac fokusa", accentL]
+        ];
+        tiles.forEach(([v, l, c], i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const bx = 84 + col * 468, by = 580 + row * 215;
+          glassBox(bx, by, 444, 190);
+          ctx.fillStyle = c; ctx.font = "700 46px 'Outfit', sans-serif";
+          ctx.fillText(v.length > 14 ? v.slice(0, 13) + "…" : v, bx + 222, by + 76);
+          ctx.fillStyle = txtMuted; ctx.font = "700 22px 'Outfit', sans-serif";
+          ctx.fillText(l.toUpperCase(), bx + 222, by + 138);
+        });
+
+        // Top 3 predmeta
+        if (r.rankedSubs.length) {
+          glassBox(84, 1030, W - 168, 490, 36);
+          ctx.textAlign = "left"; ctx.fillStyle = txtMuted; ctx.font = "700 24px 'Outfit', sans-serif";
+          ctx.fillText("RASPODJELA PO PREDMETIMA", 128, 1092);
+          r.rankedSubs.slice(0, 3).forEach((sl, i) => {
+            const y0 = 1140 + i * 116;
+            const pct = Math.round((sl.sec / Math.max(1, r.totSec)) * 100);
+            ctx.textAlign = "left"; ctx.fillStyle = txtMain; ctx.font = "700 30px 'Outfit', sans-serif";
+            ctx.fillText(sl.name, 128, y0 + 24);
+            ctx.textAlign = "right"; ctx.fillStyle = sl.color;
+            ctx.fillText(`${pct}% • ${fmtHM(sl.sec)}`, W - 128, y0 + 24);
+            glassBox(128, y0 + 54, W - 256, 16, 999, "transparent", cardBdr);
+            const fw = Math.max(22, Math.round(((W - 256) * sl.sec) / Math.max(1, top.sec)));
+            glassBox(128, y0 + 54, fw, 16, 999, "transparent", sl.color);
+          });
+        }
+
+        // Mix traka boja
+        let mx = 84; const mw = W - 168;
+        ctx.save(); rr(mx, 1575, mw, 26, 999); ctx.clip();
+        r.rankedSubs.forEach(sl => {
+          const sw = (sl.sec / Math.max(1, r.totSec)) * mw;
+          ctx.fillStyle = sl.color; ctx.fillRect(mx, 1575, Math.ceil(sw), 26);
+          mx += sw;
+        });
+        ctx.restore();
+      }
+
+      // Footer
+      ctx.fillStyle = cardBdr; ctx.fillRect(84, 1765, W - 168, 2);
+      ctx.textAlign = "center"; ctx.fillStyle = txtMuted; ctx.font = "600 26px 'Outfit', sans-serif";
+      ctx.fillText("Studija • Fokus OS", W / 2, 1825);
+
+      cv.toBlob(blob => {
+        if (!blob) return;
+        const fname = `studija-${r.mName.toLowerCase()}-${r.y}.png`;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = fname; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        tapVib(14);
+
+        const f = new File([blob], fname, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) {
+          showToast("✓ Slika sačuvana", "Podijeli", () => navigator.share({ files: [f], title: `Studija • ${r.mName}` }).catch(() => {}));
+        } else {
+          showToast("✓ Slika sačuvana (1080×1920)");
+        }
+      }, "image/png");
+    }
+
+    document.getElementById("rcShareBtn")?.addEventListener("click", exportRecapPng);
     (function initRecapSwipe() {
       const body = document.getElementById("rcBody");
       let sx = 0, st = 0;
