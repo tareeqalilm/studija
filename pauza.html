@@ -45,17 +45,22 @@
     .glass { background: var(--glass); border: 1px solid var(--border); border-top-color: var(--border-top); box-shadow: 0 6px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08); }
     html.ui-light .glass { box-shadow: 0 4px 16px rgba(0,0,0,0.07), inset 0 1px 0 rgba(255,255,255,0.85); }
 
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .back-btn {
       display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 14px;
-      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 700;
-      transition: transform 0.14s var(--ease);
+      color: var(--text); text-decoration: none; font-size: 13px; font-weight: 700; transition: transform 0.14s var(--ease);
     }
     .back-btn:active { transform: scale(0.95); }
     .back-btn.done { background: var(--accent); border-color: transparent; color: #04120c; }
     html.ui-light .back-btn.done { color: #fff; }
+    .top-r { display: inline-flex; align-items: center; gap: 7px; }
+    .snd-btn {
+      width: 36px; height: 36px; border-radius: 12px; color: var(--accent-light);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .snd-btn.muted { color: var(--muted); opacity: 0.65; }
     .brk-pill {
-      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
       background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.34); color: var(--gold);
       font-variant-numeric: tabular-nums;
     }
@@ -66,27 +71,36 @@
       background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)), var(--glass);
       border: 1px solid var(--border); border-top-color: var(--border-top);
     }
-    .sub-inner { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .sub-inner { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
     .sub-pill {
-      position: absolute; top: 0; bottom: 0; left: 0%; right: 66.666%; border-radius: 999px;
+      position: absolute; top: 0; bottom: 0; left: 0%; right: 75%; border-radius: 999px;
       background: linear-gradient(180deg, rgba(255,255,255,0.15), transparent), var(--accent-soft);
       border: 1px solid var(--accent-border); transition: left 0.3s var(--ease), right 0.3s var(--ease);
     }
-    .sub-tabs[data-active="memory"] .sub-pill { left: 33.333%; right: 33.333%; }
-    .sub-tabs[data-active="breath"] .sub-pill { left: 66.666%; right: 0%; }
-    .sub-tab { position: relative; z-index: 1; background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .sub-tabs[data-active="memory"] .sub-pill { left: 25%; right: 50%; }
+    .sub-tabs[data-active="nback"] .sub-pill { left: 50%; right: 25%; }
+    .sub-tabs[data-active="breath"] .sub-pill { left: 75%; right: 0%; }
+    .sub-tab { position: relative; z-index: 1; background: none; border: none; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .sub-tab.active { color: var(--accent-light); }
 
-    .panel { border-radius: 26px; padding: 18px 16px; }
+    .panel { border-radius: 26px; padding: 18px 16px; animation: popIn 0.22s var(--ease); }
     .panel.hidden { display: none; }
-    .p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .p-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .p-ttl { font-size: 18px; font-weight: 700; color: var(--text-strong); }
     .p-sub { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
     .p-stat { text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
     .p-stat strong { display: block; font-size: 17px; color: var(--accent-light); }
 
+    .mode-pills { display: flex; gap: 6px; margin-bottom: 12px; }
+    .m-pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-sub); color: var(--muted); cursor: pointer;
+    }
+    .m-pill.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+
     /* Schulte 5x5 */
-    .sch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 12px 0; }
+    .sch-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 10px 0 12px; }
     .sch-cell {
       aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--border);
       background: var(--surface-sub); color: var(--text-strong);
@@ -98,17 +112,44 @@
     .sch-cell.done { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); opacity: 0.42; transform: scale(0.94); }
     .sch-cell.wrong { border-color: rgba(248,113,113,0.55); background: rgba(248,113,113,0.12); }
 
-    /* Memorija 4x4 */
-    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; max-width: 300px; margin: 16px auto; }
+    /* Matrica 4x4 */
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; max-width: 296px; margin: 12px auto 14px; }
     .mem-cell {
       aspect-ratio: 1; border-radius: 16px; border: 1px solid var(--border);
-      background: var(--surface-sub); cursor: pointer;
+      background: var(--surface-sub); cursor: pointer; position: relative;
+      font-size: 13px; font-weight: 700; color: transparent;
       transition: transform 0.16s var(--ease), background 0.22s, border-color 0.22s, box-shadow 0.22s;
     }
     .mem-cell:active { transform: scale(0.92); }
-    .mem-cell.lit { background: var(--accent-soft); border-color: var(--accent-border); box-shadow: 0 0 18px var(--accent-soft); transform: scale(1.03); }
-    .mem-cell.hit { background: var(--accent); border-color: transparent; }
+    .mem-cell.lit { background: var(--accent-soft); border-color: var(--accent-border); box-shadow: 0 0 18px var(--accent-soft); transform: scale(1.04); }
+    .mem-cell.hit { background: var(--accent); border-color: transparent; color: #04120c; }
+    html.ui-light .mem-cell.hit { color: #fff; }
     .mem-cell.miss { background: rgba(248,113,113,0.28); border-color: rgba(248,113,113,0.6); }
+
+    /* N-Back 3x3 */
+    .nb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 244px; margin: 12px auto; }
+    .nb-cell {
+      aspect-ratio: 1; border-radius: 18px; border: 1px solid var(--border); background: var(--surface-sub);
+      transition: transform 0.2s var(--ease), background 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .nb-cell.on {
+      background: radial-gradient(circle, var(--accent-light) 0%, var(--accent-soft) 72%);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 22px var(--accent-soft);
+      transform: scale(1.04);
+    }
+    .nb-track { height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 10px auto 12px; max-width: 244px; }
+    .nb-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-light)); transition: width 0.3s var(--ease); }
+    .nb-match-btn {
+      width: 100%; padding: 13px; border-radius: 16px; border: 1px solid var(--accent-border);
+      background: var(--accent-soft); color: var(--accent-light);
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: transform 0.12s var(--ease), background 0.18s, border-color 0.18s;
+    }
+    .nb-match-btn:active { transform: scale(0.96); }
+    .nb-match-btn:disabled { opacity: 0.42; pointer-events: none; }
+    .nb-match-btn.is-hit { background: rgba(16,185,129,0.28); border-color: #34d399; color: #6ee7b7; }
+    .nb-match-btn.is-miss { background: rgba(251,146,60,0.22); border-color: #fb923c; color: #fdba74; }
 
     /* Disanje */
     .br-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 0 16px; }
@@ -140,7 +181,7 @@
       font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
     .cta:active { transform: scale(0.975); }
-    .tip-foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 14px; line-height: 1.45; }
+    .tip-foot { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -148,14 +189,20 @@
   <div class="app">
     <div class="top">
       <a href="index.html" class="glass back-btn" id="backBtn">&#8249; Nazad na učenje</a>
-      <span class="brk-pill hidden" id="brkPill">☕ 05:00</span>
+      <div class="top-r">
+        <span class="brk-pill hidden" id="brkPill">☕ 05:00</span>
+        <button type="button" class="glass snd-btn" id="sndBtn" title="Zvuk" aria-label="Zvuk">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="sub-tabs" id="modeTabs" data-active="schulte">
       <div class="sub-inner">
         <div class="sub-pill"></div>
-        <button type="button" class="sub-tab active" data-m="schulte">Schulte 5×5</button>
-        <button type="button" class="sub-tab" data-m="memory">Memorija</button>
+        <button type="button" class="sub-tab active" data-m="schulte">Schulte</button>
+        <button type="button" class="sub-tab" data-m="memory">Matrica</button>
+        <button type="button" class="sub-tab" data-m="nback">N-Back</button>
         <button type="button" class="sub-tab" data-m="breath">Disanje</button>
       </div>
     </div>
@@ -165,7 +212,7 @@
       <div class="p-head">
         <div>
           <div class="p-ttl">Schulte fokus</div>
-          <div class="p-sub">Gledaj u centar mreže i pronalazi brojeve 1 → 25 bez žurbe.</div>
+          <div class="p-sub">Gledaj u centar mreže i pronalazi brojeve 1 → 25.</div>
         </div>
         <div class="p-stat">Tražim <strong id="schNext">1</strong><span id="schTime">0.0s</span></div>
       </div>
@@ -174,21 +221,45 @@
       <div class="tip-foot" id="schBest">Širi periferni vid i priprema oči za čitanje gradiva.</div>
     </div>
 
-    <!-- 2. VIZUELNA MATRICA (MEMORIJA) -->
+    <!-- 2. MATRICA (ŠABLON / REDOSLIJED) -->
     <div class="glass panel hidden" id="pMemory">
       <div class="p-head">
         <div>
-          <div class="p-ttl">Vizuelna matrica</div>
-          <div class="p-sub">Zapamti polja koja zasvijetle i ponovi ih — budi radnu memoriju.</div>
+          <div class="p-ttl">Prostorna memorija</div>
+          <div class="p-sub" id="memSubDesc">Zapamti polja koja zasvijetle i ponovi ih.</div>
         </div>
         <div class="p-stat">Nivo <strong id="memLvl">3</strong><span id="memBest">Najbolji: 3</span></div>
       </div>
+      <div class="mode-pills" id="memModes">
+        <button type="button" class="m-pill active" data-mm="pattern">Šablon</button>
+        <button type="button" class="m-pill" data-mm="seq">Redoslijed (Corsi)</button>
+      </div>
       <div class="mem-grid" id="memGrid"></div>
       <button type="button" class="cta" id="memStart">Kreni rundu</button>
-      <div class="tip-foot" id="memMsg">Ne zamara verbalni centar mozga — idealno između lekcija.</div>
+      <div class="tip-foot" id="memMsg">Odmara verbalni centar mozga i jača radnu memoriju.</div>
     </div>
 
-    <!-- 3. 4-4-4-4 DISANJE -->
+    <!-- 3. N-BACK TRENING -->
+    <div class="glass panel hidden" id="pNback">
+      <div class="p-head">
+        <div>
+          <div class="p-ttl">N-Back fokus</div>
+          <div class="p-sub" id="nbDesc">Tapni <strong>ISTO MJESTO</strong> kad je polje na istoj poziciji kao prije 1 korak.</div>
+        </div>
+        <div class="p-stat">Korak <strong id="nbStep">0 / 15</strong><span id="nbBest">Rekord: --</span></div>
+      </div>
+      <div class="mode-pills" id="nbModes">
+        <button type="button" class="m-pill active" data-nb="1">1-Back (Pauza)</button>
+        <button type="button" class="m-pill" data-nb="2">2-Back (Trening)</button>
+      </div>
+      <div class="nb-grid" id="nbGrid"></div>
+      <div class="nb-track"><div class="nb-fill" id="nbFill"></div></div>
+      <button type="button" class="nb-match-btn" id="nbMatchBtn" disabled>✓ ISTO MJESTO</button>
+      <button type="button" class="cta" id="nbStartBtn" style="margin-top:10px;">Pokreni rundu (35s)</button>
+      <div class="tip-foot" id="nbMsg">Naučno dokazan trening radne memorije — idealna zamjena za Reels.</div>
+    </div>
+
+    <!-- 4. 4-4-4-4 DISANJE -->
     <div class="glass panel hidden" id="pBreath">
       <div class="p-head">
         <div>
@@ -213,10 +284,36 @@
   <script>
     const cfg = (() => { try { return JSON.parse(localStorage.getItem("studija_cfg_v1") || "{}"); } catch (e) { return {}; } })();
     const pStore = (() => { try { return JSON.parse(localStorage.getItem("studija_pauza_v1") || "{}"); } catch (e) { return {}; } })();
+    if (pStore.sound === undefined) pStore.sound = true;
     const saveP = () => { try { localStorage.setItem("studija_pauza_v1", JSON.stringify(pStore)); } catch (e) {} };
     const vib = (ms = 8) => { if (navigator.vibrate) navigator.vibrate(ms); };
 
-    // Preuzimanje teme iz glavne aplikacije
+    // Tihi pentatonski stakleni tonovi
+    let audioCtx = null;
+    const NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    function playTone(idx = 0, dur = 0.14) {
+      if (!pStore.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const t0 = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(NOTES[idx % NOTES.length] || 523.25, t0);
+        g.gain.setValueAtTime(0.001, t0);
+        g.gain.linearRampToValueAtTime(0.075, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      } catch (e) {}
+    }
+
+    const sndBtn = document.getElementById("sndBtn");
+    const syncSnd = () => sndBtn.classList.toggle("muted", !pStore.sound);
+    sndBtn.addEventListener("click", () => { pStore.sound = !pStore.sound; saveP(); syncSnd(); if (pStore.sound) playTone(2, 0.12); });
+    syncSnd();
+
+    // Tema iz glavne aplikacije
     (function applyTheme() {
       const hex = cfg.themeColor || "#34d399";
       const r = parseInt(hex.slice(1,3),16)/255, g = parseInt(hex.slice(3,5),16)/255, b = parseInt(hex.slice(5,7),16)/255;
@@ -250,7 +347,7 @@
       document.documentElement.classList.toggle("ui-light", isLight);
     })();
 
-    // Sinhronizacija s aktivnom pauzom iz glavne aplikacije
+    // Sinhronizacija pauze
     let breakDonePinged = false;
     function syncBreakPill() {
       const pill = document.getElementById("brkPill"), back = document.getElementById("backBtn");
@@ -265,25 +362,25 @@
         const rem = Math.max(0, brkSec - el);
         pill.classList.remove("hidden");
         if (rem <= 0) {
-          pill.textContent = "✓ Pauza gotova";
-          back.classList.add("done");
-          if (!breakDonePinged) { breakDonePinged = true; vib(30); }
+          pill.textContent = "✓ Pauza gotova"; back.classList.add("done");
+          if (!breakDonePinged) { breakDonePinged = true; vib(30); playTone(5, 0.25); }
         } else {
           pill.textContent = `☕ ${String(Math.floor(rem/60)).padStart(2,"0")}:${String(rem%60).padStart(2,"0")}`;
         }
       } catch (e) {}
     }
-    syncBreakPill();
-    setInterval(syncBreakPill, 1000);
+    syncBreakPill(); setInterval(syncBreakPill, 1000);
 
     // Tabovi
     let activeM = "schulte";
     document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => {
       activeM = b.dataset.m; vib(5);
+      if (activeM !== "nback") stopNback();
       document.getElementById("modeTabs").setAttribute("data-active", activeM);
       document.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("active", x === b));
       document.getElementById("pSchulte").classList.toggle("hidden", activeM !== "schulte");
       document.getElementById("pMemory").classList.toggle("hidden", activeM !== "memory");
+      document.getElementById("pNback").classList.toggle("hidden", activeM !== "nback");
       document.getElementById("pBreath").classList.toggle("hidden", activeM !== "breath");
     }));
 
@@ -307,7 +404,7 @@
           if (v > schNext) { c.classList.add("wrong"); setTimeout(() => c.classList.remove("wrong"), 240); }
           return;
         }
-        vib(6);
+        vib(6); playTone(v % 5, 0.08);
         if (v === 1) {
           schStart = performance.now();
           const tick = () => {
@@ -324,7 +421,7 @@
           document.getElementById("schNext").textContent = "✓";
           document.getElementById("schTime").textContent = `${(ms / 1000).toFixed(1)}s`;
           if (!pStore.schBest || ms < pStore.schBest) { pStore.schBest = ms; saveP(); }
-          paintSchBest(); vib(18);
+          paintSchBest(); vib(18); playTone(5, 0.24);
         } else {
           schNext++;
           document.getElementById("schNext").textContent = String(schNext);
@@ -334,52 +431,171 @@
     document.getElementById("schReset").addEventListener("click", buildSchulte);
     paintSchBest(); buildSchulte();
 
-    // 2. VIZUELNA MATRICA (MEMORIJA)
-    let memLvl = 3, memTargets = new Set(), memFound = new Set(), memPhase = "idle";
+    // 2. MATRICA (ŠABLON & CORSI REDOSLIJED)
+    let memMode = "pattern", memLvl = 3, memSeq = [], memStepIdx = 0, memFound = new Set(), memPhase = "idle";
     function paintMemGrid() {
+      const bestK = memMode === "seq" ? "seqBest" : "memBest";
       document.getElementById("memLvl").textContent = String(memLvl);
-      document.getElementById("memBest").textContent = `Najbolji: ${pStore.memBest || 3}`;
+      document.getElementById("memBest").textContent = `Najbolji: ${pStore[bestK] || 3}`;
+      document.getElementById("memSubDesc").textContent = memMode === "seq"
+        ? "Zapamti polja i ponovi ih tačnim redoslijedom (Corsi test)."
+        : "Zapamti polja koja zasvijetle i ponovi ih bilo kojim redom.";
       const g = document.getElementById("memGrid");
       g.innerHTML = Array.from({ length: 16 }, (_, i) => `<button type="button" class="mem-cell" data-i="${i}"></button>`).join("");
       g.querySelectorAll(".mem-cell").forEach(cell => cell.addEventListener("click", () => {
         if (memPhase !== "play") return;
         const idx = Number(cell.dataset.i);
-        if (memFound.has(idx)) return;
-        if (memTargets.has(idx)) {
-          vib(6); memFound.add(idx); cell.classList.add("hit");
-          if (memFound.size === memTargets.size) {
-            memPhase = "idle"; vib(16);
-            memLvl = Math.min(9, memLvl + 1);
-            if (!pStore.memBest || memLvl > pStore.memBest) { pStore.memBest = memLvl; saveP(); }
-            document.getElementById("memMsg").textContent = `✓ Odlično! Spreman za nivo ${memLvl}.`;
-            document.getElementById("memStart").textContent = `Nivo ${memLvl} ›`;
-          }
+
+        if (memMode === "pattern") {
+          if (memFound.has(idx)) return;
+          if (memSeq.includes(idx)) {
+            vib(6); playTone(memFound.size, 0.11);
+            memFound.add(idx); cell.classList.add("hit");
+            if (memFound.size === memSeq.length) winMem();
+          } else failMem(cell, g);
         } else {
-          vib(20); cell.classList.add("miss"); memPhase = "idle";
-          memTargets.forEach(t => g.children[t]?.classList.add("lit"));
-          memLvl = Math.max(3, memLvl - 1);
-          document.getElementById("memMsg").textContent = "Skoro! Spuštamo na ugodniji nivo.";
-          document.getElementById("memStart").textContent = `Pokušaj nivo ${memLvl}`;
+          if (idx === memSeq[memStepIdx]) {
+            vib(6); playTone(memStepIdx, 0.12);
+            cell.classList.add("hit"); cell.textContent = String(memStepIdx + 1);
+            memStepIdx++;
+            if (memStepIdx === memSeq.length) winMem();
+          } else failMem(cell, g);
         }
       }));
     }
+    function winMem() {
+      memPhase = "idle"; vib(16); playTone(5, 0.22);
+      const bestK = memMode === "seq" ? "seqBest" : "memBest";
+      memLvl = Math.min(9, memLvl + 1);
+      if (!pStore[bestK] || memLvl > pStore[bestK]) { pStore[bestK] = memLvl; saveP(); }
+      document.getElementById("memMsg").textContent = `✓ Odlično! Spreman za nivo ${memLvl}.`;
+      document.getElementById("memStart").textContent = `Nivo ${memLvl} ›`;
+    }
+    function failMem(cell, g) {
+      vib(20); cell.classList.add("miss"); memPhase = "idle";
+      memSeq.forEach((t, k) => { g.children[t]?.classList.add("lit"); if (memMode === "seq") g.children[t].textContent = String(k + 1); });
+      memLvl = Math.max(3, memLvl - 1);
+      document.getElementById("memMsg").textContent = "Skoro! Spuštamo na ugodniji nivo.";
+      document.getElementById("memStart").textContent = `Pokušaj nivo ${memLvl}`;
+    }
+    document.querySelectorAll("[data-mm]").forEach(b => b.addEventListener("click", () => {
+      if (memPhase === "show") return;
+      memMode = b.dataset.mm; memLvl = 3; memPhase = "idle"; vib(5);
+      document.querySelectorAll("[data-mm]").forEach(x => x.classList.toggle("active", x === b));
+      document.getElementById("memStart").textContent = "Kreni rundu";
+      paintMemGrid();
+    }));
     document.getElementById("memStart").addEventListener("click", () => {
       if (memPhase === "show") return;
       paintMemGrid();
-      memTargets = new Set(); memFound = new Set(); memPhase = "show";
-      while (memTargets.size < memLvl) memTargets.add(Math.floor(Math.random() * 16));
+      const chosen = new Set();
+      while (chosen.size < memLvl) chosen.add(Math.floor(Math.random() * 16));
+      memSeq = [...chosen]; memFound = new Set(); memStepIdx = 0; memPhase = "show";
       const cells = document.getElementById("memGrid").children;
-      memTargets.forEach(i => cells[i].classList.add("lit"));
-      document.getElementById("memMsg").textContent = "Zapamti osvijetljena polja...";
-      setTimeout(() => {
-        memTargets.forEach(i => cells[i].classList.remove("lit"));
-        memPhase = "play";
-        document.getElementById("memMsg").textContent = `Pronađi ${memLvl} polja.`;
-      }, 1150);
+
+      if (memMode === "pattern") {
+        memSeq.forEach(i => cells[i].classList.add("lit"));
+        playTone(2, 0.14);
+        document.getElementById("memMsg").textContent = "Zapamti osvijetljena polja...";
+        setTimeout(() => {
+          memSeq.forEach(i => cells[i].classList.remove("lit"));
+          memPhase = "play";
+          document.getElementById("memMsg").textContent = `Pronađi ${memLvl} polja.`;
+        }, 1150);
+      } else {
+        document.getElementById("memMsg").textContent = "Prati redoslijed...";
+        memSeq.forEach((cellIdx, k) => {
+          setTimeout(() => {
+            cells[cellIdx].classList.add("lit"); playTone(k, 0.12);
+            setTimeout(() => cells[cellIdx].classList.remove("lit"), 380);
+          }, k * 560);
+        });
+        setTimeout(() => {
+          memPhase = "play";
+          document.getElementById("memMsg").textContent = "Ponovi istim redoslijedom.";
+        }, memSeq.length * 560 + 80);
+      }
     });
     paintMemGrid();
 
-    // 3. 4-4-4-4 DISANJE
+    // 3. N-BACK (1-BACK / 2-BACK)
+    let nbN = 1, nbTimer = null, nbRunning = false, nbSeq = [], nbStep = -1, nbHits = 0, nbErrs = 0, nbTapped = false;
+    const nbGrid = document.getElementById("nbGrid");
+    nbGrid.innerHTML = Array.from({ length: 9 }, () => `<div class="nb-cell"></div>`).join("");
+
+    function syncNbMeta() {
+      const k = `nbBest${nbN}`;
+      document.getElementById("nbBest").textContent = pStore[k] ? `Rekord: ${pStore[k]}%` : "Rekord: --";
+      document.getElementById("nbDesc").innerHTML = `Tapni <strong>ISTO MJESTO</strong> kad je polje na istoj poziciji kao prije <strong>${nbN} ${nbN === 1 ? "korak" : "koraka"}</strong>.`;
+    }
+    function stopNback() {
+      nbRunning = false; clearInterval(nbTimer);
+      [...nbGrid.children].forEach(c => c.classList.remove("on"));
+      document.getElementById("nbMatchBtn").disabled = true;
+      document.getElementById("nbMatchBtn").className = "nb-match-btn";
+      document.getElementById("nbStartBtn").textContent = "Pokreni rundu (35s)";
+    }
+    document.querySelectorAll("[data-nb]").forEach(b => b.addEventListener("click", () => {
+      stopNback(); nbN = Number(b.dataset.nb); vib(5);
+      document.querySelectorAll("[data-nb]").forEach(x => x.classList.toggle("active", x === b));
+      document.getElementById("nbStep").textContent = "0 / 15";
+      document.getElementById("nbFill").style.width = "0%";
+      syncNbMeta();
+    }));
+    document.getElementById("nbMatchBtn").addEventListener("click", () => {
+      if (!nbRunning || nbStep < nbN || nbTapped) return;
+      nbTapped = true;
+      const btn = document.getElementById("nbMatchBtn");
+      if (nbSeq[nbStep] === nbSeq[nbStep - nbN]) {
+        nbHits++; btn.classList.add("is-hit"); vib(8); playTone(4, 0.12);
+      } else {
+        nbErrs++; btn.classList.add("is-miss"); vib(18);
+      }
+    });
+    document.getElementById("nbStartBtn").addEventListener("click", () => {
+      if (nbRunning) { stopNback(); return; }
+      nbRunning = true; nbSeq = []; nbStep = -1; nbHits = 0; nbErrs = 0;
+      const totalSteps = 15;
+      for (let i = 0; i < totalSteps; i++) {
+        if (i >= nbN && Math.random() < 0.36) nbSeq.push(nbSeq[i - nbN]);
+        else nbSeq.push(Math.floor(Math.random() * 9));
+      }
+      document.getElementById("nbStartBtn").textContent = "Zaustavi";
+      document.getElementById("nbMsg").textContent = `Prvih ${nbN} ${nbN===1?"korak":"koraka"} samo pamti...`;
+
+      const runStep = () => {
+        nbStep++;
+        if (nbStep >= totalSteps) {
+          const totalMatches = nbSeq.slice(nbN).filter((v, idx) => v === nbSeq[idx]).length;
+          const acc = Math.max(0, Math.round((nbHits / Math.max(1, totalMatches + nbErrs)) * 100));
+          const k = `nbBest${nbN}`;
+          if (!pStore[k] || acc > pStore[k]) { pStore[k] = acc; saveP(); }
+          stopNback(); syncNbMeta();
+          document.getElementById("nbFill").style.width = "100%";
+          document.getElementById("nbMsg").textContent = `✓ Runda gotova! Tačnost: ${acc}% (${nbHits}/${totalMatches} pogodaka)`;
+          vib(18); playTone(5, 0.24);
+          return;
+        }
+        nbTapped = false;
+        const btn = document.getElementById("nbMatchBtn");
+        btn.className = "nb-match-btn";
+        btn.disabled = nbStep < nbN;
+        if (nbStep >= nbN) document.getElementById("nbMsg").textContent = `Uporedi s pozicijom od prije ${nbN} ${nbN===1?"korak":"koraka"}!`;
+        document.getElementById("nbStep").textContent = `${nbStep + 1} / ${totalSteps}`;
+        document.getElementById("nbFill").style.width = `${Math.round(((nbStep + 1) / totalSteps) * 100)}%`;
+
+        const cells = nbGrid.children;
+        [...cells].forEach(c => c.classList.remove("on"));
+        cells[nbSeq[nbStep]].classList.add("on");
+        playTone(nbSeq[nbStep] % 4, 0.09);
+        setTimeout(() => { if (nbRunning) cells[nbSeq[nbStep]]?.classList.remove("on"); }, 1400);
+      };
+      runStep();
+      nbTimer = setInterval(runStep, 2250);
+    });
+    syncNbMeta();
+
+    // 4. 4-4-4-4 DISANJE
     let brTimer = null, brRunning = false;
     function stopBreath() {
       brRunning = false; clearInterval(brTimer);

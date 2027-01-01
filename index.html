@@ -1115,7 +1115,7 @@
     }
     .break-lab-card:active { transform: scale(0.982); border-color: var(--accent-border); }
     .bl-orb {
-      position: relative; width: 40px; height: 40px; flex-shrink: 0;
+      position: relative; width: 42px; height: 42px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
     }
     .bl-ring {
@@ -1124,11 +1124,10 @@
       animation: reSpinSlow 18s linear infinite;
     }
     .bl-core {
-      width: 24px; height: 24px; border-radius: 50%;
+      width: 30px; height: 30px; border-radius: 50%;
       background: var(--accent-soft); border: 1px solid var(--accent-border);
       color: var(--accent-light); display: flex; align-items: center; justify-content: center;
     }
-    .bl-eye { font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--accent-light); }
 
     /* Bottom Sheet Modali */
     .modal-backdrop {
@@ -2458,15 +2457,14 @@
           <span style="display:flex;align-items:center;gap:12px;min-width:0;">
             <span class="bl-orb">
               <span class="bl-ring"></span>
-              <span class="bl-core"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg></span>
+              <span class="bl-core"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12"/></svg></span>
             </span>
             <span style="min-width:0;">
-              <div class="bl-eye">Mentalna pauza • 2–5 min</div>
-              <div class="ign-ttl">Odmori mozak pametno</div>
-              <div class="ign-sub">Schulte fokus • Memorija • 4-4-4 disanje</div>
+              <div class="ign-ttl">Mentalna pauza</div>
+              <div class="ign-sub">Fokus igre • N-Back • Disanje</div>
             </span>
           </span>
-          <span class="ign-pill" style="background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-light);">Uđi &#8250;</span>
+          <span class="ign-pill" style="background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent-light);">Otvori &#8250;</span>
         </a>
       </div>
     </div>
@@ -6908,7 +6906,17 @@
           const cSched = document.getElementById("clrSched").checked;
           const cExtra = document.getElementById("clrExtra").checked;
           if (!cSess && !cNotes && !cSched && !cExtra) return showToast("Odaberi bar jednu stavku");
-          if (!confirm("Obrisati odabrane podatke? Semestri i predmeti ostaju netaknuti.")) return;
+          if (!confirm("Obrisati odabrane podatke? Prije brisanja automatski će se preuzeti sigurnosni JSON backup.")) return;
+          try {
+            const snapStr = JSON.stringify({ cfg, data }, null, 2);
+            mirrorToIdb("studija_preclear_backup", snapStr);
+            const blob = new Blob([snapStr], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `studija-auto-backup-${toDateKey(new Date())}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          } catch (e) {}
           if (cSess) {
             data.sessions = [];
             data.timer = { ...createEmptyData().timer, subjectId: data.activeSubId };
@@ -6919,7 +6927,7 @@
           saveData(); syncWakeLock(); syncBackgroundTimer(false); syncBackupDot();
           closeModal(document.getElementById("formModal"));
           renderActiveTab();
-          showToast("✓ Odabrani podaci očišćeni");
+          showToast("✓ Auto-backup preuzet • Podaci očišćeni");
         });
         openModal(document.getElementById("formModal"));
       }, 180);
