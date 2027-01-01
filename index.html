@@ -465,21 +465,44 @@
 
     /* Bezvremenska Ring kartica napretka (odvojena od štoperice) */
     .focus-ring-card {
+      position: relative;
+      overflow: hidden;
       margin-top: 10px;
       border-radius: 24px;
-      padding: 14px 15px;
+      padding: 15px 16px;
       display: flex;
       align-items: center;
-      gap: 15px;
+      gap: 16px;
       cursor: pointer;
-      background: radial-gradient(circle 54px at 46px 50%, hsla(var(--h), 72%, 56%, 0.07), transparent 100%), var(--glass);
-      transition: transform 0.14s var(--ease), border-color 0.25s ease;
+      background: radial-gradient(ellipse 68% 95% at 94% 12%, rgba(251, 191, 36, 0.075), transparent 62%),
+                  radial-gradient(circle 120px at 8% 88%, hsla(var(--h), 78%, 56%, 0.11), transparent 68%),
+                  var(--glass);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      transition: transform 0.14s var(--ease);
+    }
+    .focus-ring-card.hit {
+      background: radial-gradient(circle 125px at 10% 50%, rgba(251, 191, 36, 0.10), transparent 68%),
+                  radial-gradient(ellipse 70% 95% at 92% 88%, hsla(var(--h), 75%, 56%, 0.09), transparent 64%),
+                  var(--glass);
+    }
+    html.ui-light .focus-ring-card {
+      background: radial-gradient(ellipse 68% 95% at 94% 12%, rgba(217, 119, 6, 0.08), transparent 64%),
+                  radial-gradient(circle 120px at 8% 88%, hsla(var(--h), 72%, 52%, 0.09), transparent 68%),
+                  var(--glass);
+    }
+    html.ui-light .focus-ring-card.hit {
+      background: radial-gradient(circle 125px at 10% 50%, rgba(217, 119, 6, 0.10), transparent 68%),
+                  radial-gradient(ellipse 70% 95% at 92% 88%, hsla(var(--h), 72%, 52%, 0.08), transparent 64%),
+                  var(--glass);
+    }
+    .focus-ring-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 16%; right: 16%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      pointer-events: none;
     }
     .focus-ring-card:active { transform: scale(0.985); }
-    .focus-ring-card.hit {
-      border-color: rgba(251, 191, 36, 0.34);
-      background: radial-gradient(ellipse 80% 100% at 12% 50%, rgba(251, 191, 36, 0.13), transparent 64%), var(--glass);
-    }
     .fr-ring {
       position: relative;
       width: 64px;
@@ -488,36 +511,55 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .focus-ring-card.hit .fr-ring { transform: scale(1.06); }
-    .fr-ring svg { transform: rotate(-90deg); overflow: visible; }
-    .fr-bg { fill: none; stroke: var(--line); stroke-width: 4.8; }
+    .focus-ring-card.hit .fr-ring::before,
+    .focus-ring-card.hit .fr-ring::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.3px solid var(--gold);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: frRipple 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .focus-ring-card.hit .fr-ring::after { animation-delay: 1.4s; }
+    @keyframes frRipple {
+      0%   { transform: scale(0.98); opacity: 0.48; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    .fr-ring svg { position: relative; z-index: 1; transform: rotate(-90deg); overflow: visible; }
+    .fr-bg { fill: none; stroke: var(--line); stroke-width: 3.4; }
     .fr-live {
-      fill: none; stroke: var(--accent); stroke-opacity: 0.28; stroke-width: 4.8;
+      fill: none; stroke: var(--accent); stroke-opacity: 0.28; stroke-width: 3.4;
       stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
       transition: stroke-dashoffset 0.55s var(--ease), opacity 0.2s ease;
     }
     .fr-fill {
-      fill: none; stroke: var(--accent-light); stroke-width: 4.8;
+      fill: none; stroke: var(--accent-light); stroke-width: 3.4;
       stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
-      filter: drop-shadow(0 0 5px var(--accent-soft));
+      filter: drop-shadow(0 0 4px var(--accent-soft));
       transition: stroke-dashoffset 0.65s var(--ease), stroke 0.3s ease, opacity 0.2s ease;
     }
-    .focus-ring-card.hit .fr-fill { stroke: var(--gold); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55)); }
-    .fr-tip-rot {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    .focus-ring-card.hit .fr-fill { stroke: var(--gold); filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.28)); }
+    .fr-over {
+      fill: none; stroke: #fef3c7; stroke-opacity: 0.85; stroke-width: 3.4;
+      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
+      transition: stroke-dashoffset 0.65s var(--ease), opacity 0.25s ease;
+    }
+    .focus-ring-card.hit #focusRecVal { color: var(--muted); }
+    .fr-tip-g {
+      transform-box: view-box;
+      transform-origin: 30px 30px;
+      opacity: 0;
       transition: transform 0.65s var(--ease), opacity 0.25s ease;
     }
-    .fr-tip-rot.show { opacity: 1; }
-    .fr-tip {
-      position: absolute; top: 10%; left: 50%; transform: translate(-50%, -50%);
-      width: 4.5px; height: 4.5px; border-radius: 50%; background: #ffffff;
-      box-shadow: 0 0 7px var(--accent-light);
-    }
-    .focus-ring-card.hit .fr-tip { box-shadow: 0 0 8px var(--gold); }
+    .fr-tip-g.show { opacity: 1; }
+    .fr-tip-dot { fill: #ffffff; filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.8)); }
     .fr-pct {
       position: absolute;
+      z-index: 2;
       font-family: "Barlow Condensed", system-ui, sans-serif;
       font-size: 16.5px;
       font-weight: 600;
@@ -526,11 +568,17 @@
       color: var(--text-strong);
       line-height: 1;
     }
-    .focus-ring-card.hit .fr-pct { color: var(--gold); }
     .fr-info { flex: 1; min-width: 0; }
     .fr-top { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
     .fr-metric { display: flex; flex-direction: column; min-width: 0; }
-    .fr-metric.right { text-align: left; align-items: flex-start; border-left: 1px solid var(--line); padding-left: 12px; }
+    .fr-metric.right { position: relative; text-align: left; align-items: flex-start; padding-left: 14px; }
+    .fr-metric.right::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 10%; bottom: 10%; width: 1px;
+      background: linear-gradient(180deg, transparent, var(--border-top), transparent);
+      opacity: 0.65;
+    }
     .fr-num {
       font-family: "Outfit", system-ui, sans-serif;
       font-size: 19.5px; font-weight: 700; letter-spacing: -0.15px;
@@ -1030,6 +1078,25 @@
       background: var(--glass-solid); border-radius: 26px 26px 0 0; border-bottom: 1px solid transparent;
     }
     .sheet.is-scrolled .sheet-head { border-bottom-color: var(--border); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42); }
+    html.ui-light .sheet.is-scrolled .sheet-head { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08); }
+    .live-dot {
+      position: relative; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent-light); display: inline-block; flex-shrink: 0; margin-right: 2px;
+    }
+    .live-dot.gold { background: var(--gold); }
+    .live-dot::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      border: 1.5px solid currentColor; color: var(--accent-light);
+      will-change: transform, opacity;
+      animation: livePulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .live-dot.gold::after { color: var(--gold); }
+    @keyframes livePulse {
+      0% { transform: scale(1); opacity: 0.78; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .dm-chips { display: flex; gap: 6px; margin-bottom: 8px; }
+    .dm-chips .g-toggle { flex: 1; text-align: center; padding: 6px 4px; }
     .sheet-head h2 { font-size: 16.5px; font-weight: 700; }
     .close-btn {
       background: var(--glass); border: 1px solid var(--border); color: var(--text);
@@ -1673,7 +1740,7 @@
         <span>Današnje sesije</span>
         <span style="display:inline-flex;align-items:center;gap:8px;">
           <span class="sec-meta" id="todaySessCount">0 sesija</span>
-          <button type="button" class="g-toggle active" id="openManualBtn" style="padding:3.5px 10px;font-size:11px;">+ Dodaj</button>
+          <button type="button" class="g-toggle" id="openManualBtn" style="padding:3px 9px;font-size:11px;">+ Dodaj</button>
         </span>
       </div>
       <div class="glass list-card">
@@ -1687,8 +1754,9 @@
             <circle class="fr-bg" cx="30" cy="30" r="24" />
             <circle class="fr-live" id="focusGoalLive" cx="30" cy="30" r="24" pathLength="100" />
             <circle class="fr-fill" id="focusGoalFill" cx="30" cy="30" r="24" pathLength="100" />
+            <circle class="fr-over" id="focusGoalOver" cx="30" cy="30" r="24" pathLength="100" />
+            <g class="fr-tip-g" id="focusRingTipRot"><circle class="fr-tip-dot" cx="54" cy="30" r="2.1" /></g>
           </svg>
-          <span class="fr-tip-rot" id="focusRingTipRot"><i class="fr-tip"></i></span>
           <span class="fr-pct" id="focusGoalPct">0%</span>
         </div>
         <div class="fr-info">
@@ -3226,14 +3294,18 @@
         document.getElementById("focusGoalLine")?.classList.toggle("hit", hit);
         const gLive = document.getElementById("focusGoalLive");
         const gFill = document.getElementById("focusGoalFill");
+        const gOver = document.getElementById("focusGoalOver");
         const gPct = document.getElementById("focusGoalPct");
         const gTip = document.getElementById("focusRingTipRot");
+        const rawPct = (totNow / gSt.targetSec) * 100;
+        const overPct = rawPct > 100 ? Math.min(100, rawPct - 100) : 0;
         if (gLive) { gLive.style.strokeDashoffset = (100 - totPct).toFixed(1); gLive.style.opacity = totPct > 0 ? "1" : "0"; }
         if (gFill) { gFill.style.strokeDashoffset = (100 - savedPct).toFixed(1); gFill.style.opacity = savedPct > 0 ? "1" : "0"; }
-        if (gPct) gPct.textContent = hit ? "✓" : `${Math.round((totNow / gSt.targetSec) * 100)}%`;
+        if (gOver) { gOver.style.strokeDashoffset = (100 - overPct).toFixed(1); gOver.style.opacity = overPct > 0 ? "1" : "0"; }
+        if (gPct) gPct.textContent = `${Math.round(rawPct)}%`;
         if (gTip) {
-          gTip.classList.toggle("show", totPct > 0 && totPct < 100);
-          gTip.style.transform = `rotate(${(totPct * 3.6).toFixed(1)}deg)`;
+          gTip.classList.toggle("show", totPct > 0);
+          gTip.style.transform = `rotate(${(rawPct * 3.6).toFixed(1)}deg)`;
         }
       }
 
@@ -3255,14 +3327,14 @@
         const subAct = document.getElementById("heroSubAct");
         if (isBreak) {
           subLeft.innerHTML = `<span>☕ Pauza (${Math.round(spec.brk / 60)} min)</span>`;
-          subAct.textContent = t.running ? "U toku" : "Pauza";
+          subAct.innerHTML = t.running ? `<span class="live-dot gold"></span> Pauza` : "Pauza";
         } else if (!data.semesters.length || !subs.length) {
           subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
           subAct.innerHTML = `Postavi ${icoChev}`;
         } else {
           const sparkTag = t.customFocusSec > 0 ? `<span style="color:var(--gold);font-size:11px;margin-left:4px;">• 5m Start</span>` : "";
           subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}${sparkTag}</span>`;
-          subAct.innerHTML = t.running ? `<span style="color:var(--accent-light);">●</span> Fokus` : `Promijeni ${icoChev}`;
+          subAct.innerHTML = t.running ? `<span class="live-dot"></span> Fokus` : `Promijeni ${icoChev}`;
         }
 
         playBtn.innerHTML = t.running ? `${icoPause}Pauza` : (curElapsed > 0 ? `${icoPlay}Nastavi` : `${icoPlay}Pokreni`);
@@ -3346,8 +3418,20 @@
     document.getElementById("heroSubBadge").addEventListener("click", () => {
       const subs = getSemSubjects();
       if (!data.semesters.length || !subs.length) return promptFirstSetup();
+      const now = new Date(), dow = (now.getDay() + 6) % 7;
+      const wStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow, 0, 0, 0).getTime();
+      const wSecBySub = {};
+      data.sessions.forEach(s => { if (s.timestamp >= wStart) wSecBySub[s.subjectId] = (wSecBySub[s.subjectId] || 0) + s.durationSec; });
+
       document.getElementById("formModalTitle").textContent = "Odaberi predmet za fokus";
-      document.getElementById("formModalBody").innerHTML = `<div class="sub-pick-grid">${subs.map(s => `<button type="button" class="sub-pick-btn ${data.timer.subjectId===s.id?"active":""}" data-picksub="${s.id}"><span class="sub-dot" style="background:${s.color}"></span><span>${escapeHtml(s.name)}</span></button>`).join("")}</div>`;
+      document.getElementById("formModalBody").innerHTML = `<div class="sub-pick-grid">${subs.map(s => `
+        <button type="button" class="sub-pick-btn ${data.timer.subjectId===s.id?"active":""}" data-picksub="${s.id}">
+          <span class="sub-dot" style="background:${s.color}"></span>
+          <span style="min-width:0;flex:1;">
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(s.name)}</div>
+            <div style="font-size:10.5px;font-weight:600;color:var(--muted);margin-top:1px;">Sedmica: ${fmtHM(wSecBySub[s.id] || 0)}</div>
+          </span>
+        </button>`).join("")}</div>`;
       document.querySelectorAll("[data-picksub]").forEach(b => b.addEventListener("click", () => {
         data.timer.subjectId = b.dataset.picksub; saveData(); updateTimerUI(); closeModal(document.getElementById("formModal"));
       }));
@@ -3403,10 +3487,15 @@
       } else {
         data.timer.phase = "focus";
       }
+      const gBefore = window._focusGoalState;
+      const crossedRec = gBefore && gBefore.targetSec > 0 && gBefore.savedSec < gBefore.targetSec && (gBefore.savedSec + pendingSaveSecs) >= gBefore.targetSec;
       saveData(); closeModal(document.getElementById("saveSessionModal"));
       syncWakeLock(); syncBackgroundTimer(pendingSwitchToBreak);
       tapVib(20); showNurCelebrate("✓ Sesija sačuvana!", document.getElementById("heroCard"));
       renderFocus();
+      if (crossedRec) {
+        setTimeout(() => showNurCelebrate(gBefore.isRec ? "🏆 Rekord dana oboren!" : "🏆 Dnevni cilj ispunjen!", document.getElementById("focusRingWrap")), 260);
+      }
     });
 
     function openEditSessionModal(sessId, onDone) {
@@ -3485,9 +3574,27 @@
       const goalPct = goalInfo.targetSec > 0 ? Math.min(100, Math.round((todaySec / goalInfo.targetSec) * 100)) : 0;
 
       window._focusGoalState = { savedSec: todaySec, targetSec: goalInfo.targetSec, isRec: goalInfo.isRecordGoal };
-      document.getElementById("focusTodayVal").textContent = fmtHM(todaySec);
-      document.getElementById("focusRecLbl").textContent = goalInfo.isRecordGoal ? `Rekord ${goalInfo.dayShort}` : "Cilj";
-      document.getElementById("focusRecVal").textContent = goalHit ? `🏆 ${fmtHM(todaySec)}` : fmtHM(goalInfo.targetSec);
+      const tdEl = document.getElementById("focusTodayVal");
+      const prevSec = tdEl.dataset.sec !== undefined ? Number(tdEl.dataset.sec) : todaySec;
+      tdEl.dataset.sec = String(todaySec);
+      if (prevSec !== todaySec) {
+        if (tdEl._cRaf) cancelAnimationFrame(tdEl._cRaf);
+        const startT = performance.now(), dur = 420;
+        const step = ts => {
+          const p = Math.min(1, (ts - startT) / dur);
+          const e = 1 - Math.pow(1 - p, 3);
+          tdEl.textContent = fmtHM(Math.round(prevSec + (todaySec - prevSec) * e));
+          if (p < 1) tdEl._cRaf = requestAnimationFrame(step);
+          else { tdEl._cRaf = null; tdEl.textContent = fmtHM(todaySec); }
+        };
+        tdEl._cRaf = requestAnimationFrame(step);
+      } else {
+        tdEl.textContent = fmtHM(todaySec);
+      }
+      document.getElementById("focusRecLbl").textContent = goalHit
+        ? (goalInfo.isRecordGoal ? `Pređen rekord` : `Pređen cilj`)
+        : (goalInfo.isRecordGoal ? `Rekord ${goalInfo.dayShort}` : "Cilj");
+      document.getElementById("focusRecVal").textContent = fmtHM(goalInfo.targetSec);
       updateTimerUI();
 
       const now = new Date(), dow = (now.getDay() + 6) % 7;
@@ -3516,7 +3623,7 @@
         listEl.innerHTML = `<div class="empty-msg">Nemaš dodanih predmeta.<br><button type="button" class="gps-btn" id="emptySetupBtn" style="margin-top:10px;">+ Kreiraj semestar i prvi predmet</button></div>`;
         document.getElementById("emptySetupBtn")?.addEventListener("click", promptFirstSetup);
       } else if (!todayList.length) {
-        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili dodaj na <strong style="white-space:nowrap;color:var(--accent-light);">+ Dodaj</strong>.</div>`;
+        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili dodaj na <strong style="white-space:nowrap;color:var(--text);">+ Dodaj</strong>.</div>`;
       } else {
         listEl.innerHTML = todayList.map(s => {
           const sub = getSubById(s.subjectId);
@@ -3995,6 +4102,9 @@
 
       html += `<div class="s-step">
         <div style="font-size:13px;font-weight:700;margin-bottom:8px;">+ Ručni unos za ovaj dan</div>
+        <div class="dm-chips" id="dmQuickChips">
+          ${[25, 45, 60, 90].map(m => `<button type="button" class="g-toggle ${m===45?"active":""}" data-dmq="${m}">${m}m</button>`).join("")}
+        </div>
         <div class="field"><label>Predmet</label><select id="dmSub">${subs.map(s => `<option value="${s.id}" ${s.id===data.activeSubId?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
         <div class="field"><label>Od – Do</label><span style="display:flex;gap:6px;"><input type="time" id="dmStart" value="10:00" /><input type="time" id="dmEnd" value="10:45" /></span></div>
         <div class="field"><label>Trajanje (min)</label><input type="number" id="dmMins" min="1" max="1440" value="45" style="width:90px;text-align:right;" /></div>
@@ -4006,23 +4116,35 @@
       box.innerHTML = html;
 
       const dmS = document.getElementById("dmStart"), dmE = document.getElementById("dmEnd"), dmM = document.getElementById("dmMins");
+      const syncChipHi = () => {
+        const cur = parseInt(dmM.value, 10);
+        box.querySelectorAll("[data-dmq]").forEach(b => b.classList.toggle("active", Number(b.dataset.dmq) === cur));
+      };
+      const syncEndFromMins = () => {
+        const [sh, sm] = dmS.value.split(":").map(Number), mins = parseInt(dmM.value, 10);
+        if (!isNaN(sh) && mins > 0) {
+          const tot = (sh * 60 + sm + mins) % 1440;
+          dmE.value = `${String(Math.floor(tot/60)).padStart(2,"0")}:${String(tot%60).padStart(2,"0")}`;
+        }
+        syncChipHi();
+      };
       const syncTimes = () => {
         const [sh, sm] = dmS.value.split(":").map(Number), [eh, em] = dmE.value.split(":").map(Number);
         if (!isNaN(sh) && !isNaN(eh)) {
           let diff = (eh * 60 + em) - (sh * 60 + sm);
           if (diff <= 0) diff += 1440;
           dmM.value = diff;
+          syncChipHi();
         }
       };
       dmS.addEventListener("change", syncTimes);
       dmE.addEventListener("change", syncTimes);
-      dmM.addEventListener("input", () => {
-        const [sh, sm] = dmS.value.split(":").map(Number), mins = parseInt(dmM.value, 10);
-        if (!isNaN(sh) && mins > 0) {
-          const tot = (sh * 60 + sm + mins) % 1440;
-          dmE.value = `${String(Math.floor(tot/60)).padStart(2,"0")}:${String(tot%60).padStart(2,"0")}`;
-        }
-      });
+      dmM.addEventListener("input", syncEndFromMins);
+      box.querySelectorAll("[data-dmq]").forEach(b => b.addEventListener("click", () => {
+        tapVib(6);
+        dmM.value = b.dataset.dmq;
+        syncEndFromMins();
+      }));
 
       box.querySelectorAll("[data-dmedit]").forEach(r => r.addEventListener("click", e => {
         if (e.target.closest("button")) return;
@@ -5177,28 +5299,45 @@
       animEl(document.getElementById("todoProgTitle"), `title-slide-${dir}`);
     }));
 
+    const calcEndTime = (startStr, durMins) => {
+      const [h, m] = (startStr || "09:00").split(":").map(Number);
+      const tot = (((h || 0) * 60 + (m || 0) + (Number(durMins) || 90)) % 1440 + 1440) % 1440;
+      return `${String(Math.floor(tot / 60)).padStart(2, "0")}:${String(tot % 60).padStart(2, "0")}`;
+    };
+    const calcDiffMins = (startStr, endStr) => {
+      const [sh, sm] = (startStr || "09:00").split(":").map(Number);
+      const [eh, em] = (endStr || "10:30").split(":").map(Number);
+      let diff = ((eh || 0) * 60 + (em || 0)) - ((sh || 0) * 60 + (sm || 0));
+      if (diff <= 0) diff += 1440;
+      return diff;
+    };
+
     function openClassModal(editId) {
       const subs = getSemSubjects();
       if (!subs.length) return promptFirstSetup();
       const cls = editId ? data.timetable.find(x => x.id === editId) : null;
       const days = [[1,"Ponedjeljak"],[2,"Utorak"],[3,"Srijeda"],[4,"Četvrtak"],[5,"Petak"]];
+      const curStart = cls ? cls.startTime : "09:00";
+      const curEnd = cls ? (cls.endTime || calcEndTime(cls.startTime, cls.durationMins)) : "10:30";
 
       document.getElementById("formModalTitle").textContent = cls ? "Uredi čas" : "Dodaj čas";
       document.getElementById("formModalBody").innerHTML = `
         <div class="field"><label>Dan</label><select id="fClDay">${days.map(([v,l]) => `<option value="${v}" ${(cls?Number(cls.dayOfWeek):activeDow)===v?"selected":""}>${l}</option>`).join("")}</select></div>
         <div class="field"><label>Predmet</label><select id="fClSub">${subs.map(s=>`<option value="${s.id}" ${cls?.subjectId===s.id?"selected":""}>${escapeHtml(s.name)}</option>`).join("")}</select></div>
         <div class="field"><label>Tip</label><select id="fClType"><option value="P" ${cls?.type==="P"?"selected":""}>Predavanje (P)</option><option value="T" ${cls?.type==="T"?"selected":""}>Tutorijal (T)</option><option value="L" ${cls?.type==="L"?"selected":""}>Lab (L)</option></select></div>
-        <div class="field"><label>Početak</label><input type="time" id="fClStart" value="${cls?cls.startTime:"09:00"}" /></div>
-        <div class="field"><label>Trajanje (min)</label><input type="number" id="fClDur" value="${cls?cls.durationMins:90}" min="15" max="300" style="width:90px;text-align:right;" /></div>
+        <div class="field"><label>Vrijeme (Od – Do)</label><span style="display:flex;gap:6px;align-items:center;"><input type="time" id="fClStart" value="${curStart}" /><span style="color:var(--muted);font-size:12px;">–</span><input type="time" id="fClEnd" value="${curEnd}" /></span></div>
         <div class="field"><label>Sala / Učionica</label><input type="text" id="fClLoc" value="${escapeHtml(cls?cls.location:"")}" placeholder="npr. A4" style="width:140px;" /></div>
         <button type="button" class="gps-btn" id="fClSave">${cls ? "Sačuvaj izmjene" : "Spremi čas"}</button>`;
       document.getElementById("fClSave").addEventListener("click", () => {
+        const startTime = document.getElementById("fClStart").value || "09:00";
+        const endTime = document.getElementById("fClEnd").value || "10:30";
         const payload = {
           subjectId: document.getElementById("fClSub").value,
           dayOfWeek: Number(document.getElementById("fClDay").value),
           type: document.getElementById("fClType").value,
-          startTime: document.getElementById("fClStart").value || "09:00",
-          durationMins: parseInt(document.getElementById("fClDur").value, 10) || 90,
+          startTime,
+          endTime,
+          durationMins: calcDiffMins(startTime, endTime),
           location: document.getElementById("fClLoc").value.trim()
         };
         if (cls) Object.assign(cls, payload);
@@ -5220,14 +5359,16 @@
       box.innerHTML = classes.length ? classes.map(c => {
         const sub = getSubById(c.subjectId);
         const bCls = c.type === "P" ? "b-p" : c.type === "T" ? "b-t" : "b-z";
+        const endStr = c.endTime || calcEndTime(c.startTime, c.durationMins);
+        const dur = calcDiffMins(c.startTime, endStr);
         const [ch, cm] = c.startTime.split(":").map(Number);
-        const sMin = (ch || 0) * 60 + (cm || 0), eMin = sMin + (Number(c.durationMins) || 90);
+        const sMin = (ch || 0) * 60 + (cm || 0), eMin = sMin + dur;
         const isNow = isTodayDow && nowMin >= sMin && nowMin < eMin;
         return `<div class="row ${isNow?"sch-now":""}" data-editcls="${c.id}" style="cursor:pointer;">
           <div class="row-left">
             <span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span>
             <span class="r-badge ${bCls}">${c.type}</span>
-            <div style="min-width:0;"><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}${isNow?' <span style="color:var(--accent-light);font-size:11px;">• U toku</span>':""}</div><div class="row-sub">${c.startTime} (${c.durationMins} min)${c.location ? " • 📍 " + escapeHtml(c.location) : ""}</div></div>
+            <div style="min-width:0;"><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}${isNow?' <span style="color:var(--accent-light);font-size:11px;">• U toku</span>':""}</div><div class="row-sub">${c.startTime} – ${endStr} (${dur} min)${c.location ? " • 📍 " + escapeHtml(c.location) : ""}</div></div>
           </div>
           <button type="button" class="mini-del" data-delcls="${c.id}">&times;</button>
         </div>`;
