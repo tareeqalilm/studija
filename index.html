@@ -150,10 +150,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       margin-bottom: 8px;
     }
-    .city-wrap { position: relative; flex: 1; min-width: 0; margin-right: 3px; }
+    .city-wrap { position: relative; flex: 1; min-width: 0; margin-right: 2px; }
     .city-select {
       width: 100%;
       appearance: none;
@@ -162,7 +162,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-top-color: var(--border-top);
-      padding: 9px 26px 9px 11px;
+      padding: 10px 30px 10px 13px;
       border-radius: 15px;
       font-size: 13.5px;
       font-weight: 600;
@@ -184,9 +184,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 35px;
-      height: 35px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
       color: var(--accent-light);
       cursor: pointer;
       flex-shrink: 0;
@@ -346,7 +346,7 @@
     .hero {
       position: relative;
       border-radius: 22px;
-      padding: 12px 16px 15px;
+      padding: 12px 16px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -463,16 +463,109 @@
     .st-val.gold { color: var(--gold); }
     .st-val.warn { color: var(--warn); }
 
-    /* Kontrole tajmera */
+    /* Bezvremenska Ring kartica napretka (odvojena od štoperice) */
+    .focus-ring-card {
+      margin-top: 10px;
+      border-radius: 22px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease), border-color 0.25s ease;
+    }
+    .focus-ring-card:active { transform: scale(0.985); }
+    .focus-ring-card.hit {
+      border-color: rgba(251, 191, 36, 0.34);
+      background: radial-gradient(ellipse 80% 100% at 12% 50%, rgba(251, 191, 36, 0.11), transparent 64%), var(--glass);
+    }
+    .fr-ring {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .focus-ring-card.hit .fr-ring { transform: scale(1.06); }
+    .fr-ring svg { transform: rotate(-90deg); overflow: visible; }
+    .fr-bg { fill: none; stroke: var(--line); stroke-width: 5; }
+    .fr-live {
+      fill: none; stroke: var(--accent); stroke-opacity: 0.30; stroke-width: 5;
+      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+      transition: stroke-dashoffset 0.55s var(--ease);
+    }
+    .fr-fill {
+      fill: none; stroke: var(--accent-light); stroke-width: 5;
+      stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+      transition: stroke-dashoffset 0.65s var(--ease), stroke 0.3s ease;
+    }
+    .focus-ring-card.hit .fr-fill { stroke: var(--gold); filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.5)); }
+    .fr-tip-rot {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      transition: transform 0.65s var(--ease), opacity 0.25s ease;
+    }
+    .fr-tip-rot.show { opacity: 1; }
+    .fr-tip {
+      position: absolute; top: 6px; left: 50%; transform: translate(-50%, -50%);
+      width: 6px; height: 6px; border-radius: 50%; background: #ffffff;
+      box-shadow: 0 0 8px var(--accent-light);
+    }
+    .focus-ring-card.hit .fr-tip { box-shadow: 0 0 8px var(--gold); }
+    .fr-pct {
+      position: absolute;
+      font-family: "Barlow Condensed", system-ui, sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-strong);
+      line-height: 1;
+    }
+    .focus-ring-card.hit .fr-pct { color: var(--gold); }
+    .fr-info { flex: 1; min-width: 0; }
+    .fr-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .fr-metric { display: flex; flex-direction: column; min-width: 0; }
+    .fr-metric.right { text-align: right; align-items: flex-end; }
+    .fr-num {
+      font-family: "Barlow Condensed", system-ui, sans-serif;
+      font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums;
+      color: var(--accent-light); line-height: 1.05; margin-top: 2px;
+    }
+    .fr-num.gold { color: var(--gold); }
+    .fr-foot {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .fr-foot strong { color: var(--text); font-weight: 600; }
+    .fr-foot strong.gold { color: var(--gold); }
+    .fr-dot { opacity: 0.45; }
+
+    /* Integrisane morphing kontrole tajmera */
     .timer-actions {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 320px;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-top: 15px;
     }
     .t-act-btn {
-      padding: 11px 8px;
-      border-radius: 16px;
+      flex: 1 1 0%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -480,18 +573,29 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
       border: 1px solid var(--border);
-      background: var(--glass);
+      background: var(--surface-sub);
       color: var(--text);
-      transition: transform 0.14s var(--ease), background 0.18s;
+      transition: flex 0.34s var(--ease), max-width 0.34s var(--ease), margin 0.34s var(--ease), padding 0.30s var(--ease), opacity 0.24s ease, transform 0.28s var(--ease), background 0.18s;
     }
-    .t-act-btn:active { transform: scale(0.95); }
-    .t-act-btn.primary { background: var(--accent); border-color: transparent; color: #04120c; }
-    .hero.running + .timer-actions .t-act-btn.primary { box-shadow: 0 4px 18px var(--accent-soft); }
+    .t-act-btn:active { transform: scale(0.94); }
+    .t-act-btn.primary { flex: 1.35 1 0%; background: var(--accent); border-color: transparent; color: #04120c; }
+    .hero.running .t-act-btn.primary { box-shadow: 0 4px 18px var(--accent-soft); }
+    .t-act-btn.save { flex: 1.15 1 0%; max-width: 145px; background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+    .t-act-btn.rst { flex: 0 0 42px; max-width: 42px; padding: 0; }
+    .t-act-btn:disabled { opacity: 0.38; pointer-events: none; }
+
+    .timer-actions.is-idle .t-act-btn.primary { max-width: 210px; }
+    .timer-actions.is-idle .t-act-btn.save,
+    .timer-actions.is-idle .t-act-btn.rst,
+    .timer-actions.is-break .t-act-btn.rst {
+      flex: 0 0 0px; max-width: 0; padding: 0; border-width: 0; margin-left: -8px;
+      opacity: 0; transform: scale(0.84); pointer-events: none;
+    }
     .k-cat, .g-toggle, .todo-day-btn { transition: transform 0.14s var(--ease), background 0.18s, border-color 0.18s, color 0.18s; }
     .k-cat:active, .g-toggle:active, .todo-day-btn:active { transform: scale(0.95); }
-    .t-act-btn.save { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
-    .t-act-btn:disabled { opacity: 0.36; pointer-events: none; }
 
     /* Lista sesija (isti stil kao prayer-card) */
     .list-card { border-radius: 22px; padding: 6px; }
@@ -1245,10 +1349,15 @@
     .rc-nav-btn.primary { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
     .hero-eta { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 7px; font-variant-numeric: tabular-nums; }
     .hero-eta strong { color: var(--accent-light); }
-    .hero.running { animation: heroBreathe 3.2s ease-in-out infinite; }
+    .hero.running::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      box-shadow: 0 10px 32px hsla(var(--h), 80%, 56%, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      will-change: opacity;
+      animation: heroBreathe 3.2s ease-in-out infinite;
+    }
     @keyframes heroBreathe {
-      0%, 100% { box-shadow: 0 8px 26px var(--accent-soft), inset 0 1px 0 rgba(255,255,255,0.14); }
-      50% { box-shadow: 0 10px 34px hsla(var(--h), 80%, 56%, 0.24), inset 0 1px 0 rgba(255,255,255,0.22); }
+      0%, 100% { opacity: 0.40; }
+      50% { opacity: 1; }
     }
     .slide-r { animation: subSlideR 0.24s var(--ease) both; }
     .slide-l { animation: subSlideL 0.24s var(--ease) both; }
@@ -1509,9 +1618,6 @@
         <select id="semSelect" class="city-select"></select>
         <span class="city-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
       </div>
-      <button type="button" id="openManualBtn" class="glass icon-btn" title="Ručni unos sesije" aria-label="Ručni unos">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      </button>
       <button type="button" id="openQuickNotesBtn" class="glass icon-btn" title="Brza bilježnica" aria-label="Bilježnica">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
       </button>
@@ -1542,44 +1648,57 @@
           <span class="hero-sub-left" id="heroSubLeft"><span>Izaberi predmet</span></span>
           <span class="hero-sub-act" id="heroSubAct">Promijeni <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
         </div>
-        <div class="clock" id="timerClock">00:00:00</div>
+        <div class="clock" id="timerClock"><span id="clockHM">00:00</span><span class="clock-sec" id="clockSec">:00</span></div>
         <div class="pomo-track" id="pomoTrack"><div class="pomo-fill" id="pomoFill"></div></div>
         <div class="hero-eta hidden" id="heroEta"></div>
-        <div class="hero-split">
-          <div class="st-col">
-            <div class="st-lbl" id="focusTodayLbl">Danas ukupno</div>
-            <div class="st-val" id="focusTodayVal">0h 00m</div>
-          </div>
-          <div class="st-col right">
-            <div class="st-lbl" id="focusRecLbl">Cilj dana</div>
-            <div class="st-val gold" id="focusRecVal">0h 00m</div>
-          </div>
+        <div class="timer-actions is-idle" id="timerActions">
+          <button type="button" class="t-act-btn primary" id="btnPlayPause"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>Pokreni</button>
+          <button type="button" class="t-act-btn save" id="btnSaveSession" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sačuvaj</button>
+          <button type="button" class="t-act-btn rst" id="btnResetTimer" disabled title="Reset"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>
         </div>
-        <div class="goal-bar-wrap"><div class="goal-bar-fill" id="focusGoalFill"></div></div>
       </div>
 
-      <div class="timer-actions">
-        <button type="button" class="t-act-btn primary" id="btnPlayPause"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>Pokreni</button>
-        <button type="button" class="t-act-btn save" id="btnSaveSession" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Sačuvaj</button>
-        <button type="button" class="t-act-btn" id="btnResetTimer" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reset</button>
+      <div class="sec-head" style="margin-top:14px;align-items:center;">
+        <span>Današnje sesije</span>
+        <span style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="sec-meta" id="todaySessCount">0 sesija</span>
+          <button type="button" class="g-toggle" id="openManualBtn" style="padding:3px 9px;font-size:11px;">+ Ručno</button>
+        </span>
       </div>
-
-      <div class="sec-head" style="margin-top:12px;"><span>Današnje sesije</span><span class="sec-meta" id="todaySessCount">0 sesija</span></div>
       <div class="glass list-card">
         <div class="list" id="todaySessionsList"></div>
       </div>
       <div id="focusPlanTeaser"></div>
 
-      <div class="glass night-strip">
-        <div class="st-col">
-          <div class="st-lbl">Ova sedmica</div>
-          <div class="st-val" id="focusWeekVal">0h 00m</div>
+      <div class="glass focus-ring-card" id="focusGoalLine" role="button" tabindex="0">
+        <div class="fr-ring" id="focusRingWrap">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <circle class="fr-bg" cx="30" cy="30" r="24" />
+            <circle class="fr-live" id="focusGoalLive" cx="30" cy="30" r="24" pathLength="100" />
+            <circle class="fr-fill" id="focusGoalFill" cx="30" cy="30" r="24" pathLength="100" />
+          </svg>
+          <span class="fr-tip-rot" id="focusRingTipRot"><i class="fr-tip"></i></span>
+          <span class="fr-pct" id="focusGoalPct">0%</span>
         </div>
-        <div class="st-col right">
-          <div class="st-lbl">Aktivni niz</div>
-          <div class="st-val gold" id="focusStreakVal">0 dana</div>
+        <div class="fr-info">
+          <div class="fr-top">
+            <div class="fr-metric">
+              <span class="st-lbl">Danas</span>
+              <strong class="fr-num" id="focusTodayVal">0h 00m</strong>
+            </div>
+            <div class="fr-metric right">
+              <span class="st-lbl" id="focusRecLbl">Cilj</span>
+              <strong class="fr-num gold" id="focusRecVal">0h 00m</strong>
+            </div>
+          </div>
+          <div class="fr-foot">
+            <span>Sedmica <strong id="focusWeekVal">0h 00m</strong></span>
+            <span class="fr-dot">•</span>
+            <span>Niz <strong class="gold" id="focusStreakVal">0d</strong></span>
+            <span class="fr-dot">•</span>
+            <span id="focusWeekInfo">--</span>
+          </div>
         </div>
-        <div class="night-dur-row" id="focusWeekInfo">Semestar: --</div>
       </div>
     </div>
 
@@ -2284,6 +2403,10 @@
       const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), rem = s % 60;
       return { hm: `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}`, sec: `:${String(rem).padStart(2,"0")}` };
     };
+    const fmtTime24 = ts => {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    };
     const tapVib = (ms = 7) => { if (navigator.vibrate) navigator.vibrate(ms); };
     function animEl(el, cls = "soft-pop") {
       if (!el) return;
@@ -2426,7 +2549,11 @@
       const effBaseL = isLight ? 94 : (isBright ? 13 : 6);
       const edgeHex = isAmoled ? "#000000" : hslToHex(h, Math.min(isLight ? 32 : 45, sat), effBaseL);
       root.setProperty("--bg-base", edgeHex);
-      root.setProperty("--bg-pattern", patterns[cfg.bgPattern] || patterns.study);
+      const nextPatKey = cfg.bgPattern || "study";
+      if (root._lastPatKey !== nextPatKey) {
+        root._lastPatKey = nextPatKey;
+        root.setProperty("--bg-pattern", patterns[nextPatKey] || patterns.study);
+      }
       const patPct = typeof cfg.patOpacity === "number" ? cfg.patOpacity : 3.8;
       root.setProperty("--pat-op", String(Math.min(0.32, (patPct / 100) * (isBright ? 1.65 : isLight ? 1.45 : 1)).toFixed(4)));
 
@@ -2962,14 +3089,14 @@
                 const rc = fmtClock(rem);
                 const remShort = rem < 3600 ? `${rc.hm.slice(3)}${rc.sec}` : `${rc.hm}${rc.sec}`;
                 const pct = targetSec > 0 ? Math.min(100, Math.round((elapsed / targetSec) * 100)) : 0;
-                const etaStr = t.running ? new Date(Date.now() + rem * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+                const etaStr = t.running ? fmtTime24(Date.now() + rem * 1000) : "";
                 nTitle = `${iconSt} ${remShort} • ${t.phase === "break" ? "Pauza" : subName}`;
                 nBody = etaStr ? `Kraj u ${etaStr} (${pct}%)` : `Pauzirano (${pct}%)`;
               } else {
                 const fc = fmtClock(elapsed);
                 const startMs = t.startedAt ? (t.startedAt - (t.elapsedBefore || 0) * 1000) : Date.now();
                 nTitle = `${iconSt} ${fc.hm}${fc.sec} • ${subName}`;
-                nBody = t.running ? `Od ${new Date(startMs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Pauzirano";
+                nBody = t.running ? `Od ${fmtTime24(startMs)}` : "Pauzirano";
               }
               return reg.showNotification(nTitle, {
                 body: nBody,
@@ -3033,27 +3160,42 @@
         }
       }
 
-      const shownSec = isPomo ? Math.max(0, targetSec - getTimerElapsed()) : getTimerElapsed();
+      const curElapsed = getTimerElapsed();
+      const shownSec = isPomo ? Math.max(0, targetSec - curElapsed) : curElapsed;
       const c = fmtClock(shownSec);
       if (typeof clockAnimRaf === "undefined" || !clockAnimRaf) {
-        document.getElementById("timerClock").innerHTML = `${c.hm}<span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}">${c.sec}</span>`;
+        const hmEl = document.getElementById("clockHM"), secEl = document.getElementById("clockSec");
+        if (hmEl && secEl) {
+          if (hmEl.textContent !== c.hm) hmEl.textContent = c.hm;
+          if (secEl.textContent !== c.sec) secEl.textContent = c.sec;
+          secEl.classList.toggle("hidden", cfg.showSeconds === false);
+        } else {
+          document.getElementById("timerClock").innerHTML = `<span id="clockHM">${c.hm}</span><span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}" id="clockSec">${c.sec}</span>`;
+        }
       }
 
       const hero = document.getElementById("heroCard");
+      const isBreak = isPomo && t.phase === "break";
       hero.classList.toggle("running", !!t.running);
-      hero.classList.toggle("on-break", isPomo && t.phase === "break");
+      hero.classList.toggle("on-break", isBreak);
+
+      const actBox = document.getElementById("timerActions");
+      const isIdle = !t.running && curElapsed === 0 && !isBreak;
+      if (actBox) {
+        actBox.classList.toggle("is-idle", isIdle);
+        actBox.classList.toggle("is-break", isBreak);
+      }
 
       const track = document.getElementById("pomoTrack"), fill = document.getElementById("pomoFill");
       const etaEl = document.getElementById("heroEta");
-      track.classList.toggle("show", isPomo);
+      track.classList.toggle("show", isPomo && (t.running || curElapsed > 0));
       if (isPomo && targetSec > 0) {
-        const curEl = getTimerElapsed();
-        fill.style.width = `${Math.min(100, (curEl / targetSec) * 100).toFixed(1)}%`;
-        const rem = Math.max(0, targetSec - curEl);
-        const pct = Math.min(100, Math.round((curEl / targetSec) * 100));
+        fill.style.width = `${Math.min(100, (curElapsed / targetSec) * 100).toFixed(1)}%`;
+        const rem = Math.max(0, targetSec - curElapsed);
+        const pct = Math.min(100, Math.round((curElapsed / targetSec) * 100));
         if (t.running && rem > 0) {
-          const endHM = new Date(Date.now() + rem * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          etaEl.innerHTML = `${pct}% • Završava u <strong>${endHM}</strong>`;
+          const etaHtml = `${pct}% • Završava u <strong>${fmtTime24(Date.now() + rem * 1000)}</strong>`;
+          if (etaEl.dataset.last !== etaHtml) { etaEl.dataset.last = etaHtml; etaEl.innerHTML = etaHtml; }
           etaEl.classList.remove("hidden");
         } else {
           etaEl.classList.add("hidden");
@@ -3063,40 +3205,66 @@
       }
       if (t.running) syncBackgroundTimer(false);
 
+      const gSt = window._focusGoalState;
+      if (gSt && gSt.targetSec > 0) {
+        const liveAdd = isBreak ? 0 : curElapsed;
+        const totNow = gSt.savedSec + liveAdd;
+        const savedPct = gSt.savedSec > 0 ? Math.max(2, Math.min(100, (gSt.savedSec / gSt.targetSec) * 100)) : 0;
+        const totPct = totNow > 0 ? Math.max(2, Math.min(100, (totNow / gSt.targetSec) * 100)) : 0;
+        const hit = totNow >= gSt.targetSec && totNow > 0;
+        document.getElementById("focusGoalLine")?.classList.toggle("hit", hit);
+        const gLive = document.getElementById("focusGoalLive");
+        const gFill = document.getElementById("focusGoalFill");
+        const gPct = document.getElementById("focusGoalPct");
+        const gTip = document.getElementById("focusRingTipRot");
+        if (gLive) gLive.style.strokeDashoffset = (100 - totPct).toFixed(1);
+        if (gFill) gFill.style.strokeDashoffset = (100 - savedPct).toFixed(1);
+        if (gPct) gPct.textContent = hit ? "✓" : `${Math.round((totNow / gSt.targetSec) * 100)}%`;
+        if (gTip) {
+          gTip.classList.toggle("show", totPct > 0 && totPct < 100);
+          gTip.style.transform = `rotate(${(totPct * 3.6).toFixed(1)}deg)`;
+        }
+      }
+
       const subs = getSemSubjects();
       const sub = getSubById(t.subjectId) || subs[0];
       if (sub && t.subjectId !== sub.id) t.subjectId = sub.id;
 
-      const icoPlay = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
-      const icoPause = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
-      const icoCheck = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-      const icoSkip = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="5" width="2.5" height="14" rx="1"/></svg>`;
-      const icoChev = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+      const uiKey = `${t.running?1:0}_${curElapsed>0?1:0}_${curElapsed>=5?1:0}_${isBreak?1:0}_${t.customFocusSec>0?1:0}_${sub?sub.id:""}_${sub?sub.name:""}_${sub?sub.color:""}_${data.semesters.length}_${spec.brk}`;
+      const playBtn = document.getElementById("btnPlayPause");
+      if (playBtn.dataset.uikey !== uiKey) {
+        playBtn.dataset.uikey = uiKey;
+        const icoPlay = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+        const icoPause = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`;
+        const icoCheck = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+        const icoSkip = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="17" y="5" width="2.5" height="14" rx="1"/></svg>`;
+        const icoChev = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
 
-      const subLeft = document.getElementById("heroSubLeft");
-      const subAct = document.getElementById("heroSubAct");
-      if (isPomo && t.phase === "break") {
-        subLeft.innerHTML = `<span>☕ Pauza (${Math.round(spec.brk / 60)} min)</span>`;
-        subAct.textContent = t.running ? "U toku" : "Pauza";
-      } else if (!data.semesters.length || !subs.length) {
-        subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
-        subAct.innerHTML = `Postavi ${icoChev}`;
-      } else {
-        const sparkTag = t.customFocusSec > 0 ? `<span style="color:var(--gold);font-size:11px;margin-left:4px;">• 5m Start</span>` : "";
-        subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}${sparkTag}</span>`;
-        subAct.innerHTML = t.running ? `<span style="color:var(--accent-light);">●</span> Fokus` : `Promijeni ${icoChev}`;
-      }
+        const subLeft = document.getElementById("heroSubLeft");
+        const subAct = document.getElementById("heroSubAct");
+        if (isBreak) {
+          subLeft.innerHTML = `<span>☕ Pauza (${Math.round(spec.brk / 60)} min)</span>`;
+          subAct.textContent = t.running ? "U toku" : "Pauza";
+        } else if (!data.semesters.length || !subs.length) {
+          subLeft.innerHTML = `<span style="color:var(--accent-light);">+ Dodaj semestar i predmet</span>`;
+          subAct.innerHTML = `Postavi ${icoChev}`;
+        } else {
+          const sparkTag = t.customFocusSec > 0 ? `<span style="color:var(--gold);font-size:11px;margin-left:4px;">• 5m Start</span>` : "";
+          subLeft.innerHTML = `<span class="sub-dot" style="background:${sub.color};box-shadow:0 0 8px ${sub.color};"></span><span>${escapeHtml(sub.name)}${sparkTag}</span>`;
+          subAct.innerHTML = t.running ? `<span style="color:var(--accent-light);">●</span> Fokus` : `Promijeni ${icoChev}`;
+        }
 
-      document.getElementById("btnPlayPause").innerHTML = t.running ? `${icoPause}Pauza` : (getTimerElapsed() > 0 ? `${icoPlay}Nastavi` : `${icoPlay}Pokreni`);
-      const saveBtn = document.getElementById("btnSaveSession");
-      if (isPomo && t.phase === "break") {
-        saveBtn.innerHTML = `${icoSkip}Preskoči`;
-        saveBtn.disabled = false;
-      } else {
-        saveBtn.innerHTML = `${icoCheck}Sačuvaj`;
-        saveBtn.disabled = !(getTimerElapsed() >= 5);
+        playBtn.innerHTML = t.running ? `${icoPause}Pauza` : (curElapsed > 0 ? `${icoPlay}Nastavi` : `${icoPlay}Pokreni`);
+        const saveBtn = document.getElementById("btnSaveSession");
+        if (isBreak) {
+          saveBtn.innerHTML = `${icoSkip}Preskoči`;
+          saveBtn.disabled = false;
+        } else {
+          saveBtn.innerHTML = `${icoCheck}Sačuvaj`;
+          saveBtn.disabled = !(curElapsed >= 5);
+        }
+        document.getElementById("btnResetTimer").disabled = !t.running && curElapsed === 0;
       }
-      document.getElementById("btnResetTimer").disabled = !t.running && getTimerElapsed() === 0;
       document.title = t.running ? `▶ ${c.hm} • Studija` : "Studija • Fokus OS";
     }
 
@@ -3114,7 +3282,8 @@
         const eased = 1 - Math.pow(1 - p, 3);
         const rawMin = Math.round((fromSec + (toSec - fromSec) * eased) / 60) * 60;
         const c = fmtClock(p >= 1 ? toSec : rawMin);
-        clockEl.innerHTML = `${c.hm}<span class="clock-sec ${cfg.showSeconds === false ? "hidden" : ""}">${c.sec}</span>`;
+        const hmEl = document.getElementById("clockHM"), secEl = document.getElementById("clockSec");
+        if (hmEl && secEl) { hmEl.textContent = c.hm; secEl.textContent = c.sec; }
         if (p < 1) clockAnimRaf = requestAnimationFrame(step);
         else { clockAnimRaf = null; updateTimerUI(); }
       };
@@ -3304,14 +3473,11 @@
       const goalHit = todaySec >= goalInfo.targetSec && todaySec > 0;
       const goalPct = goalInfo.targetSec > 0 ? Math.min(100, Math.round((todaySec / goalInfo.targetSec) * 100)) : 0;
 
+      window._focusGoalState = { savedSec: todaySec, targetSec: goalInfo.targetSec, isRec: goalInfo.isRecordGoal };
       document.getElementById("focusTodayVal").textContent = fmtHM(todaySec);
-      document.getElementById("focusRecLbl").textContent = goalInfo.isRecordGoal ? `Rekord ${goalInfo.dayShort} (4s)` : "Dnevni cilj";
+      document.getElementById("focusRecLbl").textContent = goalInfo.isRecordGoal ? `Rekord ${goalInfo.dayShort}` : "Cilj";
       document.getElementById("focusRecVal").textContent = goalHit ? `🏆 ${fmtHM(todaySec)}` : fmtHM(goalInfo.targetSec);
-      const gFill = document.getElementById("focusGoalFill");
-      if (gFill) {
-        gFill.style.width = `${goalPct}%`;
-        gFill.classList.toggle("gold", goalHit);
-      }
+      updateTimerUI();
 
       const now = new Date(), dow = (now.getDay() + 6) % 7;
       const mon = new Date(now); mon.setHours(0,0,0,0); mon.setDate(now.getDate() - dow);
@@ -3326,9 +3492,9 @@
 
       const wkInfo = getAcademicWeekInfo();
       document.getElementById("focusWeekInfo").innerHTML = !data.semesters.length
-        ? `<span style="color:var(--accent-light);cursor:pointer;" id="inlineSetupLink">+ Dodaj prvi semestar i predmet u Postavkama ili na dugme iznad</span>`
-        : (wkInfo ? `${escapeHtml(wkInfo.sem.name)} • <strong>Sedmica ${wkInfo.week > 0 ? wkInfo.week : "uskoro"}</strong>` : `Semestar: <strong>${escapeHtml(data.semesters.find(s=>s.id===data.activeSemId)?.name || "--")}</strong>`);
-      document.getElementById("inlineSetupLink")?.addEventListener("click", promptFirstSetup);
+        ? `<span style="color:var(--accent-light);" id="inlineSetupLink">+ Semestar</span>`
+        : (wkInfo ? `<strong>Sedmica ${wkInfo.week > 0 ? wkInfo.week : "uskoro"}</strong>` : `<strong>${escapeHtml(data.semesters.find(s=>s.id===data.activeSemId)?.name || "--")}</strong>`);
+      document.getElementById("inlineSetupLink")?.addEventListener("click", e => { e.stopPropagation(); promptFirstSetup(); });
 
       const todayStart = new Date(); todayStart.setHours(0,0,0,0);
       const todayList = data.sessions.filter(s => s.timestamp >= todayStart.getTime() && s.timestamp < todayStart.getTime() + 86400000).slice().reverse();
@@ -3336,15 +3502,15 @@
 
       const listEl = document.getElementById("todaySessionsList");
       if (!data.semesters.length || !subs.length) {
-        listEl.innerHTML = `<div class="empty-msg">Nemaš još dodanih predmeta.<br><button type="button" class="gps-btn" id="emptySetupBtn" style="margin-top:10px;">+ Kreiraj semestar i prvi predmet</button></div>`;
+        listEl.innerHTML = `<div class="empty-msg">Nemaš dodanih predmeta.<br><button type="button" class="gps-btn" id="emptySetupBtn" style="margin-top:10px;">+ Kreiraj semestar i prvi predmet</button></div>`;
         document.getElementById("emptySetupBtn")?.addEventListener("click", promptFirstSetup);
       } else if (!todayList.length) {
-        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili unesi na <strong>+</strong>.</div>`;
+        listEl.innerHTML = `<div class="empty-msg">Nema sesija danas — pokreni tajmer ili dodaj na <strong>+ Ručno</strong>.</div>`;
       } else {
         listEl.innerHTML = todayList.map(s => {
           const sub = getSubById(s.subjectId);
-          const tStr = new Date(s.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          const endStr = new Date(s.timestamp + s.durationSec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const tStr = fmtTime24(s.timestamp);
+          const endStr = fmtTime24(s.timestamp + s.durationSec * 1000);
           return `<div class="row" data-editsess="${s.id}" style="cursor:pointer;">
             <div class="row-left">
               <span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span>
@@ -3394,6 +3560,18 @@
 
       document.getElementById("openIgniteTopBtn")?.classList.toggle("spark-glow", todaySec === 0 && subs.length > 0);
     }
+    document.getElementById("focusGoalLine")?.addEventListener("click", () => {
+      const g = window._focusGoalState;
+      if (!g || g.targetSec <= 0) return;
+      const totNow = g.savedSec + (data.timer.phase !== "break" ? getTimerElapsed() : 0);
+      const rem = Math.max(0, g.targetSec - totNow);
+      const pct = Math.round((totNow / g.targetSec) * 100);
+      tapVib();
+      animEl(document.getElementById("focusRingWrap"), "soft-pop");
+      showToast(rem === 0
+        ? `🏆 ${g.isRec ? "Rekord zadnje 4 sedmice" : "Dnevni cilj"} oboren (${pct}%)!`
+        : `Još ${fmtHM(rem)} do ${g.isRec ? "rekorda (4s)" : "cilja"} (${pct}%)`);
+    });
     document.getElementById("openIgniteTopBtn")?.addEventListener("click", () => { tapVib(); openIgnitionModal(); });
 
     // === PROBIJ BLOKADU (METODA PROTIV OTPORA I STRAHA) ===
@@ -3795,8 +3973,8 @@
       if (daySess.length) {
         html += `<div class="glass list-card" style="margin-bottom:12px;">` + daySess.map(s => {
           const sub = getSubById(s.subjectId);
-          const t1 = new Date(s.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-          const t2 = new Date(s.timestamp + s.durationSec * 1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+          const t1 = fmtTime24(s.timestamp);
+          const t2 = fmtTime24(s.timestamp + s.durationSec * 1000);
           return `<div class="row" data-dmedit="${s.id}" style="cursor:pointer;">
             <div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}</div><div class="row-sub">${t1} – ${t2}${s.note?" • "+escapeHtml(s.note):""}</div></div></div>
             <div class="row-right"><span class="row-time">${fmtHM(s.durationSec)}</span><button type="button" class="mini-del" data-dmdel="${s.id}">&times;</button></div>
@@ -4703,7 +4881,7 @@
           ? `<div class="row" style="border-bottom:1px solid var(--line);"><div class="row-left"><div class="row-name">Rezultat za prestići</div></div><div class="row-right"><span class="row-time" style="color:var(--gold);">${fmtHM(gTot)}</span></div></div>` +
             gSess.map(s => {
               const sub = getSubById(s.subjectId);
-              return `<div class="row"><div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}</div><div class="row-sub">${new Date(s.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div></div></div><span class="row-time">${fmtHM(s.durationSec)}</span></div>`;
+              return `<div class="row"><div class="row-left"><span class="sub-dot" style="background:${sub?sub.color:"var(--accent)"}"></span><div><div class="row-name">${escapeHtml(sub?sub.name:"Predmet")}</div><div class="row-sub">${fmtTime24(s.timestamp)}</div></div></div><span class="row-time">${fmtHM(s.durationSec)}</span></div>`;
             }).join("")
           : `<div class="empty-msg">Nema sesija na taj dan (${gd.toLocaleDateString("bs")}).</div>`;
 
