@@ -122,7 +122,7 @@
     html.ui-light .night-dur-row { border-color: var(--line); }
     html.ui-light .cal-cell.exam-day { background: rgba(220, 38, 38, 0.08); border-color: rgba(220, 38, 38, 0.28); }
     html.ui-light .hero.on-break .hero-sub-act { color: #b45309; background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.32); }
-    html.ui-light .cw-div { color: #b45309; background: rgba(217, 119, 6, 0.10); border-color: rgba(217, 119, 6, 0.32); }
+    html.ui-light .cw-div-pill { color: var(--accent-light); background: var(--accent-soft); border-color: var(--accent-border); }
     html.ui-light .t-act-btn.primary,
     html.ui-light .gps-btn { color: #ffffff; }
     html.ui-light .cal-cell.has-sess { background: hsla(var(--h), 60%, 45%, 0.12); border-color: hsla(var(--h), 60%, 40%, 0.24); }
@@ -842,6 +842,15 @@
     }
     .cal-dots i { width: 4px; height: 4px; border-radius: 50%; display: block; flex-shrink: 0; }
     .cal-dur { font-size: 8.8px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-light); line-height: 1; }
+    .cal-grid.is-entering .cal-cell:not(.empty) {
+      animation: calCellIn 0.34s var(--ease) both;
+      animation-delay: calc(var(--ci, 0) * 16ms);
+      will-change: transform, opacity;
+    }
+    @keyframes calCellIn {
+      from { opacity: 0; transform: scale(0.85) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
     .wk-pill-btn {
       background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700;
       padding: 0 7px; height: 24px; border-radius: 8px; cursor: pointer;
@@ -927,8 +936,40 @@
       cursor: pointer; border: 1px solid var(--border); background: var(--glass); color: var(--muted);
     }
     .g-toggle.active { background: var(--accent-soft); color: var(--accent-light); border-color: var(--accent-border); }
-    .cw-prog-wrap { border-radius: 18px; padding: 11px 13px; margin-bottom: 10px; }
-    .cw-prog-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; margin-bottom: 6px; }
+    .cw-prog-wrap {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 13px 15px 14px; margin-bottom: 10px;
+      background: radial-gradient(ellipse 80% 95% at 92% 10%, var(--cw-glow, var(--accent-soft)), transparent 64%), var(--glass);
+    }
+    .cw-prog-wrap::before {
+      content: ""; position: absolute; top: 0; left: 16%; right: 16%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent); pointer-events: none;
+    }
+    .cw-prog-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .cw-health-wrap { display: inline-flex; align-items: center; gap: 7px; font-family: "Outfit", system-ui, sans-serif; }
+    .cw-st-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; align-self: center;
+      background: var(--st-col, var(--accent)); box-shadow: 0 0 8px var(--st-col, var(--accent));
+    }
+    .cw-st-txt { font-family: "Outfit", system-ui, sans-serif; font-size: 13.2px; font-weight: 600; color: var(--text-strong); letter-spacing: -0.1px; }
+    .cw-st-age { font-family: "Outfit", system-ui, sans-serif; font-size: 11.5px; font-weight: 500; color: var(--muted); }
+    .cw-pct-wrap {
+      font-family: "Outfit", system-ui, sans-serif; font-size: 12.5px; font-weight: 600;
+      font-variant-numeric: tabular-nums; color: var(--muted);
+    }
+    .cw-pct-wrap strong { font-family: "Outfit", system-ui, sans-serif; font-size: 15px; font-weight: 700; color: var(--accent-light); margin-left: 6px; letter-spacing: -0.2px; }
+    .cw-parc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+    .cw-parc-col { display: flex; flex-direction: column; gap: 4px; }
+    .cw-parc-lbl {
+      display: flex; align-items: baseline; justify-content: space-between;
+      font-size: 10.8px; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .cw-parc-lbl span { font-family: "Outfit", system-ui, sans-serif; font-weight: 500; }
+    .cw-parc-lbl strong { font-family: "Outfit", system-ui, sans-serif; font-size: 11.5px; font-weight: 700; color: var(--text); }
+    .cw-parc-track { height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; }
+    .cw-parc-fill {
+      height: 100%; width: 0%; border-radius: 99px;
+      background: var(--accent-light); opacity: 0.86; transition: width 0.44s var(--ease);
+    }
     .prog-track { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
     .prog-fill {
       height: 100%; width: 0%; border-radius: 99px;
@@ -961,14 +1002,22 @@
 
     .cw-card { border-radius: 20px; padding: 6px; }
     .cw-row {
-      display: flex; align-items: center; gap: 7px; padding: 9px 8px; border-radius: 14px;
-      border-bottom: 1px solid var(--line); cursor: pointer;
+      display: flex; align-items: center; gap: 9px; padding: 10px 9px; border-radius: 15px;
+      border: 1px solid transparent; border-bottom-color: var(--line); cursor: pointer;
     }
-    .cw-row .mini-del { width: 21px; height: 22px; flex-shrink: 0; }
-    .cw-row:last-child { border-bottom: none; }
-    .cw-row.done { opacity: 0.52; }
+    .cw-row:last-child, .cw-row.no-sep { border-bottom-color: transparent; }
+    .cw-row .mini-del { width: 24px; height: 26px; flex-shrink: 0; }
+    .todo-play.cw-play-ghost { background: var(--surface-sub); border-color: var(--line); color: var(--muted); }
+    .todo-play.cw-play-ghost:active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
+    .cw-row.done .r-badge, .cw-row.done .cw-ttl, .cw-row.done .cw-note { opacity: 0.45; }
+    .cw-row.done .vird-chk { opacity: 0.85; }
     .cw-row.done .cw-ttl { text-decoration: line-through; }
-    .cw-row.current { background: var(--accent-soft); border-bottom-color: transparent; }
+    .cw-row.current {
+      margin: 3px 0;
+      background: linear-gradient(135deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border-color: var(--accent-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
     .vird-chk {
       width: 20px; height: 20px; border-radius: 7px; border: 1.5px solid var(--accent-border);
       background: var(--surface-sub); display: inline-flex; align-items: center; justify-content: center;
@@ -976,14 +1025,35 @@
     }
     .cw-row.done .vird-chk, .vird-row.done .vird-chk { background: var(--accent); border-color: var(--accent); color: #04120c; }
     html.ui-light .cw-row.done .vird-chk, html.ui-light .vird-row.done .vird-chk { color: #fff; }
-    .cw-ttl { font-size: 13px; font-weight: 600; color: var(--text); }
-    .cw-note { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+    .cw-ttl { font-size: 13.2px; font-weight: 600; color: var(--text); line-height: 1.25; }
+    .cw-row.current .cw-ttl { color: var(--text-strong); }
+    .cw-note { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; font-size: 10.8px; color: var(--muted); margin-top: 2px; }
+    .cw-live-lbl {
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      font-size: 10.8px; font-weight: 600; color: var(--accent-light);
+    }
+    .cw-live-lbl .live-dot { width: 5.5px; height: 5.5px; margin: 0; }
+    .cw-dl-tag { display: inline-flex; align-items: center; gap: 4px; }
+    .cw-qa-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .cw-qa-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 8px 6px; border-radius: 12px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-sub); color: var(--muted); cursor: pointer;
+      transition: transform 0.13s var(--ease), background 0.18s, border-color 0.18s, color 0.18s;
+    }
+    .cw-qa-btn:active { transform: scale(0.95); }
+    .cw-qa-btn.on { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-light); }
     .cw-div {
       display: flex; align-items: center; gap: 10px; cursor: pointer;
-      font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.9px;
-      color: var(--accent-light); opacity: 0.82; padding: 7px 10px; margin: 2px 0; border-radius: 10px;
+      padding: 6px 6px; margin: 3px 0; border-radius: 12px;
+      transition: transform 0.14s var(--ease), opacity 0.18s;
     }
-    .cw-div:active { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+    .cw-div:active { transform: scale(0.97); opacity: 0.78; }
+    .cw-div-pill {
+      padding: 2.5px 11px; border-radius: 999px;
+      font-size: 9.8px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      color: var(--muted); background: var(--surface-sub); border: 1px solid var(--border);
+    }
     .mini-del.on { color: var(--gold); background: rgba(251, 191, 36, 0.15); }
     .icon-btn.spark-glow {
       color: var(--gold);
@@ -992,8 +1062,9 @@
     }
     .cw-div::before, .cw-div::after {
       content: ""; flex: 1; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--accent-border), transparent);
+      background: linear-gradient(90deg, transparent, var(--line));
     }
+    .cw-div::after { background: linear-gradient(270deg, transparent, var(--line)); }
 
     /* Donut & Grafikoni */
     .donut-card {
@@ -1040,6 +1111,15 @@
     .heat-tip { text-align: center; font-size: 11.5px; font-weight: 600; color: var(--accent-light); margin-top: 10px; min-height: 16px; }
     .heat-cell { position: relative; transition: background 0.25s ease, transform 0.14s var(--ease); }
     .heat-cell:active { transform: scale(0.86); }
+    .heat-grid.is-entering .heat-cell:not(.empty) {
+      animation: hmCellIn 0.30s var(--ease) both;
+      animation-delay: calc(var(--ci, 0) * 14ms);
+      will-change: transform, opacity;
+    }
+    @keyframes hmCellIn {
+      from { opacity: 0; transform: scale(0.78); }
+      to { opacity: 1; transform: scale(1); }
+    }
     .heat-cell.sel { z-index: 2; box-shadow: 0 0 0 1.6px var(--text-strong), 0 0 8px var(--accent-soft); transform: scale(1.1); }
     .heat-grid.yearly .heat-cell.sel { transform: scale(1.4); box-shadow: 0 0 0 1.4px var(--text-strong); }
     .heat-leg {
@@ -1082,14 +1162,32 @@
     .rut-smart-card {
       margin-top: 10px; border-radius: 22px; padding: 12px 13px; cursor: pointer;
       background: radial-gradient(ellipse 85% 95% at 95% 15%, var(--rs-glow, var(--accent-soft)), transparent 65%), var(--glass);
-      transition: transform 0.14s var(--ease);
+      transition: transform 0.14s var(--ease), border-color 0.2s;
     }
-    .rut-smart-card:active { transform: scale(0.985); }
+    .rut-smart-card:active { transform: scale(0.988); }
     .rut-smart-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
     .rut-smart-eye { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .rut-smart-chev { display: inline-flex; color: var(--muted); transition: transform 0.26s var(--ease); }
+    .rut-smart-card.is-open .rut-smart-chev { transform: rotate(180deg); color: var(--accent-light); }
     .rut-smart-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .rut-smart-sub { font-size: 14px; font-weight: 700; color: var(--text-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rut-smart-why { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+    .rut-smart-why { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rut-smart-more {
+      display: grid; grid-template-rows: 0fr; opacity: 0;
+      transition: grid-template-rows 0.28s var(--ease), opacity 0.22s ease;
+    }
+    .rut-smart-card.is-open .rut-smart-more { grid-template-rows: 1fr; opacity: 1; }
+    .rut-smart-more-in { overflow: hidden; min-height: 0; }
+    .rut-smart-full {
+      margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line);
+      font-size: 11.8px; line-height: 1.45; color: var(--text);
+    }
+    .rut-smart-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .rut-smart-open {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent-border);
+      background: var(--accent-soft); color: var(--accent-light); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .rut-smart-open:active { transform: scale(0.94); }
     .rut-smart-foot {
       margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line);
       font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1647,7 +1745,7 @@
       transition: width 0.5s var(--ease);
     }
     .goal-bar-fill.gold { background: linear-gradient(90deg, #f59e0b, #fde68a); }
-    .cw-toolbar .g-toggle { padding: 4px 8.5px; font-size: 10.8px; }
+    .cw-toolbar .g-toggle { display: inline-flex; align-items: center; gap: 4.5px; padding: 4.5px 9px; font-size: 10.8px; }
     .notes-search {
       width: 100%; background: var(--glass); color: var(--text); border: 1px solid var(--border);
       border-radius: 14px; padding: 8px 12px; font-size: 13px; outline: none; margin-bottom: 10px;
@@ -1900,6 +1998,14 @@
       transform: scale(0.94);
       filter: saturate(0.2);
       pointer-events: none;
+    }
+    .wg-card.is-entering .wg-ev:not(.is-dim) {
+      animation: wgEvIn 0.34s var(--ease) both;
+      animation-delay: calc(var(--wi, 0) * 48ms);
+    }
+    @keyframes wgEvIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .wg-ev.is-match {
       z-index: 3;
@@ -2202,14 +2308,15 @@
 
       <!-- GRADIVO -->
       <div id="subCw" class="gsub">
-        <div class="glass cw-prog-wrap">
+        <div class="glass cw-prog-wrap" id="cwProgCard">
           <div class="cw-prog-top">
-            <span id="cwSubHealth">Napredak predmeta</span>
-            <span id="cwSubPct" style="color:var(--accent-light);">0%</span>
+            <span class="cw-health-wrap" id="cwSubHealth">Napredak</span>
+            <span class="cw-pct-wrap" id="cwSubPct">0%</span>
           </div>
           <div class="prog-track"><div class="prog-fill" id="cwSubBar"></div></div>
-          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;" id="cwParcRow">
-            <span>I Parcijala: 0%</span><span>II Parcijala: 0%</span>
+          <div class="cw-parc-row" id="cwParcRow">
+            <div class="cw-parc-col"><div class="cw-parc-lbl"><span>I Parcijala</span><strong>0%</strong></div><div class="cw-parc-track"><div class="cw-parc-fill"></div></div></div>
+            <div class="cw-parc-col"><div class="cw-parc-lbl"><span>II Parcijala</span><strong>0%</strong></div><div class="cw-parc-track"><div class="cw-parc-fill"></div></div></div>
           </div>
         </div>
 
@@ -2221,8 +2328,8 @@
             <button type="button" class="g-toggle" data-cwflt="assignment">ZSR</button>
           </div>
           <div style="display:flex;gap:5px;">
-            <button type="button" class="g-toggle" id="cwHideDoneBtn">Sakrij ✓</button>
-            <button type="button" class="g-toggle" id="cwQuick10Btn">⚡ 10×</button>
+            <button type="button" class="g-toggle" id="cwHideDoneBtn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>Sakrij</button>
+            <button type="button" class="g-toggle" id="cwQuick10Btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>10×</button>
             <button type="button" class="g-toggle" id="cwAddItemBtn">+ Dodaj</button>
           </div>
         </div>
@@ -3371,6 +3478,10 @@
         pill.classList.add(newI > oldI ? "dir-right" : "dir-left");
       }
       activeTab = tab;
+      if (tab === "calendar") calEnterAnim = true;
+      if (tab === "subjects" && activeSubTab === "cw") cwEnterAnim = true;
+      if (tab === "stats" && activeStTab === "heatmap") hmEnterAnim = true;
+      if (tab === "schedule" && activePlanSub === "timetable") wgEnterAnim = true;
       tapVib();
       document.getElementById("bottomDock").setAttribute("data-active", tab);
       document.querySelectorAll(".dock-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
@@ -4462,8 +4573,10 @@
     }
 
     // === 2. KALENDAR ===
-    let calOffset = 0;
+    let calOffset = 0, calEnterAnim = false;
     function renderCalendar() {
+      const playEnter = calEnterAnim;
+      calEnterAnim = false;
       const now = new Date();
       const ref = new Date(now.getFullYear(), now.getMonth() + calOffset, 1);
       const y = ref.getFullYear(), m = ref.getMonth();
@@ -4532,7 +4645,8 @@
         const isToday = toDateKey(dt) === todayK;
         const durShort = daySec >= 3600 ? `${(daySec/3600).toFixed(1)}h` : (daySec >= 60 ? `${Math.round(daySec/60)}m` : (daySec >= 5 ? "<1m" : ""));
 
-        html += `<div class="cal-cell ${daySec>0?"has-sess":""} ${isToday?"today":""} ${hasDl?"has-dl":""} ${isExamDay?"exam-day":""}" data-calday="${y}-${m}-${d}">
+        const diagIdx = Math.floor(cellIdx / 7) + (cellIdx % 7);
+        html += `<div class="cal-cell ${daySec>0?"has-sess":""} ${isToday?"today":""} ${hasDl?"has-dl":""} ${isExamDay?"exam-day":""}" style="--ci:${diagIdx};" data-calday="${y}-${m}-${d}">
           <span class="cal-num">${d}</span>
           <span class="cal-dots">${cols.map(c => `<i style="background:${c}"></i>`).join("")}</span>
           <span class="cal-dur">${durShort}</span>
@@ -4544,18 +4658,40 @@
       while (cellIdx % 7 !== 0) { html += `<div class="cal-cell empty"></div>`; cellIdx++; }
 
       const grid = document.getElementById("calGrid");
+      clearTimeout(grid._enterT);
+      grid.classList.remove("is-entering");
       grid.classList.toggle("with-weeks", showWks);
       grid.innerHTML = html;
+      if (playEnter) {
+        void grid.offsetWidth;
+        grid.classList.add("is-entering");
+        grid._enterT = setTimeout(() => grid.classList.remove("is-entering"), 620);
+      }
       grid.querySelectorAll("[data-calday]").forEach(el => el.addEventListener("click", () => {
         const [yy, mm, dd] = el.dataset.calday.split("-").map(Number);
         openDayModal(yy, mm, dd);
       }));
-     grid.querySelectorAll("[data-wktog], #calWkHead").forEach(el => el.addEventListener("click", () => {
+      grid.querySelectorAll("[data-wktog], #calWkHead").forEach(el => el.addEventListener("click", () => {
         tapVib(); cfg.showCalWeeks = !cfg.showCalWeeks; saveCfg();
         smoothMorph(document.querySelector(".cal-card"), document.getElementById("calGrid"), "pop", renderCalendar);
       }));
 
-      document.getElementById("calMonthTotal").textContent = fmtHM(monthTot);
+      const calTotEl = document.getElementById("calMonthTotal");
+      if (calTotEl._cRaf) { cancelAnimationFrame(calTotEl._cRaf); calTotEl._cRaf = null; }
+      if (playEnter && monthTot > 0) {
+        const st = performance.now(), dur = 380;
+        const step = ts => {
+          const p = Math.min(1, (ts - st) / dur);
+          const e = 1 - Math.pow(1 - p, 3);
+          calTotEl.textContent = fmtHM(Math.round(monthTot * e));
+          if (p < 1) calTotEl._cRaf = requestAnimationFrame(step);
+          else { calTotEl._cRaf = null; calTotEl.textContent = fmtHM(monthTot); }
+        };
+        calTotEl._cRaf = requestAnimationFrame(step);
+        animEl(document.querySelector("#calendarView .night-strip"), "soft-pop");
+      } else {
+        calTotEl.textContent = fmtHM(monthTot);
+      }
       document.getElementById("calBestDay").textContent = bestDay.sec > 0 ? `${bestDay.d}.${String(m+1).padStart(2,"0")}. (${fmtHM(bestDay.sec)})` : "--";
       document.getElementById("calSummaryRow").innerHTML = `Aktivnih dana: <strong>${activeDays}</strong> • Dodirni dan za detalje i unos`;
 
@@ -5271,8 +5407,8 @@
     })();
 
     // === 3. PREDMETI (GRADIVO, ROKOVI, BILJEŠKE) ===
-    let activeSubTab = "cw", cwFilter = "all", hideDoneCw = false, dlShowAll = false;
-    const goSubjectsSub = setupSubTabs("subTabs", "subPill", "data-sub", ["cw", "deadlines", "notes"], { cw: "subCw", deadlines: "subDeadlines", notes: "subNotes" }, () => activeSubTab, v => { activeSubTab = v; }, () => renderSubjects());
+    let activeSubTab = "cw", cwFilter = "all", hideDoneCw = false, dlShowAll = false, cwEnterAnim = false;
+    const goSubjectsSub = setupSubTabs("subTabs", "subPill", "data-sub", ["cw", "deadlines", "notes"], { cw: "subCw", deadlines: "subDeadlines", notes: "subNotes" }, () => activeSubTab, v => { activeSubTab = v; if (v === "cw") cwEnterAnim = true; }, () => renderSubjects());
     enableSwipe("subjectsView", ["cw", "deadlines", "notes"], () => activeSubTab, goSubjectsSub);
 
     function renderSubjectChips() {
@@ -5317,14 +5453,65 @@
       const it = editId ? data.coursework.find(x => x.id === editId) : null;
       const dls = data.deadlines.filter(d => d.subjectId === data.activeSubId && !d.completed);
 
+      const qaHtml = it ? `
+        <div class="cw-qa-row">
+          <button type="button" class="cw-qa-btn ${it.isCurrent?"on":""}" id="fCwPin">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="${it.isCurrent?"currentColor":"none"}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            U toku
+          </button>
+          <button type="button" class="cw-qa-btn ${it.dividerAfter?"on":""}" id="fCwDiv">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 7 12 3 16 7"/><polyline points="8 17 12 21 16 17"/></svg>
+            II Parc.
+          </button>
+          <button type="button" class="cw-qa-btn" id="fCwFocus" ${it.completed?'disabled style="opacity:0.4;pointer-events:none;"':""}>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Fokus
+          </button>
+        </div>` : "";
+
       document.getElementById("formModalTitle").textContent = it ? "Uredi gradivo" : "Dodaj gradivo";
-      document.getElementById("formModalBody").innerHTML = `
+      document.getElementById("formModalBody").innerHTML = `${qaHtml}
         <div class="field"><label>Tip</label><select id="fCwType"><option value="lecture" ${it?.type==="lecture"?"selected":""}>Predavanje (P)</option><option value="tutorial" ${it?.type==="tutorial"?"selected":""}>Tutorijal (T)</option><option value="assignment" ${it?.type==="assignment"?"selected":""}>ZSR</option></select></div>
         <div class="field"><label>Redni br.</label><input type="number" id="fCwIdx" min="1" value="${it?it.index:1}" style="width:90px;text-align:right;" /></div>
         <div class="field"><label>Naslov</label><input type="text" id="fCwTtl" value="${escapeHtml(it?it.title:"")}" placeholder="npr. Integrali" style="width:175px;" /></div>
         <div class="field"><label>Bilješka</label><input type="text" id="fCwNote" value="${escapeHtml(it?it.notes:"")}" placeholder="Opc." style="width:175px;" /></div>
         <div class="field"><label>Povezani rok</label><select id="fCwDl"><option value="">Bez roka</option>${dls.map(d => `<option value="${d.id}" ${it?.deadlineId===d.id?"selected":""}>${escapeHtml(d.title)}</option>`).join("")}</select></div>
-        <button type="button" class="gps-btn" id="fCwSave">Spremi</button>`;
+        ${it
+          ? `<div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:8px;"><button type="button" class="reset-btn" id="fCwDel" style="margin:0;">Obriši</button><button type="button" class="gps-btn" id="fCwSave" style="margin:0;">Spremi</button></div>`
+          : `<button type="button" class="gps-btn" id="fCwSave">Spremi</button>`}`;
+
+      if (it) {
+        document.getElementById("fCwPin").addEventListener("click", () => {
+          const next = !it.isCurrent;
+          if (next) data.coursework.filter(x => x.subjectId === data.activeSubId && x.type === it.type).forEach(x => x.isCurrent = false);
+          it.isCurrent = next; saveData(); tapVib(8);
+          closeModal(document.getElementById("formModal")); renderSubjects();
+        });
+        document.getElementById("fCwDiv").addEventListener("click", () => {
+          const next = !it.dividerAfter;
+          data.coursework.filter(x => x.subjectId === data.activeSubId && x.type === it.type).forEach(x => x.dividerAfter = false);
+          it.dividerAfter = next; saveData(); tapVib(8);
+          closeModal(document.getElementById("formModal")); renderSubjects();
+        });
+        document.getElementById("fCwFocus").addEventListener("click", () => {
+          if (data.timer.running || getTimerElapsed() >= 5) return showToast("Zaustavi ili sačuvaj trenutni tajmer prvo");
+          closeModal(document.getElementById("formModal"));
+          data.timer.subjectId = data.activeSubId; data.timer.phase = "focus"; data.timer.elapsedBefore = 0;
+          data.timer.pendingNote = it.title; data.timer.startedAt = Date.now(); data.timer.running = true;
+          saveData(); syncWakeLock(); syncBackgroundTimer(true); switchTab("focus");
+          showToast(`▶ Fokus: ${it.title}`);
+        });
+        document.getElementById("fCwDel").addEventListener("click", () => {
+          const snap = { ...it };
+          data.coursework = data.coursework.filter(x => x.id !== snap.id);
+          saveData(); closeModal(document.getElementById("formModal")); renderSubjects();
+          showToast("Stavka obrisana", "Poništi", () => {
+            if (!data.coursework.some(x => x.id === snap.id)) data.coursework.push(snap);
+            saveData(); renderSubjects(); showToast("✓ Stavka vraćena");
+          });
+        });
+      }
+
       document.getElementById("fCwSave").addEventListener("click", () => {
         const ttl = document.getElementById("fCwTtl").value.trim();
         if (!ttl) return showToast("Unesi naslov");
@@ -5394,18 +5581,20 @@
         const done = allItems.filter(c => c.completed).length;
         const pct = allItems.length ? Math.round((done / allItems.length) * 100) : 0;
 
+        const curSub = getSubById(subId);
+        const subHsl = hexToHsl(curSub?.color || "#34d399");
+        document.getElementById("cwProgCard")?.style.setProperty("--cw-glow", `hsla(${subHsl.h},${Math.max(58,subHsl.s)}%,54%,0.15)`);
+
         const subSess = data.sessions.filter(s => s.subjectId === subId && s.durationSec >= 300);
-        let health = "Bez sesija", hCls = "var(--muted)";
+        let stLbl = "Novo", stAge = "• bez sesija", stCol = "var(--muted)";
         if (subSess.length) {
           const days = Math.floor((Date.now() - Math.max(...subSess.map(s => s.timestamp))) / 86400000);
-          health = days === 0 ? "Svježe (danas)" : days === 1 ? "Stabilno (1d)" : days <= 3 ? `Blijedi (${days}d)` : `Kritično (${days}d)`;
-          hCls = days <= 1 ? "#6ee7b7" : days <= 3 ? "var(--gold)" : "var(--danger)";
+          stLbl = days === 0 ? "Svježe" : days === 1 ? "Stabilno" : days <= 3 ? "Blijedi" : "Kritično";
+          stAge = days === 0 ? "• danas" : `• prije ${days}d`;
+          stCol = days <= 1 ? "#34d399" : days <= 3 ? "var(--gold)" : "var(--danger)";
         }
-        document.getElementById("cwSubHealth").innerHTML = `Status: <strong style="color:${hCls}">${health}</strong>`;
-        document.getElementById("cwSubPct").textContent = `${done}/${allItems.length} (${pct}%)`;
-        const cwBar = document.getElementById("cwSubBar");
-        cwBar.style.width = `${pct}%`;
-        cwBar.classList.toggle("is-full", pct === 100 && allItems.length > 0);
+        document.getElementById("cwSubHealth").innerHTML = `<span class="cw-st-dot" style="--st-col:${stCol}"></span><span class="cw-st-txt">${stLbl}</span><span class="cw-st-age">${stAge}</span>`;
+        document.getElementById("cwSubPct").innerHTML = `${done}/${allItems.length}<strong>${pct}%</strong>`;
 
         let p1T = 0, p1D = 0, p2T = 0, p2D = 0;
         ["lecture","tutorial","assignment"].forEach(tp => {
@@ -5415,7 +5604,27 @@
             else { p2T++; if (it.completed) p2D++; }
           });
         });
-        document.getElementById("cwParcRow").innerHTML = `<span>I Parcijala: ${p1T?Math.round((p1D/p1T)*100):0}%</span><span>II Parcijala: ${p2T?Math.round((p2D/p2T)*100):0}%</span>`;
+        const p1Pct = p1T ? Math.round((p1D / p1T) * 100) : 0;
+        const p2Pct = p2T ? Math.round((p2D / p2T) * 100) : 0;
+        const parcBox = document.getElementById("cwParcRow");
+        parcBox.innerHTML = `
+          <div class="cw-parc-col"><div class="cw-parc-lbl"><span>I Parcijala</span><strong>${p1Pct}%</strong></div><div class="cw-parc-track"><div class="cw-parc-fill" data-w="${p1Pct}" style="width:${cwEnterAnim?0:p1Pct}%"></div></div></div>
+          <div class="cw-parc-col"><div class="cw-parc-lbl"><span>II Parcijala</span><strong>${p2Pct}%</strong></div><div class="cw-parc-track"><div class="cw-parc-fill" data-w="${p2Pct}" style="width:${cwEnterAnim?0:p2Pct}%"></div></div></div>`;
+
+        const cwBar = document.getElementById("cwSubBar");
+        if (cwEnterAnim) {
+          cwEnterAnim = false;
+          cwBar.style.transition = "none";
+          cwBar.style.width = "0%";
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            cwBar.style.transition = "";
+            cwBar.style.width = `${pct}%`;
+            parcBox.querySelectorAll(".cw-parc-fill[data-w]").forEach(el => { el.style.width = `${el.dataset.w}%`; });
+          }));
+        } else {
+          cwBar.style.width = `${pct}%`;
+        }
+        cwBar.classList.toggle("is-full", pct === 100 && allItems.length > 0);
 
         let shown = cwFilter === "all" ? allItems : allItems.filter(c => c.type === cwFilter);
         if (hideDoneCw) shown = shown.filter(c => !c.completed);
@@ -5429,20 +5638,21 @@
             const pref = it.type === "lecture" ? "P" : it.type === "tutorial" ? "T" : "ZSR";
             const bCls = it.type === "lecture" ? "b-p" : it.type === "tutorial" ? "b-t" : "b-z";
             const linkedDl = it.deadlineId ? data.deadlines.find(d => d.id === it.deadlineId) : null;
-            html += `<div class="cw-row ${it.completed?"done":""} ${it.isCurrent?"current":""}" data-cwid="${it.id}">
+            const pinSvg = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;opacity:0.75;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+            const dlHtml = linkedDl ? `<span class="cw-dl-tag">${pinSvg}${escapeHtml(linkedDl.title)}${it.notes ? " • " : ""}</span>` : "";
+            const noteHtml = it.notes ? `<span>${escapeHtml(it.notes)}</span>` : "";
+            const liveHtml = it.isCurrent ? `<span class="cw-live-lbl"><span class="live-dot"></span>U toku</span>` : "";
+            html += `<div class="cw-row ${it.completed?"done":""} ${it.isCurrent?"current":""} ${it.dividerAfter?"no-sep":""}" data-cwid="${it.id}">
               <span class="vird-chk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
               <span class="r-badge ${bCls}">${pref}${String(it.index).padStart(2,"0")}</span>
               <div style="flex:1;min-width:0;">
-                <div class="cw-ttl">${escapeHtml(it.title)} ${it.isCurrent ? '<span style="color:var(--gold);font-size:10.5px;">• U toku</span>' : ''}</div>
-                ${(it.notes || linkedDl) ? `<div class="cw-note">${linkedDl?`📌 ${escapeHtml(linkedDl.title)}${it.notes?" • ":""}`:""}${escapeHtml(it.notes||"")}</div>` : ""}
+                <div class="cw-ttl">${escapeHtml(it.title)}</div>
+                ${(it.isCurrent || linkedDl || it.notes) ? `<div class="cw-note">${liveHtml}${dlHtml}${noteHtml}</div>` : ""}
               </div>
-              ${it.isCurrent && !it.completed ? `<button type="button" class="todo-play" data-cwfocus="${it.id}" title="Fokusiraj na ovu temu" style="width:24px;height:24px;font-size:10px;">▶</button>` : ""}
-              <button type="button" class="mini-del" data-cwedit="${it.id}" title="Uredi" style="font-size:12px;">✎</button>
-              <button type="button" class="mini-del" data-cwpin="${it.id}" title="U toku" style="font-size:12px;">★</button>
-              <button type="button" class="mini-del ${it.dividerAfter?"on":""}" data-cwdiv="${it.id}" title="Uključi/ukloni II Parcijalu" style="font-size:11px;">―</button>
-              <button type="button" class="mini-del" data-cwdel="${it.id}" title="Obriši">&times;</button>
+              ${!it.completed ? `<button type="button" class="todo-play ${it.isCurrent?"":"cw-play-ghost"}" data-cwfocus="${it.id}" title="Fokusiraj na ovu temu" style="width:26px;height:26px;"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button>` : ""}
+              <button type="button" class="mini-del" data-cwedit="${it.id}" title="Opcije"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></svg></button>
             </div>`;
-            if (it.dividerAfter) html += `<div class="cw-div" data-cwdivoff="${it.id}" title="Dodirni za uklanjanje">II Parcijala &times;</div>`;
+            if (it.dividerAfter) html += `<div class="cw-div" data-cwdivoff="${it.id}"><span class="cw-div-pill">II Parcijala</span></div>`;
           });
           card.innerHTML = html;
           card.querySelectorAll(".cw-row").forEach(r => r.addEventListener("click", e => {
@@ -5470,31 +5680,24 @@
             switchTab("focus"); showToast(`▶ Fokus: ${item.title}`);
           }));
           card.querySelectorAll("[data-cwedit]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openCwModal(b.dataset.cwedit); }));
-          card.querySelectorAll("[data-cwpin]").forEach(b => b.addEventListener("click", e => {
-            e.stopPropagation();
-            const item = data.coursework.find(x => x.id === b.dataset.cwpin);
-            if (!item) return;
-            const next = !item.isCurrent;
-            if (next) data.coursework.filter(x => x.subjectId === subId && x.type === item.type).forEach(x => x.isCurrent = false);
-            item.isCurrent = next; saveData(); renderSubjects();
-          }));
-          card.querySelectorAll("[data-cwdiv]").forEach(b => b.addEventListener("click", e => {
-            e.stopPropagation();
-            const item = data.coursework.find(x => x.id === b.dataset.cwdiv);
-            if (!item) return;
-            const next = !item.dividerAfter;
-            data.coursework.filter(x => x.subjectId === subId && x.type === item.type).forEach(x => x.dividerAfter = false);
-            item.dividerAfter = next; saveData(); renderSubjects();
-          }));
           card.querySelectorAll("[data-cwdivoff]").forEach(d => d.addEventListener("click", () => {
             const item = data.coursework.find(x => x.id === d.dataset.cwdivoff);
             if (!item) return;
-            item.dividerAfter = false; saveData(); showToast("Razdjelnik II Parcijale uklonjen"); renderSubjects();
-          }));
-          card.querySelectorAll("[data-cwdel]").forEach(b => b.addEventListener("click", e => {
-            e.stopPropagation();
-            data.coursework = data.coursework.filter(x => x.id !== b.dataset.cwdel);
-            saveData(); renderSubjects();
+            tapVib(6);
+            document.getElementById("formModalTitle").textContent = "II Parcijala";
+            document.getElementById("formModalBody").innerHTML = `
+              <div class="sheet-note">Jesi li siguran da želiš ukloniti razdjelnik za <strong>II Parcijalu</strong>? Stavke ispod ostaju sačuvane.</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="close-btn" id="cancelDivDelBtn" style="padding:11px;">Otkaži</button>
+                <button type="button" class="reset-btn" id="confirmDivDelBtn" style="margin:0;padding:11px;">Ukloni</button>
+              </div>`;
+            document.getElementById("cancelDivDelBtn").addEventListener("click", () => closeModal(document.getElementById("formModal")));
+            document.getElementById("confirmDivDelBtn").addEventListener("click", () => {
+              item.dividerAfter = false; saveData();
+              closeModal(document.getElementById("formModal"));
+              renderSubjects(); showToast("Razdjelnik uklonjen");
+            });
+            openModal(document.getElementById("formModal"));
           }));
         }
       } else if (activeSubTab === "deadlines") {
@@ -5652,8 +5855,8 @@
     }
 
     // === 4. STATISTIKA (PREGLED, HEATMAP, ANALIZA) ===
-    let activeStTab = "overview", hmMode = "monthly", hmOffset = 0, chronoSubFilter = "all", ghostDays = 7;
-    const goStatsSub = setupSubTabs("stSubTabs", "stSubPill", "data-st", ["overview", "heatmap", "analysis"], { overview: "stOverview", heatmap: "stHeatmap", analysis: "stAnalysis" }, () => activeStTab, v => { activeStTab = v; }, () => renderStats());
+    let activeStTab = "overview", hmMode = "monthly", hmOffset = 0, chronoSubFilter = "all", ghostDays = 7, hmEnterAnim = false;
+    const goStatsSub = setupSubTabs("stSubTabs", "stSubPill", "data-st", ["overview", "heatmap", "analysis"], { overview: "stOverview", heatmap: "stHeatmap", analysis: "stAnalysis" }, () => activeStTab, v => { activeStTab = v; if (v === "heatmap") hmEnterAnim = true; }, () => renderStats());
     enableSwipe("statsView", ["overview", "heatmap", "analysis"], () => activeStTab, goStatsSub);
 
     function renderStats() {
@@ -5762,7 +5965,11 @@
           subBarsBox.querySelectorAll(".h-bar-fill[data-w]").forEach(el => el.style.width = `${el.dataset.w}%`);
         }));
       } else if (activeStTab === "heatmap") {
+        const playHmEnter = hmEnterAnim;
+        hmEnterAnim = false;
         const now = new Date(), grid = document.getElementById("hmGrid"), head = document.getElementById("hmHead");
+        clearTimeout(grid._enterT);
+        grid.classList.remove("is-entering");
         const mNames = ["Januar","Februar","Mart","April","Maj","Juni","Juli","August","Septembar","Oktobar","Novembar","Decembar"];
         const allMap = getDailyTotalsMap(null);
         const todayK = toDateKey(now);
@@ -5785,7 +5992,8 @@
               pActive++; pTot += sec; pRun++; if (pRun > pMaxRun) pMaxRun = pRun;
               if (sec > pBest.sec) pBest = { lbl: `${d}.${m+1}.`, sec };
             } else pRun = 0;
-            html += `<div class="heat-cell ${lv(sec)} ${k===todayK?"today":""}" data-hminfo="${d}.${m+1}.${y}. • ${fmtHM(sec)}">${d}</div>`;
+            const diagIdx = Math.floor(cells / 7) + (cells % 7);
+            html += `<div class="heat-cell ${lv(sec)} ${k===todayK?"today":""}" style="--ci:${diagIdx};" data-hminfo="${d}.${m+1}.${y}. • ${fmtHM(sec)}">${d}</div>`;
             cells++;
           }
           while (cells % 7 !== 0) { html += `<div class="heat-cell empty"></div>`; cells++; }
@@ -5803,9 +6011,15 @@
               pActive++; pTot += sec; pRun++; if (pRun > pMaxRun) pMaxRun = pRun;
               if (sec > pBest.sec) pBest = { lbl: `${dt.getDate()}.${dt.getMonth()+1}.`, sec };
             } else pRun = 0;
-            html += `<div class="heat-cell ${lv(sec)} ${k===todayK?"today":""}" data-hminfo="${dt.toLocaleDateString("bs")} • ${fmtHM(sec)}"></div>`;
+            const yDiag = Math.min(26, Math.floor(i / 18) + (i % 6));
+            html += `<div class="heat-cell ${lv(sec)} ${k===todayK?"today":""}" style="--ci:${yDiag};" data-hminfo="${dt.toLocaleDateString("bs")} • ${fmtHM(sec)}"></div>`;
           }
           grid.innerHTML = html;
+        }
+        if (playHmEnter) {
+          void grid.offsetWidth;
+          grid.classList.add("is-entering");
+          grid._enterT = setTimeout(() => grid.classList.remove("is-entering"), 650);
         }
         grid.querySelectorAll("[data-hminfo]").forEach(c => c.addEventListener("click", () => {
           tapVib(5);
@@ -5952,11 +6166,11 @@
     });
 
     // === 5. PLAN ZADATAKA (DANAS / SUTRA) & RASPORED ===
-    let activePlanSub = "tasks", showTodoArch = false, schTypeFilter = "all", schUserPickedDow = false;
+    let activePlanSub = "tasks", showTodoArch = false, schTypeFilter = "all", schUserPickedDow = false, wgEnterAnim = false;
     let todoDayMode = (new Date().getHours() >= 18) ? "tomorrow" : "today";
     let activeDow = Math.min(5, Math.max(1, new Date().getDay() || 1));
 
-    const goPlanSub = setupSubTabs("planSubTabs", "planSubPill", "data-plan", ["tasks", "timetable", "habits"], { tasks: "planTasks", timetable: "planTimetable", habits: "planHabits" }, () => activePlanSub, v => { activePlanSub = v; }, () => {
+    const goPlanSub = setupSubTabs("planSubTabs", "planSubPill", "data-plan", ["tasks", "timetable", "habits"], { tasks: "planTasks", timetable: "planTimetable", habits: "planHabits" }, () => activePlanSub, v => { activePlanSub = v; if (v === "timetable") wgEnterAnim = true; }, () => {
       document.getElementById("schListBox")?.classList.remove("slide-r", "slide-l");
       renderSchedule();
     });
@@ -6304,7 +6518,7 @@
           slotsHtml += `<div class="wg-slot" style="top:${top}px;height:${pxPerHr}px;" data-wgs="${dow}:${String(h).padStart(2,"0")}:00"></div>`;
         }
 
-        const evHtml = dayCls.map(ev => {
+        const evHtml = dayCls.map((ev, evIdx) => {
           const sub = getSubById(ev.c.subjectId);
           const col = sub ? sub.color : "#34d399";
           const hsl = hexToHsl(col);
@@ -6322,7 +6536,7 @@
           const w = `calc(${(100 / ev.cols).toFixed(2)}% - 4px)`;
           const l = `calc(${((ev.col * 100) / ev.cols).toFixed(2)}% + 2px)`;
           const tp = ev.c.type ? `<span class="wg-ev-tp">${escapeHtml(ev.c.type)}</span>` : "";
-          return `<button type="button" class="wg-ev ${isNow ? "is-now" : ""} ${fltCls}" data-wgev="${ev.c.id}" data-evtype="${escapeHtml(ev.c.type || "")}" style="--ev-col:${col};top:${top.toFixed(1)}px;height:${height.toFixed(1)}px;left:${l};width:${w};background:${bg};border-color:${bCol}${evGlow};">
+          return `<button type="button" class="wg-ev ${isNow ? "is-now" : ""} ${fltCls}" data-wgev="${ev.c.id}" data-evtype="${escapeHtml(ev.c.type || "")}" style="--ev-col:${col};--wi:${((dow - 1) + evIdx * 0.35).toFixed(2)};top:${top.toFixed(1)}px;height:${height.toFixed(1)}px;left:${l};width:${w};background:${bg};border-color:${bCol}${evGlow};">
             <span class="wg-ev-top"><span class="wg-ev-n">${escapeHtml(sub ? sub.name : "Čas")}</span>${tp}</span>
             ${height >= 34 ? `<span class="wg-ev-t">${ev.c.startTime}${isNow ? '<span class="wg-ev-nowdot"></span>' : ""}</span>` : ""}
             ${height >= 50 && ev.c.location ? `<span class="wg-ev-loc">${escapeHtml(ev.c.location)}</span>` : ""}
@@ -6345,6 +6559,14 @@
           <div class="wg-cols">${colsHtml}</div>
         </div>
         <div class="wg-hint">Dodirni čas za izmjenu • Prazan sat za brzi unos</div>`;
+      clearTimeout(card._enterT);
+      card.classList.remove("is-entering");
+      if (wgEnterAnim) {
+        wgEnterAnim = false;
+        void card.offsetWidth;
+        card.classList.add("is-entering");
+        card._enterT = setTimeout(() => card.classList.remove("is-entering"), 650);
+      }
 
       card.querySelectorAll("[data-wgday]").forEach(b => b.addEventListener("click", () => {
         const nextDow = Number(b.dataset.wgday);
@@ -6522,52 +6744,71 @@
           const nextDl = dls[0] || null;
           const curCw = data.coursework.find(c => c.subjectId === s.id && c.isCurrent && !c.completed);
 
-          let score = 0, why = "", bTxt = "", bCls = "b-t", isDl = false, note = curCw ? curCw.title : "Ponavljanje";
+          let score = 0, shortWhy = "", why = "", bTxt = "", bCls = "b-t", isDl = false, note = curCw ? curCw.title : "Ponavljanje";
           if (nextDl && nextDl.left <= 5) {
             score = 120 - nextDl.left * 12 + Math.min(30, daysAgo * 5);
+            shortWhy = `Rok: ${nextDl.d.title}`;
             why = `Rok „${nextDl.d.title}“ je ${nextDl.left === 0 ? "danas" : nextDl.left === 1 ? "sutra" : `za ${nextDl.left} dana`}${daysAgo >= 2 && daysAgo < 999 ? ` • pauza ${daysAgo}d` : ""}.`;
             bTxt = nextDl.left === 0 ? "Danas!" : `${nextDl.left}d`;
             bCls = "b-bad"; isDl = true; note = nextDl.d.title;
           } else if (daysAgo === 999) {
             score = 85;
-            why = "Ovaj predmet još nema upisanih sesija — probij led sa 15–25 min.";
+            shortWhy = "Nema sesija • probij led sa 15m";
+            why = "Ovaj predmet još nema upisanih sesija — probij led sa 15–25 min čistog fokusa.";
             bTxt = "Novo"; bCls = "b-z";
           } else if (daysAgo >= 3) {
             score = 60 + Math.min(35, daysAgo * 6);
+            shortWhy = `Pauza ${daysAgo}d • aktivno prisjećanje`;
             why = `Zadnji put si učio prije ${daysAgo} dana — idealno za aktivno prisjećanje da ne izblijedi.`;
             bTxt = `${daysAgo}d pauze`; bCls = daysAgo >= 5 ? "b-bad" : "b-z";
           } else if (daysAgo === 2) {
             score = 45;
+            shortWhy = "2d pauze • kratko ponavljanje";
             why = "2 dana od zadnje sesije — pravi trenutak za kratko razmaknuto ponavljanje.";
             bTxt = "2d pauze"; bCls = "b-t";
           } else if (curCw && todaySec < 1500) {
             score = 32;
+            shortWhy = `U toku: ${curCw.title}`;
             why = `Označeno „U toku“: ${curCw.title} — nastavi gdje si stao.`;
             bTxt = "U toku"; bCls = "b-p";
           } else {
             score = Math.max(1, 20 - Math.round(totSec / 3600) - (todaySec > 0 ? 10 : 0));
+            shortWhy = todaySec > 0 ? "Sve svježe • lagana utvrda" : "Dobar ritam • održi niz";
             why = todaySec > 0 ? "Sve je svježe! Možeš lagano utvrditi gradivo ili završiti rutinu." : "Dobar ritam — kratka sesija održava kontinuitet.";
             bTxt = "Svježe ✓"; bCls = "b-ok";
           }
-          return { s, score, why, bTxt, bCls, isDl, note, daysAgo };
+          return { s, score, shortWhy, why, bTxt, bCls, isDl, note, daysAgo, totSec };
         }).sort((a, b) => b.score - a.score);
 
         const top = ranked[0], sec = ranked[1];
         const hsl = hexToHsl(top.s.color || "#34d399");
-        box.innerHTML = `<div class="glass rut-smart-card" id="rutSmartCard" style="--rs-glow:hsla(${hsl.h},${Math.max(58,hsl.s)}%,54%,0.16);">
+        const wasOpen = document.getElementById("rutSmartCard")?.classList.contains("is-open");
+        box.innerHTML = `<div class="glass rut-smart-card ${wasOpen?"is-open":""}" id="rutSmartCard" style="--rs-glow:hsla(${hsl.h},${Math.max(58,hsl.s)}%,54%,0.16);">
           <div class="rut-smart-top">
             <span class="rut-smart-eye">Šta ponoviti danas?</span>
-            <span class="r-badge ${top.bCls}">${top.bTxt}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span class="r-badge ${top.bCls}">${top.bTxt}</span>
+              <span class="rut-smart-chev"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+            </span>
           </div>
           <div class="rut-smart-main">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
               <span class="sub-dot" style="background:${top.s.color};box-shadow:0 0 8px ${top.s.color};width:10px;height:10px;"></span>
-              <div style="min-width:0;">
+              <div style="min-width:0;flex:1;">
                 <div class="rut-smart-sub">${escapeHtml(top.s.name)}</div>
-                <div class="rut-smart-why">${escapeHtml(top.why)}</div>
+                <div class="rut-smart-why">${escapeHtml(top.shortWhy)}</div>
               </div>
             </div>
             <button type="button" class="todo-play" id="rutSmartGoBtn" title="Pokreni fokus">▶</button>
+          </div>
+          <div class="rut-smart-more">
+            <div class="rut-smart-more-in">
+              <div class="rut-smart-full">${escapeHtml(top.why)}</div>
+              <div class="rut-smart-actions">
+                <span style="font-size:11px;color:var(--muted);">Uloženo: <strong style="color:var(--text);">${fmtHM(top.totSec)}</strong></span>
+                <button type="button" class="rut-smart-open" id="rutSmartOpenSub">Otvori predmet &#8250;</button>
+              </div>
+            </div>
           </div>
           ${sec && sec.score >= 45 ? `<div class="rut-smart-foot"><span>Također čeka: <strong style="color:var(--text);">${escapeHtml(sec.s.name)}</strong></span><span>${sec.bTxt}</span></div>` : ""}
         </div>`;
@@ -6587,11 +6828,16 @@
           switchTab("focus");
           showToast(`▶ Fokus: ${top.s.name}`);
         });
-        document.getElementById("rutSmartCard")?.addEventListener("click", e => {
-          if (e.target.closest("button")) return;
+        document.getElementById("rutSmartOpenSub")?.addEventListener("click", e => {
+          e.stopPropagation();
           data.activeSubId = top.s.id;
           if (top.isDl) dlShowAll = false;
           saveData(); switchTab("subjects"); goSubjectsSub(top.isDl ? "deadlines" : "cw");
+        });
+        document.getElementById("rutSmartCard")?.addEventListener("click", e => {
+          if (e.target.closest("button")) return;
+          tapVib(5);
+          document.getElementById("rutSmartCard")?.classList.toggle("is-open");
         });
       }
 
